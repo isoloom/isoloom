@@ -5,7 +5,7 @@
 
 use wasm_bindgen::prelude::*;
 
-use crate::{bundle_bytes, bundle_target_bytes, choices, own_files, plan};
+use crate::{bundle_bytes, bundle_target_bytes, choices, import_compose, own_files, plan};
 
 /// One target's zip (`target_dir`: `docker`, `vagrant`, `cloud-docker/aws`..., a folder of the
 /// plan's files under `.isoloom/`): `README.md`, `isoloom.yml`, every one of the project's own
@@ -67,6 +67,18 @@ pub fn plan_json(topology_json: &str) -> Result<String, JsError> {
 #[wasm_bindgen]
 pub fn choices_json() -> Result<String, JsError> {
     json(&choices())
+}
+
+/// JSON for the caller: a Compose file as something to draw ([`Imported`](crate::Imported)): its
+/// networks and machines, the drafted `isoloom.yml`, and the notes on what the file said that the
+/// draft doesn't carry; one that says why when the file can't be read.
+///
+/// # Errors
+///
+/// A JavaScript `Error` if the JSON couldn't be written, which its values never cause.
+#[wasm_bindgen]
+pub fn import_compose_json(compose_yaml: &str, name: &str, source: &str) -> Result<String, JsError> {
+    json(&import_compose(compose_yaml, name, source))
 }
 
 /// `value` as JSON. Every value handed out is strings, booleans, nulls, lists and maps of them
