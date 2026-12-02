@@ -1,6 +1,6 @@
 //! LANs: addresses, mistakes, automatic routers.
 
-use isoloom_topology::{Error, Kind, compile};
+use isoloom_topology::{Error, Kind, Topology, compile};
 
 use crate::testing::{Outcome, accepted, at, cable, container, ep, join, lan, node, octet, parsed, spec, two_lans};
 
@@ -188,5 +188,54 @@ fn a_lan_keeps_its_conditions_and_its_internet() -> Outcome {
         ["cidr"],
         "internet: true is the default, left out"
     );
+    Ok(())
+}
+
+/// One container, drawn alone: no LAN, no cable. It goes on a LAN of its own, `lan`, which
+/// reaches the internet, and the spec is one Isoloom accepts.
+#[test]
+fn an_unwired_machine_goes_on_a_lan_of_its_own() -> Outcome {
+    let topo: Topology =
+        serde_json::from_str(r#"{ "name": "single", "nodes": { "box1": { "kind": { "container": { "image": "alpine:3.20", "idle": true } } } } }"#)?;
+    let c = accepted(&topo)?;
+    assert_eq!(spec(&c).networks.keys().collect::<Vec<_>>(), ["lan"]);
+    assert_eq!(spec(&c).networks["lan"].cidr, "10.10.0.0/24");
+    assert_eq!(
+        isoloom_test_support::yaml_keys_at(&parsed(&c), "networks.lan"),
+        ["cidr"],
+        "internet: yes, the default"
+    );
+    assert_eq!(octet(&c, "box1", "lan")?, 10);
+    Ok(())
+}
+
+/// Wired machines stay where they are drawn; the unwired ones share the default LAN, named and
+/// placed clear of the drawing's own (`lan` taken, `10.10.0.0/24` too).
+#[test]
+fn the_default_lan_takes_a_free_name_and_block_and_only_the_unwired() -> Outcome {
+    let mut topo = two_lans()?;
+    topo.networks.insert("lan".into(), lan("10.10.0.0/24"));
+    join(&mut topo, "server", "lan", None)?;
+    topo.nodes.insert("lone1".into(), node(container("alpine:3.20", true)));
+    topo.nodes.insert("lone2".into(), node(container("nginx:1.27-alpine", false)));
+    topo.nodes.insert("wired".into(), node(container("alpine:3.20", true)));
+    topo.links.push(cable(ep("wired", "eth0"), ep("client", "eth1")));
+    let c = accepted(&topo)?;
+    let s = spec(&c);
+    assert_eq!(s.networks["lan-2"].cidr, "10.10.3.0/24", "10.10.0 to 10.10.2 are the drawing's");
+    assert_eq!((octet(&c, "lone1", "lan-2")?, octet(&c, "lone2", "lan-2")?), (10, 11));
+    assert_eq!(s.machines["wired"].networks.keys().collect::<Vec<_>>(), ["link-0"]);
+    let on_default: Vec<&String> = s.machines.iter().filter(|(_, m)| m.networks.contains_key("lan-2")).map(|(n, _)| n).collect();
+    assert_eq!(on_default, ["lone1", "lone2"]);
+    Ok(())
+}
+
+/// An automatic router alone is no machine, so nothing needs a network.
+#[test]
+fn an_unwired_automatic_router_gets_no_lan() -> Outcome {
+    let mut topo = two_lans()?;
+    topo.nodes.insert("r".into(), node(Kind::Router {}));
+    let c = accepted(&topo)?;
+    assert_eq!(spec(&c).networks.keys().collect::<Vec<_>>(), ["office", "servers"]);
     Ok(())
 }

@@ -10,6 +10,14 @@ stable spec format.
 
 ## [Unreleased]
 
+### Changed
+
+- **A drawing's unwired machines get a network.** `isoloom-topology` puts a machine drawn on no
+  LAN and with no cable (a switch's own machine aside) on a LAN of its own, `lan` (`lan-2`... when
+  the drawing has one of that name), the first `10.10.<n>.0/24` no other network's block
+  overlaps, reaching the internet. A project of one container compiles to a spec Isoloom accepts
+  instead of failing with "declare at least one network".
+
 ## [3.0.0] — 2026-11-23
 
 ### Added
