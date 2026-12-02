@@ -28,16 +28,24 @@
 //! # Ok::<(), serde_json::Error>(())
 //! ```
 //!
-//! The modules: `plan` (what a caller shows), `bundle` (the zips to download), `files` (the
-//! files handed out, the project's own among them), `choices` (Isoloom's lists), `js` (the JavaScript
-//! functions) and `error`.
+//! A plan's files are at Isoloom's own paths (`.isoloom/<target>/...`). A download is a project
+//! as a person unzips it: `README.md` (what each folder is, how to start it), `isoloom.yml`, the
+//! project's own files, and each target's files in a visible folder (`docker/`, `vagrant/`,
+//! `cloud-docker/aws/`...), without Isoloom's bookkeeping (`resolved.json`).
+//!
+//! The modules: `plan` (what a caller shows), `bundle` (the zips to download), `layout` (their
+//! visible folders), `readme` (the README they hold), `files` (the files handed out, the
+//! project's own among them), `choices` (Isoloom's lists), `js` (the JavaScript functions) and
+//! `error`.
 
 mod bundle;
 mod choices;
 mod error;
 mod files;
 mod js;
+mod layout;
 mod plan;
+mod readme;
 
 #[cfg(test)]
 mod tests;

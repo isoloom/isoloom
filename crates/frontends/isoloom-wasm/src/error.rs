@@ -23,6 +23,14 @@ pub(crate) enum Error {
     /// The project generates nothing for that target.
     #[error("this project has no files for `{0}`")]
     NoFiles(String),
+    /// One of the project's own files is in a folder a target's files take in the download.
+    #[error("`{path}` is in `{folder}/`, the folder of a target's files in the download; move it to another folder")]
+    FolderTaken {
+        /// The project's file.
+        path: String,
+        /// The target's folder.
+        folder: String,
+    },
     /// The zip couldn't be written.
     #[error("writing the zip: {0}")]
     Zip(#[from] zip::result::ZipError),

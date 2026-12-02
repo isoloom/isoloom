@@ -7,8 +7,9 @@ use wasm_bindgen::prelude::*;
 
 use crate::{bundle_bytes, bundle_target_bytes, choices, own_files, plan};
 
-/// One target's zip: `isoloom.yml` and only that target's folder (`docker`, `vagrant`,
-/// `cloud-docker/aws`...), with every one of the project's own files.
+/// One target's zip (`target_dir`: `docker`, `vagrant`, `cloud-docker/aws`..., a folder of the
+/// plan's files under `.isoloom/`): `README.md`, `isoloom.yml`, every one of the project's own
+/// files, and that target's files in its visible folder (`docker/`), with the folders they use.
 ///
 /// # Errors
 ///
@@ -19,8 +20,9 @@ pub fn bundle_target(topology_json: &str, target_dir: &str) -> Result<Vec<u8>, J
     bundle_target_bytes(topology_json, target_dir).map_err(|e| JsError::new(&e.to_string()))
 }
 
-/// The download: a zip with `isoloom.yml` at the root, the project's own files where it points,
-/// and each generated file at its path.
+/// The download: a zip with `README.md` and `isoloom.yml` at the root, the project's own files
+/// where it points, and each target's files in a visible folder of its own (`docker/`,
+/// `kubernetes/`, `vagrant/`, `cloud-docker/aws/`...).
 ///
 /// # Errors
 ///
