@@ -2,10 +2,13 @@
 # GitHub Actions, which are pinned to commits. Minor and patch updates come grouped, one pull
 # request per ecosystem a week; a major update comes alone. A new release waits a week before it
 # is proposed, so a release that is pulled soon after publication never reaches a pull request.
+# Version updates target `dev` (`target-branch`), which ships to main through the release pull
+# request; security updates ignore that setting and always target the default branch.
 version: 2
 updates:
   - package-ecosystem: cargo
     directories: ["/", "/fuzz"]
+    target-branch: dev
     schedule:
       interval: weekly
     cooldown:
@@ -19,6 +22,7 @@ updates:
 
   - package-ecosystem: github-actions
     directory: "/"
+    target-branch: dev
     schedule:
       interval: weekly
     cooldown:
