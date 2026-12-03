@@ -10,6 +10,25 @@ stable spec format.
 
 ## [Unreleased]
 
+### Changed
+
+- **A drawing's unwired machines get a network.** `isoloom-topology` puts a machine drawn on no
+  LAN and with no cable (a switch's own machine aside) on a LAN of its own, `lan` (`lan-2`... when
+  the drawing has one of that name), the first `10.10.<n>.0/24` no other network's block
+  overlaps, reaching the internet. A project of one container compiles to a spec Isoloom accepts
+  instead of failing with "declare at least one network".
+
+- **The editor's downloads are a project to unzip and run.** `isoloom-wasm`'s `bundle` and
+  `bundle_target` zips hold `README.md` (what each folder is, with its target's start and stop
+  commands), `isoloom.yml`, the project's own files, and each target's files in a visible folder
+  (`docker/`, `kubernetes/`, `vagrant/`, `cloud-docker/aws/`...) instead of the hidden
+  `.isoloom/`, without `resolved.json` and `.isoloom/.gitignore`. The files name each other where
+  they are: every `.isoloom/` goes, a climb to the project loses the step the folder lost, and a
+  copy of the project into a machine leaves each folder out as it left `.isoloom/` out. One
+  target's zip holds the folders its files use (Kubernetes the Dockerfiles it builds, a cloud's
+  Docker VM the Compose project it runs). The plan's files keep Isoloom's paths, and the CLI
+  writes `.isoloom/` as before.
+
 ## [3.0.0] — 2026-11-23
 
 ### Added

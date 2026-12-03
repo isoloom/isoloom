@@ -16,10 +16,13 @@
 //!   under a network named after the switch.
 //! - **Routing.** An automatic router lets the networks it joins reach each other (`reach`, both
 //!   ways); a Cisco router is its LANs' gateway.
+//! - **Unwired machines.** A machine on no LAN and with no cable (a switch's own machine aside)
+//!   goes on a LAN of its own, `lan` (a free `10.10.<n>.0/24`, reaching the internet), so a
+//!   project of one container runs as drawn.
 //!
 //! Every compiled spec is read back by Isoloom's parser before it is returned, so what the
-//! compiler hands out is a spec Isoloom reads. Whether the project is valid as a whole (an unattached
-//! machine, overlapping blocks) is Isoloom's validation to say.
+//! compiler hands out is a spec Isoloom reads. Whether the project is valid as a whole
+//! (overlapping blocks, a target that runs it) is Isoloom's validation to say.
 //!
 //! A Windows machine's own steps are PowerShell scripts: the Ansible playbooks drawn on one run
 //! from Isoloom's controller (`provision:`), as Isoloom's own Windows examples do.
@@ -30,7 +33,8 @@
 //!
 //! The modules follow [`compile`]: the drawing as read (`topology`); its `machines`, the
 //! `forms` of their containers and their `ports`; the playbooks Isoloom's `controller` runs; the
-//! `lans` and their addresses, the `cables`, the `routers` and the switches' `vlans`; the spec as
+//! `lans` and their addresses, the `cables`, the `routers`, the switches' `vlans` and the
+//! `unwired` machines' LAN; the spec as
 //! it is built (`draft`) and written (`document`). `project` and `starters` are the project's own
 //! files; `error` is what a drawing can get wrong.
 //!
@@ -68,6 +72,7 @@ mod project;
 mod routers;
 mod starters;
 mod topology;
+mod unwired;
 mod vlans;
 
 pub use compiled::{Compiled, compile};

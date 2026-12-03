@@ -4,7 +4,7 @@ use isoloom_spec::Spec;
 
 use crate::document::{ProvisionDoc, SpecDoc};
 use crate::draft::Draft;
-use crate::{Error, ProjectFile, Result, Topology, cables, lans, machines, project, routers, starters, vlans};
+use crate::{Error, ProjectFile, Result, Topology, cables, lans, machines, project, routers, starters, unwired, vlans};
 
 /// A compiled project: the `isoloom.yml` text, the spec Isoloom reads from it, and the project's own files
 /// where the spec points (the appliances' configurations, a starter for each provisioning step).
@@ -27,6 +27,9 @@ impl Compiled {
 
 /// Compiles a drawing into an Isoloom spec and the project's own files.
 ///
+/// A machine drawn on no network (no cable, no LAN, not a switch's own machine) goes on a LAN of
+/// its own, `lan`, reaching the internet.
+///
 /// # Errors
 ///
 /// [`Error`]: what the drawing can't say (a cable to an unknown node, a LAN that's full, two
@@ -42,6 +45,7 @@ pub fn compile(topo: &Topology) -> Result<Compiled> {
     routers::add_reach_rules(&mut draft);
     routers::cisco_gateways(topo, &mut draft)?;
     vlans::nest(topo, &mut draft);
+    unwired::attach(topo, &mut draft);
     let doc = SpecDoc {
         version: 1,
         name: topo.name.clone(),

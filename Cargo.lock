@@ -914,6 +914,7 @@ name = "isoloom-wasm"
 version = "3.0.0"
 dependencies = [
  "indexmap",
+ "isoloom-import",
  "isoloom-plan",
  "isoloom-spec",
  "isoloom-targets",
