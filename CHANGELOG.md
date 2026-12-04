@@ -12,6 +12,12 @@ stable spec format.
 
 ### Fixed
 
+- **A Hyper-V step's failure is one sentence.** The Vagrantfile's Hyper-V PowerShell failed with
+  PowerShell's whole error record (where it stopped, its category, its id) after the reason: it
+  says the reason alone. A declined UAC prompt for the port relay always says "Hyper-V: the
+  administrator prompt to relay the published ports was declined", so whatever runs Vagrant can
+  tell it from another failure.
+
 - **A Hyper-V lab's published ports relay for a member of Hyper-V Administrators.** Such an
   account manages Hyper-V unelevated, but Windows' port proxy takes only an elevated
   administrator, so `vagrant up` failed with "netsh interface portproxy add failed" (netsh's own
