@@ -236,6 +236,7 @@ IsoloomHyperV.elevated("netsh interface portproxy add v4tov4 listenport=8080")
 outer = $ps.last
 puts outer.include?("IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { netsh interface portproxy add v4tov4 listenport=8080 }")
 puts outer.include?("Start-Process powershell -Verb RunAs -Wait -PassThru")
+puts outer.include?("if ($_.Exception.InnerException.NativeErrorCode -eq 1223) { throw 'the administrator prompt to relay the published ports was declined' }")
 puts outer[/'-EncodedCommand', '([^']+)'/, 1].unpack1("m0").force_encoding("UTF-16LE").encode("UTF-8")
 "#,
             ]
@@ -246,6 +247,7 @@ puts outer[/'-EncodedCommand', '([^']+)'/, 1].unpack1("m0").force_encoding("UTF-
     let mut lines = out.lines();
     assert_eq!(lines.next(), Some("true"), "as it is when elevated: {out}");
     assert_eq!(lines.next(), Some("true"), "else one UAC prompt: {out}");
+    assert_eq!(lines.next(), Some("true"), "a declined prompt says so in the same words always: {out}");
     let inner = lines.next().ok_or("no encoded command")?;
     assert!(
         inner.starts_with("$ErrorActionPreference = 'Stop'; try { netsh interface portproxy add v4tov4 listenport=8080 } catch { Set-Content -LiteralPath '"),
