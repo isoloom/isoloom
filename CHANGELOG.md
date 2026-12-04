@@ -10,6 +10,40 @@ stable spec format.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A Hyper-V step's failure is one sentence.** The Vagrantfile's Hyper-V PowerShell failed with
+  PowerShell's whole error record (where it stopped, its category, its id) after the reason: it
+  says the reason alone. A declined UAC prompt for the port relay always says "Hyper-V: the
+  administrator prompt to relay the published ports was declined", so whatever runs Vagrant can
+  tell it from another failure.
+
+- **A Hyper-V lab's published ports relay for a member of Hyper-V Administrators.** Such an
+  account manages Hyper-V unelevated, but Windows' port proxy takes only an elevated
+  administrator, so `vagrant up` failed with "netsh interface portproxy add failed" (netsh's own
+  reason thrown away). Unelevated, the Vagrantfile now sets and removes the relays through one
+  UAC prompt, only when they aren't already as wanted (a restart at the same address asks
+  nothing, nor a deletion whose relays are gone), and a failure says netsh's reason.
+
+### Changed
+
+- **A drawing's unwired machines get a network.** `isoloom-topology` puts a machine drawn on no
+  LAN and with no cable (a switch's own machine aside) on a LAN of its own, `lan` (`lan-2`... when
+  the drawing has one of that name), the first `10.10.<n>.0/24` no other network's block
+  overlaps, reaching the internet. A project of one container compiles to a spec Isoloom accepts
+  instead of failing with "declare at least one network".
+
+- **The editor's downloads are a project to unzip and run.** `isoloom-wasm`'s `bundle` and
+  `bundle_target` zips hold `README.md` (what each folder is, with its target's start and stop
+  commands), `isoloom.yml`, the project's own files, and each target's files in a visible folder
+  (`docker/`, `kubernetes/`, `vagrant/`, `cloud-docker/aws/`...) instead of the hidden
+  `.isoloom/`, without `resolved.json` and `.isoloom/.gitignore`. The files name each other where
+  they are: every `.isoloom/` goes, a climb to the project loses the step the folder lost, and a
+  copy of the project into a machine leaves each folder out as it left `.isoloom/` out. One
+  target's zip holds the folders its files use (Kubernetes the Dockerfiles it builds, a cloud's
+  Docker VM the Compose project it runs). The plan's files keep Isoloom's paths, and the CLI
+  writes `.isoloom/` as before.
+
 ## [3.0.0] — 2026-11-23
 
 ### Added
