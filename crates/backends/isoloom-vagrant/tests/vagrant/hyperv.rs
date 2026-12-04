@@ -67,12 +67,28 @@ fn hyperv_relays_published_ports_and_alpine_keeps_its_hostname() -> Outcome {
     Ok(())
 }
 
-/// After [`VAGRANT_STAND_IN_RB`]: fires machine `ARGV[1]`'s Hyper-V triggers after
-/// `WaitForIPAddress` and `DeleteVM` on a VM at 192.0.2.10, Hyper-V's PowerShell recorded instead
-/// of run. Prints each forwarded port (`forward <guest> <host>`) and each PowerShell script
-/// (`ps <script>`).
+/// After [`VAGRANT_STAND_IN_RB`]: Hyper-V's PowerShell recorded instead of run, and Windows' port
+/// proxy a listing the elevated scripts change (`netsh interface portproxy show v4tov4`'s
+/// lines), so what asks for elevation is what it would ask on a machine.
+const HYPERV_FAKE_HOST_RB: &str = r#"
+$relays = {}
+$elevated = []
+IsoloomHyperV.define_singleton_method(:ps) do |script|
+  $ps << script
+  script.include?("portproxy show") ? $relays.map { |port, (to, to_port)| "127.0.0.1       #{port}        #{to}    #{to_port}\n" }.join : ""
+end
+IsoloomHyperV.define_singleton_method(:elevated) do |script|
+  $elevated << script
+  script.scan(/portproxy delete v4tov4 listenaddress=127\.0\.0\.1 listenport=(\d+)/) { |(port)| $relays.delete(port.to_i) }
+  script.scan(/portproxy add v4tov4 listenaddress=127\.0\.0\.1 listenport=(\d+) connectaddress=(\S+) connectport=(\d+)/) { |port, to, to_port| $relays[port.to_i] = [to, to_port.to_i] }
+  ""
+end
+"#;
+
+/// After [`HYPERV_FAKE_HOST_RB`]: fires machine `ARGV[1]`'s Hyper-V triggers after
+/// `WaitForIPAddress` and `DeleteVM` on a VM at 192.0.2.10. Prints each forwarded port
+/// (`forward <guest> <host>`) and each elevated PowerShell script (`elevated <script>`).
 const HYPERV_TRIGGERS_RB: &str = r#"
-IsoloomHyperV.define_singleton_method(:ps) { |script| $ps << script; "" }
 IsoloomHyperV.define_singleton_method(:address) { |*_| nil }
 ui = Object.new
 def ui.info(*_); end
@@ -82,7 +98,7 @@ machine = Struct.new(:name, :ssh_info, :ui).new(ARGV[1].to_sym, { host: "192.0.2
   code.call(nil, machine)
 end
 $forwards.each { |m, guest, host| puts "forward #{guest} #{host}" if m == ARGV[1] }
-$ps.each { |s| puts "ps #{s}" }
+$elevated.each { |s| puts "elevated #{s}" }
 "#;
 
 /// What [`HYPERV_TRIGGERS_RB`] prints for machine `machine` of `example`'s Vagrantfile, with
@@ -92,7 +108,7 @@ fn hyperv_triggers(example: &str, machine: &str, hostports: Option<&str>) -> Out
     let scratch = tempfile::Builder::new().prefix("isoloom-hyperv-ports-").tempdir()?;
     let (vagrantfile, mut ruby) = loadable(example, scratch.path())?;
     ruby.arg("-e")
-        .arg([VAGRANT_STAND_IN_RB, HYPERV_TRIGGERS_RB].concat())
+        .arg([VAGRANT_STAND_IN_RB, HYPERV_FAKE_HOST_RB, HYPERV_TRIGGERS_RB].concat())
         .arg(vagrantfile)
         .arg(machine);
     match hostports {
@@ -146,7 +162,7 @@ fn a_kept_host_port_wins_over_the_runs_choice_and_the_published_one() -> Outcome
     for (kept, run, wanted) in [(Some("18080"), Some(chosen), 18080), (None, Some(chosen), 28080), (None, None, 8080)] {
         let (vagrantfile, mut ruby) = loadable("solo-web", scratch.path())?;
         ruby.arg("-e")
-            .arg([VAGRANT_STAND_IN_RB, HYPERV_TRIGGERS_RB].concat())
+            .arg([VAGRANT_STAND_IN_RB, HYPERV_FAKE_HOST_RB, HYPERV_TRIGGERS_RB].concat())
             .arg(vagrantfile)
             .arg("web");
         match kept {
@@ -160,5 +176,81 @@ fn a_kept_host_port_wins_over_the_runs_choice_and_the_published_one() -> Outcome
         let out = printed(ruby)?;
         assert!(out.lines().any(|l| l == format!("forward 80 {wanted}")), "{kept:?} {run:?}: {out}");
     }
+    Ok(())
+}
+
+/// After [`HYPERV_FAKE_HOST_RB`]: machine `ARGV[1]` started at 192.0.2.10, started again there,
+/// started at 192.0.2.11, deleted, and deleted again. Prints each step and whether it elevated.
+const HYPERV_RESTARTS_RB: &str = r#"
+ui = Object.new
+def ui.info(*_); end
+IsoloomHyperV.define_singleton_method(:address) { |*_| nil }
+start = $triggers[[ARGV[1], "WaitForIPAddress", :after]] or abort("no start trigger")
+delete = $triggers[[ARGV[1], "DeleteVM", :after]] or abort("no delete trigger")
+[["start", start, "192.0.2.10"], ["restart", start, "192.0.2.10"], ["moved", start, "192.0.2.11"], ["delete", delete, "192.0.2.11"], ["delete again", delete, "192.0.2.11"]].each do |step, code, ip|
+  before = $elevated.size
+  code.call(nil, Struct.new(:name, :ssh_info, :ui).new(ARGV[1].to_sym, { host: ip }, ui))
+  puts step + ": " + ($elevated.size > before ? "elevated" : "as is")
+end
+"#;
+
+/// The port proxy takes only an elevated administrator, which a member of Hyper-V Administrators
+/// isn't: the relays are changed through one elevation, and only when they aren't already as
+/// wanted. A restart at the same address and a deletion with no relay left ask nothing; a new
+/// address and a deletion with relays do.
+#[test]
+#[ignore = "needs ruby: runs the Vagrantfile's Ruby here, as Vagrant's own Ruby would; `cargo xtask test` runs it"]
+fn the_hyperv_relay_elevates_only_to_change_the_relays() -> Outcome {
+    needs(&["ruby"])?;
+    let scratch = tempfile::Builder::new().prefix("isoloom-hyperv-restarts-").tempdir()?;
+    let (vagrantfile, mut ruby) = loadable("solo-web", scratch.path())?;
+    ruby.arg("-e")
+        .arg([VAGRANT_STAND_IN_RB, HYPERV_FAKE_HOST_RB, HYPERV_RESTARTS_RB].concat())
+        .arg(vagrantfile)
+        .arg("web")
+        .env_remove("ISOLOOM_HOSTPORTS")
+        .env_remove("HOST_PORT_WEB_80_TCP");
+    assert_eq!(
+        printed(ruby)?,
+        "start: elevated\nrestart: as is\nmoved: elevated\ndelete: elevated\ndelete again: as is\n"
+    );
+    Ok(())
+}
+
+/// Elevating runs the script as it is in an elevated process, else through one UAC prompt
+/// (`Start-Process -Verb RunAs`) whose encoded command is the script, stopping on its first
+/// error and handing that error back.
+#[test]
+#[ignore = "needs ruby: runs the Vagrantfile's Ruby here, as Vagrant's own Ruby would; `cargo xtask test` runs it"]
+fn elevating_asks_once_with_the_script_itself() -> Outcome {
+    needs(&["ruby"])?;
+    let scratch = tempfile::Builder::new().prefix("isoloom-hyperv-elevated-").tempdir()?;
+    let (vagrantfile, mut ruby) = loadable("solo-web", scratch.path())?;
+    ruby.arg("-e")
+        .arg(
+            [
+                VAGRANT_STAND_IN_RB,
+                r#"
+IsoloomHyperV.define_singleton_method(:ps) { |script| $ps << script; "" }
+IsoloomHyperV.elevated("netsh interface portproxy add v4tov4 listenport=8080")
+outer = $ps.last
+puts outer.include?("IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { netsh interface portproxy add v4tov4 listenport=8080 }")
+puts outer.include?("Start-Process powershell -Verb RunAs -Wait -PassThru")
+puts outer[/'-EncodedCommand', '([^']+)'/, 1].unpack1("m0").force_encoding("UTF-16LE").encode("UTF-8")
+"#,
+            ]
+            .concat(),
+        )
+        .arg(vagrantfile);
+    let out = printed(ruby)?;
+    let mut lines = out.lines();
+    assert_eq!(lines.next(), Some("true"), "as it is when elevated: {out}");
+    assert_eq!(lines.next(), Some("true"), "else one UAC prompt: {out}");
+    let inner = lines.next().ok_or("no encoded command")?;
+    assert!(
+        inner.starts_with("$ErrorActionPreference = 'Stop'; try { netsh interface portproxy add v4tov4 listenport=8080 } catch { Set-Content -LiteralPath '"),
+        "{inner}"
+    );
+    assert!(inner.ends_with("-Value $_.Exception.Message; exit 1 }"), "{inner}");
     Ok(())
 }

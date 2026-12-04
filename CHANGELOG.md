@@ -10,6 +10,15 @@ stable spec format.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A Hyper-V lab's published ports relay for a member of Hyper-V Administrators.** Such an
+  account manages Hyper-V unelevated, but Windows' port proxy takes only an elevated
+  administrator, so `vagrant up` failed with "netsh interface portproxy add failed" (netsh's own
+  reason thrown away). Unelevated, the Vagrantfile now sets and removes the relays through one
+  UAC prompt, only when they aren't already as wanted (a restart at the same address asks
+  nothing, nor a deletion whose relays are gone), and a failure says netsh's reason.
+
 ### Changed
 
 - **A drawing's unwired machines get a network.** `isoloom-topology` puts a machine drawn on no

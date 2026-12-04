@@ -114,7 +114,10 @@ Each spec network is a private network of the provider, with the spec's addresse
 ports bind to `127.0.0.1` on the host. On Hyper-V, machines join the switch named by
 `ISOLOOM_HYPERV_SWITCH` (default `Default Switch`); Hyper-V forwards no port, so the Vagrantfile
 relays each published TCP port from `127.0.0.1` with Windows' port proxy, and a UDP one is reached
-at the machine's address. A Windows box's RDP forward is disabled.
+at the machine's address. The port proxy takes only an elevated administrator: run by a member of
+Hyper-V Administrators who isn't elevated, Vagrant asks once (a UAC prompt) when a start sets the
+relays and when a deletion removes them, and not when they are already as wanted (a restart at the
+same address). A Windows box's RDP forward is disabled.
 
 ### Host ports
 
