@@ -580,12 +580,6 @@ resource "proxmox_virtual_environment_vm" "isoloom_router" {
     }
   }
   stop_on_destroy = true
-  lifecycle {
-    postcondition {
-      condition     = length([for a in try(flatten(self.ipv4_addresses), []) : a if a != "127.0.0.1" && !contains(["10.40.10.254", "10.40.20.254", "10.40.99.254"], a)]) > 0
-      error_message = "VM `isoloom-router` got no IPv4 address on its uplink bridge `${var.uplink_bridge}` within 8m: the bridge has no DHCP, or no DNS or internet to install qemu-guest-agent, which reports the address (an IPv6 address alone isn't enough: the uplink needs IPv4 from DHCP). Give it an uplink bridge with DHCP and internet (`uplink_bridge`)."
-    }
-  }
   cpu {
     cores = 1
     type  = "host"
@@ -622,6 +616,13 @@ resource "proxmox_virtual_environment_vm" "isoloom_router" {
       ipv4 {
         address = "dhcp"
       }
+    }
+  }
+  lifecycle {
+    ignore_changes = [initialization[0].user_data_file_id]
+    postcondition {
+      condition     = length([for a in try(flatten(self.ipv4_addresses), []) : a if a != "127.0.0.1" && !contains(["10.40.10.254", "10.40.20.254", "10.40.99.254"], a)]) > 0
+      error_message = "VM `isoloom-router` got no IPv4 address on its uplink bridge `${var.uplink_bridge}` within 8m: the bridge has no DHCP, or no DNS or internet to install qemu-guest-agent, which reports the address (an IPv6 address alone isn't enough: the uplink needs IPv4 from DHCP). Give it an uplink bridge with DHCP and internet (`uplink_bridge`)."
     }
   }
   operating_system {
@@ -687,6 +688,9 @@ resource "proxmox_virtual_environment_vm" "dc01" {
         gateway = "10.40.20.254"
       }
     }
+  }
+  lifecycle {
+    ignore_changes = [initialization[0].user_data_file_id]
   }
   operating_system {
     type = "win11"
@@ -782,6 +786,9 @@ resource "proxmox_virtual_environment_vm" "ws_01" {
       }
     }
   }
+  lifecycle {
+    ignore_changes = [initialization[0].user_data_file_id]
+  }
   operating_system {
     type = "win11"
   }
@@ -875,6 +882,9 @@ resource "proxmox_virtual_environment_vm" "ws_02" {
         gateway = "10.40.20.254"
       }
     }
+  }
+  lifecycle {
+    ignore_changes = [initialization[0].user_data_file_id]
   }
   operating_system {
     type = "win11"
@@ -976,6 +986,9 @@ resource "proxmox_virtual_environment_vm" "web01" {
         address = "10.40.20.10/24"
       }
     }
+  }
+  lifecycle {
+    ignore_changes = [initialization[0].user_data_file_id]
   }
   operating_system {
     type = "l26"
@@ -1081,6 +1094,9 @@ resource "proxmox_virtual_environment_vm" "user" {
         gateway = "10.40.99.254"
       }
     }
+  }
+  lifecycle {
+    ignore_changes = [initialization[0].user_data_file_id]
   }
   operating_system {
     type = "l26"
@@ -1205,6 +1221,9 @@ resource "proxmox_virtual_environment_vm" "isoloom_controller" {
         address = "10.40.99.253/24"
       }
     }
+  }
+  lifecycle {
+    ignore_changes = [initialization[0].user_data_file_id]
   }
   operating_system {
     type = "l26"

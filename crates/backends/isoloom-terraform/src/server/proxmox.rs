@@ -35,6 +35,7 @@ mod links;
 mod lxc;
 mod machine;
 mod outside;
+mod packed;
 mod router;
 mod uplink;
 mod virtiofs;
@@ -125,8 +126,10 @@ fn pinned(os: &str) -> Option<PinnedImage> {
 /// have here, then a boot of its own Proxmox has no setting for.
 fn refusal(env: &Environment) -> Option<String> {
     LIMITS.refusal(env).or_else(|| gpus::refusal(env)).or_else(|| {
-        super::without_image(env, |os, mp| pinned(os).is_some() || image::has_own(mp))
-            .map(|(name, os)| format!("machine `{name}`: no Proxmox image for `{os}` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Windows from a template)"))
+        super::without_image(env, |os, mp| pinned(os).is_some() || packed::packed(os).is_some() || image::has_own(mp))
+            .map(|(name, os)| {
+                format!("machine `{name}`: no Proxmox image for `{os}` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)")
+            })
             .or_else(|| cloudbase_init::refusal(env, "Proxmox"))
             .or_else(|| image::refusal(env))
             .or_else(|| boot::refusal(env))

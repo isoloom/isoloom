@@ -12,6 +12,23 @@ stable spec format.
 
 ### Fixed
 
+- **A Proxmox VM keeps its first set-up when the environment grows.** Each VM's cloud-init snippet
+  names every machine in its hosts file, so adding a machine to a running environment changed every
+  snippet, and Proxmox replaced each VM and ran its set-up again. A set-up that can run only once
+  (a one-time token, say) then failed. A Proxmox VM now ignores later changes to its snippet
+  (`ignore_changes` on `initialization[0].user_data_file_id`), as the clouds' machines already do.
+
+### Added
+
+- **Kali runs on Proxmox.** Kali publishes its cloud image only as a `.tar.xz` holding a raw disk,
+  which Proxmox's download API can't unpack, so a Kali machine was refused there ("no Proxmox
+  image for `kali`"). The Proxmox module now downloads Kali's pinned release as `vztmpl` content,
+  checks its SHA-256, unpacks and converts it to qcow2 on the node over the SSH it already signs
+  in with for its snippets, and boots the VM from it. The converted image is deleted from the node
+  when the environment is destroyed. `image_datastore` must hold `vztmpl` content (`local` does).
+
+### Fixed
+
 - **A Hyper-V step's failure is one sentence.** The Vagrantfile's Hyper-V PowerShell failed with
   PowerShell's whole error record (where it stopped, its category, its id) after the reason: it
   says the reason alone. A declined UAC prompt for the port relay always says "Hyper-V: the

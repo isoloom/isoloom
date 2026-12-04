@@ -59,8 +59,9 @@ pub(super) fn addresses(vm: &str, own: &[String]) -> Expression {
     for_list("a", reported, a(), Some(cond))
 }
 
-/// The `lifecycle` block failing the apply, with the reason, when the VM reported no uplink
-/// address (its environment addresses `own` don't count); `what` names the VM.
+/// The `postcondition` failing the apply, with the reason, when the VM reported no uplink
+/// address (its environment addresses `own` don't count); `what` names the VM. It goes in the
+/// VM's one `lifecycle` block (Terraform takes no second).
 pub(super) fn checked(what: &str, own: &[String]) -> Block {
     let condition = binary(call("length", [addresses("self", own)]), BinaryOperator::Greater, number(0));
     let message = Template::text(format!("{what} got no IPv4 address on its uplink bridge `"))
@@ -68,7 +69,7 @@ pub(super) fn checked(what: &str, own: &[String]) -> Block {
         .with_text(format!(
             "` within {AGENT_WAIT}: the bridge has no DHCP, or no DNS or internet to install qemu-guest-agent, which reports the address (an IPv6 address alone isn't enough: the uplink needs IPv4 from DHCP). Give it an uplink bridge with DHCP and internet (`uplink_bridge`)."
         ));
-    crate::server::router::postcondition(condition, message)
+    crate::server::router::check(condition, message)
 }
 
 /// The command run through a POSIX shell with stand-in tools: Unix only, like the guest it runs on.

@@ -2,7 +2,7 @@
 //! Windows machine's cloudbase-init script, and its VM; and the pieces the router and the
 //! controller are made of too.
 
-use crate::hcl_builder::{Block, Expression, Module, boolean, list, number, reference, string};
+use crate::hcl_builder::{Block, Expression, Module, attr, boolean, index, list, number, reference, string};
 use isoloom_plan::checks::{Position, Probe};
 use isoloom_plan::{Environment, MachinePlan, MachineShape};
 
@@ -218,6 +218,18 @@ pub(super) struct Vm {
     pub(super) folders: Vec<Block>,
 }
 
+/// The VM's set-up runs once, at its first boot: a later snippet (another machine added to the
+/// environment, its hosts file naming it; the launch's inputs, which a run never keeps) leaves the
+/// VM as it is, where Proxmox would replace it and run its set-up again, as the clouds' machines
+/// keep theirs (`cloud::instance::set_up_once`). The VM's one `lifecycle` block: it holds the
+/// VM's `checks` too (Terraform refuses a second block).
+fn set_up_once(checks: impl IntoIterator<Item = Block>) -> Block {
+    Block::builder("lifecycle")
+        .add_attribute(("ignore_changes", list([attr(index(reference("initialization"), 0), "user_data_file_id")])))
+        .add_blocks(checks)
+        .build()
+}
+
 impl Vm {
     /// The `proxmox_virtual_environment_vm` block.
     pub(super) fn block(mut self, env: &Environment) -> Block {
@@ -240,12 +252,11 @@ impl Vm {
             b = b.add_attribute(("machine", string("q35")));
         }
         b = super::boot::add(b, self.own_boot.as_ref());
+        let mut checks = Vec::new();
         if let Some(own) = &self.agent {
             // A missing agent must not hold a destroy either: the VM is stopped, not shut down.
-            b = b
-                .add_block(super::uplink::agent())
-                .add_attribute(("stop_on_destroy", boolean(true)))
-                .add_block(super::uplink::checked(&format!("VM `{}`", self.name), own));
+            b = b.add_block(super::uplink::agent()).add_attribute(("stop_on_destroy", boolean(true)));
+            checks.push(super::uplink::checked(&format!("VM `{}`", self.name), own));
         }
         b = b
             .add_block(super::arch::cpu(cores, self.arm))
@@ -255,7 +266,8 @@ impl Vm {
             .add_blocks(std::mem::take(&mut self.nics))
             .add_blocks(std::mem::take(&mut self.pci))
             .add_blocks(std::mem::take(&mut self.folders))
-            .add_block(self.initialization());
+            .add_block(self.initialization())
+            .add_block(set_up_once(checks));
         let ostype = match self.boot {
             Boot::Image(_) | Boot::Clone(_) => "l26",
             Boot::Template { ostype, .. } => ostype,
@@ -300,7 +312,12 @@ impl Vm {
         let mut out = Vec::new();
         match &self.boot {
             Boot::Image(image) => {
-                out.push(disk(Some(reference(&format!("proxmox_download_file.{image}.id"))), self.size.disk_gb));
+                let file = if super::packed::is_packed(image) {
+                    super::packed::file_id(image)
+                } else {
+                    reference(&format!("proxmox_download_file.{image}.id"))
+                };
+                out.push(disk(Some(file), self.size.disk_gb));
                 out.extend(self.arm.then(super::arch::efi_disk));
             }
             Boot::Clone(id) => {
