@@ -110,7 +110,7 @@ mod tests {
     }
 
     #[test]
-    fn a_switchs_lan_covering_its_vlans_is_taken_whole() {
+    fn the_lan_of_a_switch_covering_its_vlans_is_taken_whole() {
         // A switch's LAN covers 10.10.0.0/19 for its VLANs 10 and 20.
         let mut draft = draft_with(&["10.10.0.0/19"]);
         assert_eq!(free_block(&draft).map(|b| b.to_string()).as_deref(), Some("10.10.32.0/24"));
