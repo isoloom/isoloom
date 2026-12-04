@@ -5,7 +5,7 @@
 use isoloom_spec::Target;
 use isoloom_targets::{Lab, refusal, refusal_on};
 
-use isoloom_test_support::{hcl_blocks, hcl_body, hcl_names, hcl_nested, hcl_one, hcl_text, hcl_values};
+use isoloom_test_support::{hcl_attribute, hcl_blocks, hcl_body, hcl_names, hcl_nested, hcl_one, hcl_text, hcl_values};
 
 use crate::testing::{Outcome, define, generated as file, vagrantfile, valid_allowed};
 
@@ -132,6 +132,28 @@ fn kali_boots_on_proxmox_from_its_pack_unpacked_on_the_node() -> Outcome {
         disk.iter().any(|d| hcl_text(d.body(), "file_id") == "terraform_data.kali.output.volume"),
         "the VM boots the unpacked image"
     );
+    let input = hcl_text(unpack, "input");
+    assert!(
+        input.contains("key_file") && !input.contains("file("),
+        "the key's path in the state, never its content: {input}"
+    );
+    Ok(())
+}
+
+#[test]
+fn a_proxmox_vm_keeps_its_first_set_up_when_the_environment_grows() -> Outcome {
+    // Regression: adding a machine to a running environment (the launcher's attack box) changed
+    // every VM's snippet (its hosts file names the new one): Proxmox replaced each VM, and each ran
+    // its set-up again.
+    let s = spec("os: debian@12, app: { steps: [{ run: s.sh }] }")?;
+    let proxmox = hcl_body(&file(&s, Target::Proxmox, ".isoloom/proxmox/main.tf")?);
+    let vm = hcl_one(&proxmox, "proxmox_virtual_environment_vm", "web");
+    let ignored: Vec<String> = hcl_nested(vm, "lifecycle")
+        .iter()
+        .filter_map(|l| hcl_attribute(l.body(), "ignore_changes"))
+        .map(|e| format!("{e}"))
+        .collect();
+    assert!(ignored.iter().any(|l| l.contains("user_data_file_id")), "{ignored:?}");
     Ok(())
 }
 

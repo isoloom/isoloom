@@ -7,7 +7,7 @@
 //! cloud image. The converted image goes with the environment: deleted on the node when it is
 //! destroyed. `var.image_datastore` must hold `vztmpl` content (`local` does).
 
-use crate::hcl_builder::{Block, Expression, Template, call, conditional, index, list, null, object, reference, string};
+use crate::hcl_builder::{BinaryOperator, Block, Expression, Template, binary, call, conditional, index, list, null, object, reference, string};
 use crate::module::{ident, resource};
 use crate::server::{PinnedImage, slotted};
 
@@ -59,10 +59,8 @@ pub(super) fn blocks(os: &str, id: &str, p: Packed) -> [Block; 2] {
         ("pack", reference(&format!("proxmox_download_file.{pack}.id"))),
         ("host", node_host()),
         ("user", reference("var.proxmox_ssh_username")),
-        (
-            "private_key",
-            conditional(key(), call("file", [reference("var.proxmox_ssh_private_key_file")]), null()),
-        ),
+        // The key's path, not its content: the input is kept in the state.
+        ("key_file", reference("var.proxmox_ssh_private_key_file")),
         ("password", conditional(key(), null(), reference("var.proxmox_password"))),
     ]);
     let s = |field: &str| reference(&format!("self.input.{field}"));
@@ -70,7 +68,10 @@ pub(super) fn blocks(os: &str, id: &str, p: Packed) -> [Block; 2] {
         .add_attribute(("type", string("ssh")))
         .add_attribute(("host", s("host")))
         .add_attribute(("user", s("user")))
-        .add_attribute(("private_key", s("private_key")))
+        .add_attribute((
+            "private_key",
+            conditional(binary(s("key_file"), BinaryOperator::NotEq, string("")), call("file", [s("key_file")]), null()),
+        ))
         .add_attribute(("password", s("password")))
         .build();
     let unpack = Template::text("set -eu; src=$(pvesm path '")

@@ -10,6 +10,14 @@ stable spec format.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A Proxmox VM keeps its first set-up when the environment grows.** Each VM's cloud-init snippet
+  names every machine in its hosts file, so adding a machine to a running environment changed every
+  snippet, and Proxmox replaced each VM and ran its set-up again. A set-up that can run only once
+  (a one-time token, say) then failed. A Proxmox VM now ignores later changes to its snippet
+  (`ignore_changes` on `initialization[0].user_data_file_id`), as the clouds' machines already do.
+
 ### Added
 
 - **Kali runs on Proxmox.** Kali publishes its cloud image only as a `.tar.xz` holding a raw disk,

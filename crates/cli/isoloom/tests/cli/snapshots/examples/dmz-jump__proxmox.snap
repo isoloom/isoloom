@@ -789,6 +789,9 @@ resource "proxmox_virtual_environment_vm" "isoloom_router" {
       }
     }
   }
+  lifecycle {
+    ignore_changes = [initialization[0].user_data_file_id]
+  }
   operating_system {
     type = "l26"
   }
@@ -863,6 +866,9 @@ resource "proxmox_virtual_environment_vm" "gateway" {
         address = "10.30.20.10/24"
       }
     }
+  }
+  lifecycle {
+    ignore_changes = [initialization[0].user_data_file_id]
   }
   operating_system {
     type = "l26"
@@ -990,6 +996,9 @@ resource "proxmox_virtual_environment_vm" "app" {
       }
     }
   }
+  lifecycle {
+    ignore_changes = [initialization[0].user_data_file_id]
+  }
   operating_system {
     type = "l26"
   }
@@ -1103,6 +1112,9 @@ resource "proxmox_virtual_environment_vm" "db" {
       }
     }
   }
+  lifecycle {
+    ignore_changes = [initialization[0].user_data_file_id]
+  }
   operating_system {
     type = "l26"
   }
@@ -1213,6 +1225,9 @@ resource "proxmox_virtual_environment_vm" "user" {
         gateway = "10.30.99.254"
       }
     }
+  }
+  lifecycle {
+    ignore_changes = [initialization[0].user_data_file_id]
   }
   operating_system {
     type = "l26"

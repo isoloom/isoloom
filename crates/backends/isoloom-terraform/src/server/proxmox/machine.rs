@@ -2,7 +2,7 @@
 //! Windows machine's cloudbase-init script, and its VM; and the pieces the router and the
 //! controller are made of too.
 
-use crate::hcl_builder::{Block, Expression, Module, boolean, list, number, reference, string};
+use crate::hcl_builder::{Block, Expression, Module, attr, boolean, index, list, number, reference, string};
 use isoloom_plan::checks::{Position, Probe};
 use isoloom_plan::{Environment, MachinePlan, MachineShape};
 
@@ -218,6 +218,16 @@ pub(super) struct Vm {
     pub(super) folders: Vec<Block>,
 }
 
+/// The VM's set-up runs once, at its first boot: a later snippet (another machine added to the
+/// environment, its hosts file naming it; the launch's inputs, which a run never keeps) leaves the
+/// VM as it is, where Proxmox would replace it and run its set-up again, as the clouds' machines
+/// keep theirs (`cloud::instance::set_up_once`).
+fn set_up_once() -> Block {
+    Block::builder("lifecycle")
+        .add_attribute(("ignore_changes", list([attr(index(reference("initialization"), 0), "user_data_file_id")])))
+        .build()
+}
+
 impl Vm {
     /// The `proxmox_virtual_environment_vm` block.
     pub(super) fn block(mut self, env: &Environment) -> Block {
@@ -255,7 +265,8 @@ impl Vm {
             .add_blocks(std::mem::take(&mut self.nics))
             .add_blocks(std::mem::take(&mut self.pci))
             .add_blocks(std::mem::take(&mut self.folders))
-            .add_block(self.initialization());
+            .add_block(self.initialization())
+            .add_block(set_up_once());
         let ostype = match self.boot {
             Boot::Image(_) | Boot::Clone(_) => "l26",
             Boot::Template { ostype, .. } => ostype,
