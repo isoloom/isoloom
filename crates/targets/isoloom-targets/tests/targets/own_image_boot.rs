@@ -154,6 +154,12 @@ fn a_proxmox_vm_keeps_its_first_set_up_when_the_environment_grows() -> Outcome {
         .map(|e| format!("{e}"))
         .collect();
     assert!(ignored.iter().any(|l| l.contains("user_data_file_id")), "{ignored:?}");
+    // Terraform takes one `lifecycle` block a resource: the router's uplink check goes in it.
+    let vms = hcl_blocks(&proxmox, "resource", &["proxmox_virtual_environment_vm"]);
+    assert!(vms.iter().any(|each| each.labels()[1].as_str() == "isoloom_router"), "a router to check");
+    for each in vms {
+        assert_eq!(hcl_nested(each.body(), "lifecycle").len(), 1, "{:?}", each.labels());
+    }
     Ok(())
 }
 

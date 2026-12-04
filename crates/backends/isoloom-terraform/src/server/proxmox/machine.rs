@@ -221,10 +221,12 @@ pub(super) struct Vm {
 /// The VM's set-up runs once, at its first boot: a later snippet (another machine added to the
 /// environment, its hosts file naming it; the launch's inputs, which a run never keeps) leaves the
 /// VM as it is, where Proxmox would replace it and run its set-up again, as the clouds' machines
-/// keep theirs (`cloud::instance::set_up_once`).
-fn set_up_once() -> Block {
+/// keep theirs (`cloud::instance::set_up_once`). The VM's one `lifecycle` block: it holds the
+/// VM's `checks` too (Terraform refuses a second block).
+fn set_up_once(checks: impl IntoIterator<Item = Block>) -> Block {
     Block::builder("lifecycle")
         .add_attribute(("ignore_changes", list([attr(index(reference("initialization"), 0), "user_data_file_id")])))
+        .add_blocks(checks)
         .build()
 }
 
@@ -250,12 +252,11 @@ impl Vm {
             b = b.add_attribute(("machine", string("q35")));
         }
         b = super::boot::add(b, self.own_boot.as_ref());
+        let mut checks = Vec::new();
         if let Some(own) = &self.agent {
             // A missing agent must not hold a destroy either: the VM is stopped, not shut down.
-            b = b
-                .add_block(super::uplink::agent())
-                .add_attribute(("stop_on_destroy", boolean(true)))
-                .add_block(super::uplink::checked(&format!("VM `{}`", self.name), own));
+            b = b.add_block(super::uplink::agent()).add_attribute(("stop_on_destroy", boolean(true)));
+            checks.push(super::uplink::checked(&format!("VM `{}`", self.name), own));
         }
         b = b
             .add_block(super::arch::cpu(cores, self.arm))
@@ -266,7 +267,7 @@ impl Vm {
             .add_blocks(std::mem::take(&mut self.pci))
             .add_blocks(std::mem::take(&mut self.folders))
             .add_block(self.initialization())
-            .add_block(set_up_once());
+            .add_block(set_up_once(checks));
         let ostype = match self.boot {
             Boot::Image(_) | Boot::Clone(_) => "l26",
             Boot::Template { ostype, .. } => ostype,

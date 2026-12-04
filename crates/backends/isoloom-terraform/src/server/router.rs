@@ -198,11 +198,15 @@ fn rules(env: &Environment, ruleset: Ruleset) -> String {
 /// The `lifecycle` block failing the apply with `message` unless `condition` holds: what a VM
 /// reported of its uplink (its address).
 pub(crate) fn postcondition(condition: Expression, message: Template) -> Block {
-    let check = Block::builder("postcondition")
+    Block::builder("lifecycle").add_block(check(condition, message)).build()
+}
+
+/// The `postcondition` block of [`postcondition`], for a `lifecycle` block that holds more.
+pub(crate) fn check(condition: Expression, message: Template) -> Block {
+    Block::builder("postcondition")
         .add_attribute(("condition", condition))
         .add_attribute(("error_message", message.into_expression()))
-        .build();
-    Block::builder("lifecycle").add_block(check).build()
+        .build()
 }
 
 /// Whether the router is the machine's default gateway: unless a bridged LAN's DHCP gives it its
