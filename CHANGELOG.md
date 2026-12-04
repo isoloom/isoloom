@@ -10,6 +10,15 @@ stable spec format.
 
 ## [Unreleased]
 
+### Added
+
+- **Kali runs on Proxmox.** Kali publishes its cloud image only as a `.tar.xz` holding a raw disk,
+  which Proxmox's download API can't unpack, so a Kali machine was refused there ("no Proxmox
+  image for `kali`"). The Proxmox module now downloads Kali's pinned release as `vztmpl` content,
+  checks its SHA-256, unpacks and converts it to qcow2 on the node over the SSH it already signs
+  in with for its snippets, and boots the VM from it. The converted image is deleted from the node
+  when the environment is destroyed. `image_datastore` must hold `vztmpl` content (`local` does).
+
 ### Fixed
 
 - **A Hyper-V step's failure is one sentence.** The Vagrantfile's Hyper-V PowerShell failed with

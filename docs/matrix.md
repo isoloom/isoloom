@@ -122,7 +122,7 @@ Each target's files are checked by the official validators of their formats (`ca
 | `machines.*.os = alpine@3.7` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
 | `machines.*.os = alpine@3.19` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
 | `machines.*.os = alpine@3.24` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = kali@rolling` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = kali@rolling` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
 | `machines.*.os = fedora@42` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
 | `machines.*.os = centos@7` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
 | `machines.*.os = windows@10` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
@@ -527,7 +527,7 @@ Each target's files are checked by the official validators of their formats (`ca
 
 - `vagrant/hyperv`: provider: machine `m`: `ubuntu-14.04` has no known Hyper-V build of its box; give one with `overrides.vagrant.machines.m.boxes.hyperv`
 - `vagrant/utm`: provider: machine `m`: `ubuntu-14.04` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `proxmox`: target: machine `m`: no Proxmox image for `ubuntu-14.04` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Windows from a template)
+- `proxmox`: target: machine `m`: no Proxmox image for `ubuntu-14.04` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
 - `esxi`: target: machine `m`: no ESXi image for `ubuntu-14.04` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
 - `cloud-vm/aws`: cloud: machine `m`: no AWS image for `ubuntu-14.04` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
 - `cloud-vm/azure`: cloud: machine `m`: no Azure image for `ubuntu-14.04` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
@@ -595,7 +595,7 @@ Each target's files are checked by the official validators of their formats (`ca
 ### `machines.*.os = alpine@3.7`
 
 - `vagrant/utm`: provider: machine `m`: `alpine-3.7` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `proxmox`: target: machine `m`: no Proxmox image for `alpine-3.7` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Windows from a template)
+- `proxmox`: target: machine `m`: no Proxmox image for `alpine-3.7` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
 - `esxi`: target: machine `m`: no ESXi image for `alpine-3.7` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
 - `cloud-vm/aws`: cloud: machine `m`: no AWS image for `alpine-3.7` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
 - `cloud-vm/azure`: cloud: machine `m`: no Azure image for `alpine-3.7` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
@@ -607,7 +607,7 @@ Each target's files are checked by the official validators of their formats (`ca
 ### `machines.*.os = alpine@3.19`
 
 - `vagrant/utm`: provider: machine `m`: `alpine-3.19` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `proxmox`: target: machine `m`: no Proxmox image for `alpine-3.19` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Windows from a template)
+- `proxmox`: target: machine `m`: no Proxmox image for `alpine-3.19` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
 - `esxi`: target: machine `m`: no ESXi image for `alpine-3.19` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
 - `cloud-vm/aws`: cloud: machine `m`: no AWS image for `alpine-3.19` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
 - `cloud-vm/azure`: cloud: machine `m`: no Azure image for `alpine-3.19` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
@@ -620,7 +620,7 @@ Each target's files are checked by the official validators of their formats (`ca
 
 - `vagrant/hyperv`: provider: machine `m`: `alpine-3.24` has no known Hyper-V build of its box; give one with `overrides.vagrant.machines.m.boxes.hyperv`
 - `vagrant/utm`: provider: machine `m`: `alpine-3.24` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `proxmox`: target: machine `m`: no Proxmox image for `alpine-3.24` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Windows from a template)
+- `proxmox`: target: machine `m`: no Proxmox image for `alpine-3.24` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
 - `esxi`: target: machine `m`: no ESXi image for `alpine-3.24` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
 - `cloud-vm/aws`: cloud: machine `m`: no AWS image for `alpine-3.24` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
 - `cloud-vm/azure`: cloud: machine `m`: no Azure image for `alpine-3.24` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
@@ -632,7 +632,6 @@ Each target's files are checked by the official validators of their formats (`ca
 ### `machines.*.os = kali@rolling`
 
 - `vagrant/utm`: provider: machine `m`: `kali` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `proxmox`: target: machine `m`: no Proxmox image for `kali` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Windows from a template)
 - `esxi`: target: machine `m`: no ESXi image for `kali` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
 - `cloud-vm/azure`: cloud: machine `m`: no Azure image for `kali` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
 - `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `kali` (Debian 12/13, Ubuntu 22.04/24.04)
@@ -644,7 +643,7 @@ Each target's files are checked by the official validators of their formats (`ca
 
 - `vagrant/hyperv`: provider: machine `m`: `fedora-42` has no known Hyper-V build of its box; give one with `overrides.vagrant.machines.m.boxes.hyperv`
 - `vagrant/utm`: provider: machine `m`: `fedora-42` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `proxmox`: target: machine `m`: no Proxmox image for `fedora-42` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Windows from a template)
+- `proxmox`: target: machine `m`: no Proxmox image for `fedora-42` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
 - `esxi`: target: machine `m`: no ESXi image for `fedora-42` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
 - `cloud-vm/aws`: cloud: machine `m`: no AWS image for `fedora-42` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
 - `cloud-vm/azure`: cloud: machine `m`: no Azure image for `fedora-42` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)

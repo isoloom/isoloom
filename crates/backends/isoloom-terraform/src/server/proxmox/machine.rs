@@ -300,7 +300,12 @@ impl Vm {
         let mut out = Vec::new();
         match &self.boot {
             Boot::Image(image) => {
-                out.push(disk(Some(reference(&format!("proxmox_download_file.{image}.id"))), self.size.disk_gb));
+                let file = if super::packed::is_packed(image) {
+                    super::packed::file_id(image)
+                } else {
+                    reference(&format!("proxmox_download_file.{image}.id"))
+                };
+                out.push(disk(Some(file), self.size.disk_gb));
                 out.extend(self.arm.then(super::arch::efi_disk));
             }
             Boot::Clone(id) => {

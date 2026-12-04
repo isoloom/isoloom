@@ -93,11 +93,9 @@ fn every_target_boots_the_machines_own_image() -> Outcome {
 
 #[test]
 fn a_proxmox_template_is_cloned_and_an_own_image_stands_in_for_the_os() -> Outcome {
-    let kali = spec("os: kali, app: { steps: [{ run: s.sh }] }")?;
-    let why = refusal(&kali, Target::Proxmox)?.ok_or("Kali has no Proxmox image")?;
-    assert!(why.contains("no Proxmox image for `kali`"), "{why}");
-    // Kali is an AWS OS (its Marketplace image): only Proxmox needs the machine's own image.
-    assert_eq!(refusal(&kali, Target::CloudVm).unwrap(), None);
+    let fedora = spec("os: fedora@42, app: { steps: [{ run: s.sh }] }")?;
+    let why = refusal(&fedora, Target::Proxmox)?.ok_or("Fedora has no Proxmox image")?;
+    assert!(why.contains("no Proxmox image for `fedora-42`"), "{why}");
     let s = build(
         "os: kali, app: { steps: [{ run: s.sh }] }",
         "",
@@ -110,6 +108,30 @@ fn a_proxmox_template_is_cloned_and_an_own_image_stands_in_for_the_os() -> Outco
     let downloads = hcl_names(&proxmox, "resource", "proxmox_download_file");
     assert!(!downloads.iter().any(|d| d.contains("kali")), "no Kali image to download: {downloads:?}");
     assert_eq!(refusal(&s, Target::CloudVm).unwrap(), None);
+    Ok(())
+}
+
+#[test]
+fn kali_boots_on_proxmox_from_its_pack_unpacked_on_the_node() -> Outcome {
+    // Regression: Kali was refused on Proxmox ("no Proxmox image for `kali`"): Kali publishes its
+    // cloud image only as a `.tar.xz`, which Proxmox's download API can't unpack.
+    let kali = spec("os: kali, app: { steps: [{ run: s.sh }] }")?;
+    assert_eq!(refusal(&kali, Target::Proxmox)?, None);
+    let proxmox = hcl_body(&file(&kali, Target::Proxmox, ".isoloom/proxmox/main.tf")?);
+    let pack = hcl_one(&proxmox, "proxmox_download_file", "kali_packed");
+    assert_eq!(hcl_text(pack, "content_type"), "vztmpl", "the one content Proxmox takes a .tar.xz as");
+    assert_eq!(hcl_text(pack, "checksum_algorithm"), "sha256");
+    assert!(hcl_text(pack, "url").contains("/kali-2026.3/"), "a dated release");
+    let unpack = hcl_one(&proxmox, "terraform_data", "kali");
+    let steps: Vec<String> = hcl_nested(unpack, "provisioner").iter().map(|p| hcl_text(p.body(), "inline")).collect();
+    assert_eq!(steps.len(), 2, "unpacked on create, removed on destroy: {steps:?}");
+    assert!(steps[0].contains("tar -xJf") && steps[0].contains("qemu-img convert -O qcow2"), "{}", steps[0]);
+    assert!(steps[1].contains("rm -f"), "{}", steps[1]);
+    let disk = hcl_nested(hcl_one(&proxmox, "proxmox_virtual_environment_vm", "web"), "disk");
+    assert!(
+        disk.iter().any(|d| hcl_text(d.body(), "file_id") == "terraform_data.kali.output.volume"),
+        "the VM boots the unpacked image"
+    );
     Ok(())
 }
 

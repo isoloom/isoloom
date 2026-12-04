@@ -181,10 +181,15 @@ pub(super) fn is_unset(name: &str) -> Expression {
 /// verifies the download against; a machine's own image (`overrides.proxmox`) has none, so the
 /// user vouches for its URL.
 pub(super) fn download(id: &str, url: &str, suffix: &str, pin: Option<PinnedImage>) -> Block {
+    download_as(id, url, suffix, "iso", pin)
+}
+
+/// [`download`] as `content` (`iso`, or `vztmpl` for a packed image's `.tar.xz`).
+pub(super) fn download_as(id: &str, url: &str, suffix: &str, content: &str, pin: Option<PinnedImage>) -> Block {
     let mut b = resource("proxmox_download_file", id)
         .add_attribute(("node_name", reference("var.node")))
         .add_attribute(("datastore_id", reference("var.image_datastore")))
-        .add_attribute(("content_type", string("iso")))
+        .add_attribute(("content_type", string(content)))
         .add_attribute(("url", string(url)))
         .add_attribute(("file_name", slotted(suffix)))
         .add_attribute(("overwrite_unmanaged", boolean(true)));
@@ -281,6 +286,12 @@ fn images(env: &Environment, module: &mut Module) {
     oses.sort_unstable();
     oses.dedup();
     for (o, arm) in oses {
+        if !arm && let Some(p) = super::packed::packed(o) {
+            let [download, unpack] = super::packed::blocks(o, &ident(o), p);
+            module.commented(&format!("The `{o}` cloud image, packed: downloaded, then unpacked on the node."), download);
+            module.block(unpack);
+            continue;
+        }
         let pin = if arm { super::arch::pinned(o) } else { pinned(o) };
         let Some(pin) = pin else { continue };
         let (id, file) = if arm {
