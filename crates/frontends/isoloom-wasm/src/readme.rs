@@ -25,6 +25,7 @@ fn what(target: Target) -> &'static str {
         Target::Docker => "Docker Compose: every machine a container on this computer",
         Target::Hosted => "a hosting service running the Docker Compose form",
         Target::CloudDocker => "Docker on one cloud VM (Terraform), a folder per cloud",
+        Target::CloudContainer => "the containers on a cloud's managed container service (Terraform), a folder per cloud",
         Target::Kubernetes => "Kubernetes: the containers on a cluster (kubectl, or the Helm chart in `chart/`)",
         Target::Vagrant => "Vagrant: one VM per machine on this computer",
         Target::Proxmox => "one VM per machine on a Proxmox server (Terraform)",
@@ -134,13 +135,7 @@ fn header_lines(contents: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn file(path: &str, contents: &str) -> File {
-        File {
-            path: path.into(),
-            contents: contents.into(),
-        }
-    }
+    use crate::file;
 
     #[test]
     fn a_target_says_what_it_is_and_its_own_start_and_stop_lines() {

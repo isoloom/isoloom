@@ -1152,6 +1152,7 @@ volumes:
       "docker",
       "hosted",
       "cloud-docker",
+      "cloud-container",
       "kubernetes",
       "vagrant",
       "proxmox",
@@ -1168,7 +1169,9 @@ volumes:
       "esxi",
       "cloud-vm"
     ],
-    "refused": {},
+    "refused": {
+      "cloud-container": "no cloud can run it (aws: machine `admin` is on several networks: a Fargate task has one network interface)"
+    },
     "not_possible": {
       "external": "overrides.external.machines.intranet: the external target reaches machines that exist already, and `intranet` names no host"
     },

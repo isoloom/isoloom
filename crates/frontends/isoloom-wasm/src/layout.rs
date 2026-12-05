@@ -188,13 +188,7 @@ fn rule_lines(before: &str, after: &str, folders: &[String]) -> Option<(String, 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn file(path: &str, contents: &str) -> File {
-        File {
-            path: path.into(),
-            contents: contents.into(),
-        }
-    }
+    use crate::file;
 
     #[test]
     fn a_climb_to_the_project_loses_a_step_and_one_inside_the_outputs_does_not() {
@@ -334,17 +328,24 @@ mod tests {
             .collect()
     }
 
-    /// Checks one visible file: nothing hidden, nothing under `.isoloom/` named, Terraform's and
-    /// Vagrant's project folder the download's top, and each of `tops` left out of a cloud's
-    /// copy. How many roots and exclusions it checked.
-    fn check_visible(name: &str, f: &File, tops: &[String]) -> (usize, usize) {
+    /// Checks one visible file: nothing hidden, nothing under `.isoloom/` named, each climb
+    /// Terraform or Vagrant writes the download's top (the project's folder) or one of `all`,
+    /// the download's files (a module reads a file the outputs share, `../checks/web.sh`), and
+    /// each of `tops` left out of a cloud's copy. How many roots and exclusions it checked.
+    fn check_visible(name: &str, f: &File, all: &[File], tops: &[String]) -> (usize, usize) {
         assert!(!f.path.split('/').any(|p| p.starts_with('.')), "{name}: {}", f.path);
         assert!(!f.contents.contains(".isoloom/"), "{name}: {}", f.path);
         let dir = folder(&f.path);
         let mut climbs = climbs_after(&f.contents, "${path.module}/", '"');
         climbs.extend(climbs_after(&f.contents, "File.expand_path(\"", '"'));
+        let mut roots = 0;
         for climb in &climbs {
-            assert_eq!(normal(&format!("{dir}/{climb}")).as_deref(), Some(""), "{name}: {} {climb}", f.path);
+            let named = normal(&format!("{dir}/{climb}"));
+            if all.iter().any(|o| Some(&o.path) == named.as_ref()) {
+                continue;
+            }
+            assert_eq!(named.as_deref(), Some(""), "{name}: {} {climb}", f.path);
+            roots += 1;
         }
         let mut exclusions = 0;
         if f.contents.contains("--exclude=\\\"${basename(local.root)}/.isoloom*\\\"") {
@@ -354,7 +355,7 @@ mod tests {
                 exclusions += 1;
             }
         }
-        (climbs.len(), exclusions)
+        (roots, exclusions)
     }
 
     /// Checks that each path the Compose file `native` (at Isoloom's path) names is the same file
@@ -386,7 +387,7 @@ mod tests {
             let after = visible(files);
             let tops = top_folders_of(&after);
             for f in &after {
-                let (r, e) = check_visible(&name, f, &tops);
+                let (r, e) = check_visible(&name, f, &after, &tops);
                 roots += r;
                 exclusions += e;
             }

@@ -138,8 +138,8 @@ fn no_row_an_example_uses_is_refused_where_the_example_is_generated() -> Outcome
 fn generators(lab: &Lab, column: &Column) -> Option<String> {
     match (column.target, column.variant) {
         (Target::Vagrant, Some(p)) => refusal_on(lab, Target::Vagrant, Some(p)).unwrap(),
-        (Target::CloudVm, Some(cloud)) => refusal(lab, Target::CloudVm).unwrap().or_else(|| {
-            cloud_refusals(lab, Target::CloudVm)
+        (t @ (Target::CloudVm | Target::CloudContainer), Some(cloud)) => refusal(lab, t).unwrap().or_else(|| {
+            cloud_refusals(lab, t)
                 .unwrap()
                 .and_then(|c| c.refused.into_iter().find(|r| r.cloud == cloud).map(|r| r.reason))
         }),

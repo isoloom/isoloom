@@ -1,6 +1,6 @@
 //! The VPC, its subnets, and each machine's security group.
 
-use crate::hcl_builder::{Block, BlockBuilder, Module, boolean, list, number, object, reference, string};
+use crate::hcl_builder::{Block, BlockBuilder, Module, boolean, list, object, reference, string};
 use isoloom_plan::{Environment, MachinePlan};
 
 use super::resources::{self as res, RouteTable};
@@ -74,16 +74,6 @@ fn sealed_acl(env: &Environment) -> Option<Block> {
     if closed.is_empty() {
         return None;
     }
-    let rule = |way: &str, n: u64, cidr: crate::hcl_builder::Expression| {
-        Block::builder(way)
-            .add_attribute(("rule_no", number(n)))
-            .add_attribute(("protocol", string("-1")))
-            .add_attribute(("action", string("allow")))
-            .add_attribute(("cidr_block", cidr))
-            .add_attribute(("from_port", number(0)))
-            .add_attribute(("to_port", number(0)))
-            .build()
-    };
     let mut peers: Vec<crate::hcl_builder::Expression> = env.networks.values().map(|p| string(p.cidr.to_string())).collect();
     peers.push(reference("var.allowed_cidr"));
     let subnets = list(closed.iter().map(|n| res::subnet(n).attr("id")));
@@ -91,11 +81,7 @@ fn sealed_acl(env: &Environment) -> Option<Block> {
         .block()
         .add_attribute(("vpc_id", res::vpc().attr("id")))
         .add_attribute(("subnet_ids", subnets));
-    for way in ["ingress", "egress"] {
-        for (n, peer) in (100..).step_by(10).zip(&peers) {
-            b = b.add_block(rule(way, n, peer.clone()));
-        }
-    }
+    b = crate::cloud::aws::between(b, &peers);
     b = b
         .add_attribute(("tags", object([("Name", name_with("-sealed"))])))
         .add_attribute(("depends_on", seal::after_set_up(env)));
@@ -152,19 +138,7 @@ pub(super) fn security_group(env: &Environment, (name, mp): (&str, &MachinePlan)
     } else {
         ingress("SSH from allowed_cidr", (22, 22), "tcp", allowed())
     });
-    for (reach, plan) in reach::opening(env, m) {
-        let from = list([string(plan.cidr.to_string())]);
-        let what = format!("reach from {}", reach.from);
-        if reach.ports.is_empty() {
-            b = b.add_block(ingress(&what, (0, 0), "-1", from));
-            continue;
-        }
-        for p in &reach.ports {
-            for proto in ["tcp", "udp"] {
-                b = b.add_block(ingress(&what, (*p, *p), proto, from.clone()));
-            }
-        }
-    }
+    b = crate::cloud::aws::reached(env, m, b);
     for p in &mp.ports {
         b = b.add_block(ingress("published", (p.publish, p.publish), p.protocol.id(), allowed()));
     }

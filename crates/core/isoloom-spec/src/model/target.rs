@@ -13,6 +13,8 @@ pub enum Target {
     Hosted,
     /// Docker on one cloud VM.
     CloudDocker,
+    /// The containers on a cloud's managed container service, with no VM to keep.
+    CloudContainer,
     /// The containers on a Kubernetes cluster.
     Kubernetes,
     /// One local VM per machine (Vagrant).
@@ -30,10 +32,11 @@ pub enum Target {
 
 impl Target {
     /// Every target, in the order they are listed (`isoloom targets`, the snapshot).
-    pub const ALL: [Target; 9] = [
+    pub const ALL: [Target; 10] = [
         Target::Docker,
         Target::Hosted,
         Target::CloudDocker,
+        Target::CloudContainer,
         Target::Kubernetes,
         Target::Vagrant,
         Target::Proxmox,
@@ -46,7 +49,7 @@ impl Target {
     #[must_use]
     pub fn needs(self) -> Shape {
         match self {
-            Target::Docker | Target::Hosted | Target::CloudDocker | Target::Kubernetes => Shape::Docker,
+            Target::Docker | Target::Hosted | Target::CloudDocker | Target::CloudContainer | Target::Kubernetes => Shape::Docker,
             Target::Vagrant | Target::Esxi | Target::CloudVm => Shape::Vm,
             Target::Proxmox => Shape::VmOrLxc,
             Target::External => Shape::External,
@@ -60,6 +63,7 @@ impl Target {
             Target::Docker => "docker",
             Target::Hosted => "hosted",
             Target::CloudDocker => "cloud-docker",
+            Target::CloudContainer => "cloud-container",
             Target::Kubernetes => "kubernetes",
             Target::Vagrant => "vagrant",
             Target::Proxmox => "proxmox",

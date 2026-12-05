@@ -151,7 +151,7 @@ enum Sealed {
 /// can't go unexplained.
 fn sealed_by(target: Target) -> Sealed {
     match target {
-        Target::Proxmox | Target::Esxi | Target::CloudVm => Sealed::ByTheModule,
+        Target::Proxmox | Target::Esxi | Target::CloudVm | Target::CloudContainer => Sealed::ByTheModule,
         Target::Docker | Target::Hosted | Target::CloudDocker => Sealed::AsMade("an internal Compose network: the containers have no route out"),
         Target::Kubernetes => Sealed::AsMade("an egress network policy on the offline pods"),
         Target::Vagrant | Target::External => Sealed::AsMade("each machine's own egress step, at the end of its set-up"),
@@ -181,7 +181,7 @@ fn every_target_the_matrix_says_takes_an_offline_network_seals_it() {
         let lab = &labs.iter().find(|(t, _)| *t == column.target).unwrap().1;
         let files = crate::generate(lab, column.target).unwrap();
         // The column's own modules: a cloud's in its folder, every other target's in its own.
-        let folder = match column.variant.filter(|_| column.target == Target::CloudVm) {
+        let folder = match column.variant.filter(|_| matches!(column.target, Target::CloudVm | Target::CloudContainer)) {
             Some(cloud) => format!(".isoloom/{}/{cloud}/", column.target.id()),
             None => format!(".isoloom/{}/", column.target.id()),
         };
@@ -195,9 +195,10 @@ fn every_target_the_matrix_says_takes_an_offline_network_seals_it() {
                 assert!(!modules.is_empty(), "{}: sealed by its module, but it writes none", column.id());
                 for module in modules {
                     // The closing resource waits for the set-up: a server's seal, or a cloud's
-                    // resources named `sealed` made after the readiness waits.
-                    let seals = module.contains("resource \"terraform_data\" \"isoloom_seal\"")
-                        || (module.contains("sealed") && module.contains("terraform_data.isoloom_ready_"));
+                    // resources named `sealed` made after the readiness waits (a VM's ready
+                    // file, a container service that is steady).
+                    let waited = module.contains("terraform_data.isoloom_ready_") || module.contains("wait_for_steady_state");
+                    let seals = module.contains("resource \"terraform_data\" \"isoloom_seal\"") || (module.contains("sealed") && waited);
                     assert!(seals, "{}: ✓ in the matrix, but its module doesn't seal", column.id());
                 }
                 by_the_module.insert(column.target);
@@ -205,7 +206,10 @@ fn every_target_the_matrix_says_takes_an_offline_network_seals_it() {
             Sealed::AsMade(_) => {}
         }
     }
-    assert_eq!(by_the_module, BTreeSet::from([Target::Proxmox, Target::Esxi, Target::CloudVm]));
+    assert_eq!(
+        by_the_module,
+        BTreeSet::from([Target::Proxmox, Target::Esxi, Target::CloudVm, Target::CloudContainer])
+    );
 }
 
 /// A column that generates nothing has no place in the matrix: a provider or cloud
@@ -232,7 +236,7 @@ fn every_column_generates_some_row() {
 fn every_step_row_is_decided_on_the_step_itself() {
     let m = built();
     let probes = probe::probes().unwrap();
-    let containers = [Target::Docker, Target::Hosted, Target::CloudDocker, Target::Kubernetes];
+    let containers = [Target::Docker, Target::Hosted, Target::CloudDocker, Target::CloudContainer, Target::Kubernetes];
     for p in probes.rows.iter().filter(|p| p.field.starts_with("machines.*.app.steps[]")) {
         let row = m.rows.iter().find(|r| r.field == p.field && r.value == p.value && r.about == p.about).unwrap();
         for (target, lab) in labs_of(p) {
@@ -250,7 +254,8 @@ fn every_step_row_is_decided_on_the_step_itself() {
                 .unwrap();
             match (crate::refusal(&lab, target).unwrap(), cell) {
                 (None, Cell::Supported) => {}
-                (Some(why), Cell::Refused(r)) => assert!(why.ends_with(&r.reason), "{} on {}: {why} / {}", row.name(), target.id(), r.reason),
+                // A target with a column per cloud says which cloud refused, around its reason.
+                (Some(why), Cell::Refused(r)) => assert!(why.contains(&r.reason), "{} on {}: {why} / {}", row.name(), target.id(), r.reason),
                 (theirs, cell) => panic!("{} on {}: the generator says {theirs:?}, the matrix {cell:?}", row.name(), target.id()),
             }
         }
@@ -313,6 +318,11 @@ fn every_column_the_matrix_says_takes_a_check_writes_it() {
 /// Rows a target marks generated without its files changing, each with why that is right:
 /// `(row, target, why)`.
 const NO_FILE_CHANGE: &[(&str, &str, &str)] = &[
+    (
+        "machines.*.app.image",
+        "cloud-container",
+        "the published image is pulled either way: the steps beside it are what built it",
+    ),
     (
         "machines.*.app.image",
         "docker",

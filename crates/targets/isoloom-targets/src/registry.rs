@@ -7,7 +7,7 @@ use isoloom_compose::ComposeBackend;
 use isoloom_kubernetes::KubernetesBackend;
 use isoloom_render::backend::Backend;
 use isoloom_spec::model::Target;
-use isoloom_terraform::{CloudVmBackend, EsxiBackend, ProxmoxBackend};
+use isoloom_terraform::{CloudContainerBackend, CloudVmBackend, EsxiBackend, ProxmoxBackend};
 use isoloom_vagrant::VagrantBackend;
 
 use crate::composite::CloudDockerBackend;
@@ -20,6 +20,7 @@ static VAGRANT: VagrantBackend = VagrantBackend;
 static PROXMOX: ProxmoxBackend = ProxmoxBackend;
 static ESXI: EsxiBackend = EsxiBackend;
 static CLOUD_VM: CloudVmBackend = CloudVmBackend;
+static CLOUD_CONTAINER: CloudContainerBackend = CloudContainerBackend;
 static EXTERNAL: ExternalBackend = ExternalBackend;
 
 /// The backend of `target`: every target has one.
@@ -29,6 +30,7 @@ pub fn backend(target: Target) -> &'static dyn Backend {
         Target::Docker => &DOCKER,
         Target::Hosted => &HOSTED,
         Target::CloudDocker => &CLOUD_DOCKER,
+        Target::CloudContainer => &CLOUD_CONTAINER,
         Target::Kubernetes => &KUBERNETES,
         Target::Vagrant => &VAGRANT,
         Target::Proxmox => &PROXMOX,

@@ -1,0 +1,8 @@
+---
+source: crates/cli/isoloom/tests/cli/examples.rs
+---
+# isoloom targets
+✗ cloud-container (environment-level provisioning (`provision:`) runs on the VM targets only)
+
+# isoloom generate --target cloud-container (exit 1)
+· cloud-container: environment-level provisioning (`provision:`) runs on the VM targets only
