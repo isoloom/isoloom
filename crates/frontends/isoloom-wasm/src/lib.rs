@@ -48,6 +48,15 @@ mod layout;
 mod plan;
 mod readme;
 
+/// A file of the tests, from its path and what it holds.
+#[cfg(test)]
+pub(crate) fn file(path: &str, contents: &str) -> File {
+    File {
+        path: path.into(),
+        contents: contents.into(),
+    }
+}
+
 #[cfg(test)]
 mod tests;
 

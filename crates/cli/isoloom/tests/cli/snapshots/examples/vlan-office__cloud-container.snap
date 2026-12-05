@@ -1,0 +1,8 @@
+---
+source: crates/cli/isoloom/tests/cli/examples.rs
+---
+# isoloom targets
+✗ cloud-container (no cloud can run it (aws: machine `admin` is on several networks: a Fargate task has one network interface))
+
+# isoloom generate --target cloud-container (exit 1)
+· cloud-container: no cloud can run it (aws: machine `admin` is on several networks: a Fargate task has one network interface)

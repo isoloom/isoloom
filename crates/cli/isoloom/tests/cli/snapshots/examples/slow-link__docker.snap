@@ -590,6 +590,7 @@ volumes:
       "docker",
       "hosted",
       "cloud-docker",
+      "cloud-container",
       "kubernetes",
       "vagrant",
       "proxmox",
@@ -603,6 +604,7 @@ volumes:
       "vagrant"
     ],
     "refused": {
+      "cloud-container": "link impairment (`tc`) needs a router in the path; Kubernetes has none",
       "kubernetes": "link impairment (`tc`) needs a router in the path; Kubernetes has none",
       "proxmox": "tool `shell` (`tools:`) is added beside the environment on the Docker and Vagrant targets only",
       "esxi": "tool `shell` (`tools:`) is added beside the environment on the Docker and Vagrant targets only",

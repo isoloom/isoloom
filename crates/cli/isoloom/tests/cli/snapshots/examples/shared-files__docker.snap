@@ -656,6 +656,7 @@ volumes:
       "docker",
       "hosted",
       "cloud-docker",
+      "cloud-container",
       "kubernetes",
       "vagrant",
       "proxmox",
@@ -672,7 +673,9 @@ volumes:
       "esxi",
       "cloud-vm"
     ],
-    "refused": {},
+    "refused": {
+      "cloud-container": "machine `writer` has data disks (`disks`), which this target can't attach"
+    },
     "not_possible": {
       "external": "overrides.external.machines.writer: the external target reaches machines that exist already, and `writer` names no host"
     },

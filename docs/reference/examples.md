@@ -18,7 +18,7 @@ may still refuse some clouds).
 |---|---|---|
 | `hello-stack` | A web server and a cache, as containers or VMs, with the same checks; no internet | docker, hosted, cloud-docker, kubernetes, vagrant, proxmox, esxi, cloud-vm |
 | `solo-web` | One Linux web server on one network: every cloud's `cloud-vm` takes it | docker, hosted, cloud-docker, kubernetes, vagrant, proxmox, esxi, cloud-vm |
-| `workbench` | A machine to work from (its OS alone) next to a web server | docker, hosted, cloud-docker, kubernetes |
+| `workbench` | A machine to work from (its OS alone) next to a web server | docker, hosted, cloud-docker, cloud-container, kubernetes |
 | `configured-app` | An app written in the configuration model (steps rendered for VMs and image builds alike) | docker, hosted, cloud-docker, kubernetes, vagrant, proxmox, esxi, cloud-vm |
 | `supplier-portal-api` | A recipe per form for each machine; a launch token delivered to the database as a file | docker, hosted, cloud-docker, kubernetes, vagrant, proxmox, esxi, cloud-vm |
 | `invoice-portal-api` | A CTF lab's shape: an API on a fixed host port (80 published on 8080) over its database, a launch value as an environment variable and a token as a file, an `http` check and a script | docker, hosted, cloud-docker, kubernetes, vagrant, proxmox, esxi, cloud-vm |
@@ -27,7 +27,7 @@ may still refuse some clouds).
 
 | Example | Shows | Targets |
 |---|---|---|
-| `air-gapped` | A network with no internet and nothing published | docker, hosted, cloud-docker, kubernetes, vagrant, proxmox, esxi, cloud-vm |
+| `air-gapped` | A network with no internet and nothing published | docker, hosted, cloud-docker, cloud-container, kubernetes, vagrant, proxmox, esxi, cloud-vm |
 | `segmented` | Three networks and a router; `reach` rules allow some paths and block the rest | docker, hosted, cloud-docker, kubernetes, vagrant, proxmox, esxi, cloud-vm |
 | `dmz-jump` | A gateway in a DMZ, an app and a database behind it, a client that only sees the DMZ | docker, hosted, cloud-docker, kubernetes, vagrant, proxmox, esxi, cloud-vm |
 | `edge-firewall` | A firewall machine of the environment's own routes the DMZ and the LAN with its own rules | docker, hosted, cloud-docker, vagrant, cloud-vm |

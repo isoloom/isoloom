@@ -7,6 +7,7 @@
 pub(crate) mod auto_stop;
 pub(crate) mod aws;
 pub(crate) mod azure;
+pub(crate) mod container;
 pub(crate) mod digitalocean;
 pub(crate) mod docker;
 pub(crate) mod gcp;

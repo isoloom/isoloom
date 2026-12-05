@@ -4014,6 +4014,11 @@
         },
         {
           "type": "string",
+          "const": "cloud-container",
+          "description": "The containers on a cloud's managed container service, with no VM to keep."
+        },
+        {
+          "type": "string",
           "const": "kubernetes",
           "description": "The containers on a Kubernetes cluster."
         },

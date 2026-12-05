@@ -1,10 +1,13 @@
-# Clouds: `cloud-vm` and `cloud-docker`
+# Clouds: `cloud-vm`, `cloud-docker` and `cloud-container`
 
 - **`cloud-vm`**: one cloud VM per machine, set up by the machine's steps, on AWS, Azure, Google
   Cloud, DigitalOcean, Linode or Oracle Cloud. `.isoloom/cloud-vm/<cloud>/`, one Terraform module
   per cloud that can take the environment.
 - **`cloud-docker`**: the `docker` target's containers on one cloud VM, on the same six clouds.
   `.isoloom/cloud-docker/<cloud>/`.
+- **`cloud-container`**: each container on the cloud's managed container service, with no VM to
+  keep. AWS (ECS Fargate) today. `.isoloom/cloud-container/<cloud>/`
+  ([below](#cloud-container)).
 
 `cloud-services` is not supported in Isoloom 3.0: a spec with `cloud:` is refused.
 
@@ -245,6 +248,56 @@ address, its user and the command (`cd /opt/isoloom && … sh .isoloom/cloud-vm/
 the runner scripts Terraform brought in with the project). A runner such as
 [Isothrum](https://github.com/Isothrum/isothrum) runs the same commands, with no contract of its
 own.
+
+## `cloud-container`
+
+The containers on the cloud's own container service: no VM, no SSH key, nothing to patch. Each
+cloud's module is written from what its service can run, feature by feature: `isoloom targets`
+names what a spec asks for that a cloud can't give, and [the matrix](../../matrix.md) has every
+feature's answer. AWS is the first cloud; the others come as their modules are written.
+
+Every machine names a **published image** (`app.image`): the service pulls it, and nothing is
+built in the cloud. A machine with only `app.build` is refused; build and push the image first
+(Docker Hub or any registry the service can pull from), and name it beside the build.
+
+### AWS: ECS Fargate
+
+`.isoloom/cloud-container/aws/` takes `allowed_cidr` and `region` only.
+
+- **Machines.** One ECS service of one task per machine. `terraform apply` ends once every
+  service is steady: its task running, and healthy when the machine has a `healthcheck`.
+  `depends_on` orders the services.
+- **Networks.** One VPC, each network a subnet with its exact range. Fargate picks a task's
+  address, so the spec's addresses aren't kept: machines find each other by name (`web`, and
+  `web.<environment>.internal`), registered in a private namespace.
+- **`reach`** and a network's own traffic are security groups; everything else is closed.
+- **Published ports** answer on one Network Load Balancer, from `allowed_cidr` only. The
+  `address` and `published` outputs give its name and each port.
+- **`internet: false`** networks are sealed once every service is steady (a network ACL), after
+  the tasks pulled their images. A task that restarts after the seal can't pull its image again.
+- **Files and secrets** are written by a container that runs before the machine; **own volumes**
+  last as long as the task. **`setup` scripts** run in the machine's task once it answers, with
+  the project's files, which the module puts in a bucket of the environment.
+- **Checks** run through ECS Exec: the `checks` output gives each position's
+  `aws ecs execute-command` line. They need the AWS CLI and its Session Manager plugin where
+  they are run.
+- **Sizes.** Each task is the smallest Fargate size that holds the machine's `resources`
+  (0.25 vCPU and 512 MB at least, 16 vCPUs and 120 GB at most).
+
+Fargate refuses, with the reason: a `privileged` machine, a machine on several networks,
+`tmpfs` and `shm_size`, a machine's own `dns`, a volume two machines share, a file directly
+under `/`, networks from different private ranges or smaller than a /28, a UDP port published
+by a machine with no TCP port, and checks on a `read_only` machine.
+
+```sh
+isoloom generate --target cloud-container
+export AWS_ACCESS_KEY_ID=... AWS_SECRET_ACCESS_KEY=...
+export TF_VAR_allowed_cidr="$(curl -fsS https://checkip.amazonaws.com)/32"
+terraform -chdir=.isoloom/cloud-container/aws init
+terraform -chdir=.isoloom/cloud-container/aws apply    # ends once every service is steady
+terraform -chdir=.isoloom/cloud-container/aws output checks
+terraform -chdir=.isoloom/cloud-container/aws destroy
+```
 
 ## Teardown
 

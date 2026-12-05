@@ -177,6 +177,7 @@ crash.*.log
       "docker",
       "hosted",
       "cloud-docker",
+      "cloud-container",
       "kubernetes",
       "vagrant",
       "proxmox",
@@ -193,6 +194,7 @@ crash.*.log
       "docker": "environment-level provisioning (`provision:`) runs on the VM targets only",
       "hosted": "environment-level provisioning (`provision:`) runs on the VM targets only",
       "cloud-docker": "environment-level provisioning (`provision:`) runs on the VM targets only",
+      "cloud-container": "environment-level provisioning (`provision:`) runs on the VM targets only",
       "kubernetes": "environment-level provisioning (`provision:`) runs on the VM targets only"
     },
     "not_possible": {

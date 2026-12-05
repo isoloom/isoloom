@@ -1,0 +1,8 @@
+---
+source: crates/cli/isoloom/tests/cli/examples.rs
+---
+# isoloom targets
+✗ cloud-container (no cloud can run it (aws: machine `web` has a memory-backed mount (`tmpfs`, `shm_size`): AWS Fargate has none))
+
+# isoloom generate --target cloud-container (exit 1)
+· cloud-container: no cloud can run it (aws: machine `web` has a memory-backed mount (`tmpfs`, `shm_size`): AWS Fargate has none)

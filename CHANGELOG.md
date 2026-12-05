@@ -10,6 +10,27 @@ stable spec format.
 
 ## [Unreleased]
 
+### Added
+
+- **`cloud-container`: the containers on a cloud's managed container service, with no VM.** A new
+  target beside `cloud-docker`, one Terraform module per cloud under
+  `.isoloom/cloud-container/<cloud>/`, written feature by feature from what each cloud's service
+  can run: what it can't is refused with the reason, and [the matrix](docs/matrix.md) has a
+  column per cloud. AWS is the first, on ECS Fargate:
+  - one service of one task per machine, in a VPC whose subnets are the spec's networks; machines
+    find each other by name through a private namespace (Fargate picks the addresses);
+  - `reach` as security groups, published ports on one Network Load Balancer open to
+    `allowed_cidr`, `internet: false` networks sealed by a network ACL once every service is
+    steady;
+  - files, secrets and own volumes in the task, `setup` scripts run in the machine's task with the
+    project's files (from a bucket of the environment);
+  - checks through ECS Exec, their commands in the `checks` output, with a private endpoint when
+    they stand on a sealed network.
+
+  Every machine names a published image (`app.image`): nothing is built in the cloud, so a
+  machine with only `app.build` is refused there. The module passes `terraform validate`, `tflint`
+  and its `terraform test` suite; it hasn't been applied on AWS yet.
+
 ### Fixed
 
 - **A Proxmox VM keeps its first set-up when the environment grows.** Each VM's cloud-init snippet

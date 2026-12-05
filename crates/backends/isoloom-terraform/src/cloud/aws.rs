@@ -2,10 +2,11 @@
 //! the region, the provider, the availability zones, an AMI lookup, the key pair, the route to
 //! the internet, security group rules and the instance types.
 
+pub(crate) mod container;
 pub(crate) mod docker;
 pub(crate) mod vm;
 
-use crate::hcl_builder::{Block, BlockBuilder, Expression, boolean, index, list, number, reference, string};
+use crate::hcl_builder::{Block, BlockBuilder, Expression, boolean, call, index, list, number, object, reference, string};
 
 use super::{Base, instance, operator};
 use crate::cloud::vm::rules::{Need, Size, Sizes};
@@ -50,6 +51,55 @@ pub(crate) fn root_disk(gb: u32) -> Block {
         .add_attribute(("volume_type", string("gp3")))
         .add_attribute(("encrypted", boolean(true)))
         .build()
+}
+
+/// The policy that lets AWS service `service` (`ec2.amazonaws.com`) take a role on, as JSON.
+pub(crate) fn assumed_by(service: &str) -> Expression {
+    let statement = object([
+        ("Effect", string("Allow")),
+        ("Action", string("sts:AssumeRole")),
+        ("Principal", object([("Service", string(service))])),
+    ]);
+    call("jsonencode", [object([("Version", string("2012-10-17")), ("Statement", list([statement]))])])
+}
+
+/// Security group `group`, open to the networks `reach` lets reach machine `m`: on the rule's
+/// ports (TCP and UDP), or on everything when it names none.
+pub(crate) fn reached(env: &isoloom_plan::Environment, m: &isoloom_spec::model::Machine, mut group: BlockBuilder) -> BlockBuilder {
+    for (reach, plan) in crate::cloud::vm::reach::opening(env, m) {
+        let from = list([string(plan.cidr.to_string())]);
+        let what = format!("reach from {}", reach.from);
+        if reach.ports.is_empty() {
+            group = group.add_block(ingress(&what, (0, 0), "-1", from));
+            continue;
+        }
+        for p in &reach.ports {
+            for proto in ["tcp", "udp"] {
+                group = group.add_block(ingress(&what, (*p, *p), proto, from.clone()));
+            }
+        }
+    }
+    group
+}
+
+/// Network ACL `acl`, letting everything in from and out to each of `peers`, and nothing else
+/// (an ACL is stateless: each way has its own rules).
+pub(crate) fn between(mut acl: BlockBuilder, peers: &[Expression]) -> BlockBuilder {
+    for way in ["ingress", "egress"] {
+        for (n, peer) in (100..).step_by(10).zip(peers) {
+            acl = acl.add_block(
+                Block::builder(way)
+                    .add_attribute(("rule_no", number(n)))
+                    .add_attribute(("protocol", string("-1")))
+                    .add_attribute(("action", string("allow")))
+                    .add_attribute(("cidr_block", peer.clone()))
+                    .add_attribute(("from_port", number(0)))
+                    .add_attribute(("to_port", number(0)))
+                    .build(),
+            );
+        }
+    }
+    acl
 }
 
 /// The region's availability zones.
