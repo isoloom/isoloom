@@ -55,6 +55,7 @@ mod target;
 mod testing;
 
 pub use cloud::Cloud;
+pub use cloud::container::{CLOUDS as CLOUD_CONTAINER_CLOUDS, CloudContainerBackend, CloudContainerModule};
 pub use cloud::docker::{Host as CloudDockerHost, modules as cloud_docker_modules, refusal as cloud_docker_refusal, refusals as cloud_docker_refusals};
 pub use cloud::vm::{CloudVmBackend, CloudVmModule};
 pub use error::{Error, Result};

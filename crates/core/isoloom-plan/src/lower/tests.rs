@@ -151,7 +151,10 @@ fn the_design_examples_validate_but_for_what_waits_on_later_phases() {
 #[test]
 fn a_lab_lists_the_targets_its_machines_have_forms_for() {
     let lab = crate::Lab::new(example("help-desk"));
-    assert_eq!(lab.possible(), [Target::Docker, Target::Hosted, Target::CloudDocker, Target::Kubernetes]);
+    assert_eq!(
+        lab.possible(),
+        [Target::Docker, Target::Hosted, Target::CloudDocker, Target::CloudContainer, Target::Kubernetes]
+    );
     let refused = lab.refusal(Target::Vagrant).unwrap();
     assert_eq!((refused.path.as_str(), refused.span.map(|s| s.line)), ("machines.web.app.build", Some(21)));
     let forest = crate::Lab::new(example("forest-mini"));

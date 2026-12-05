@@ -485,6 +485,7 @@ volumes:
       "docker",
       "hosted",
       "cloud-docker",
+      "cloud-container",
       "kubernetes",
       "vagrant",
       "proxmox",
@@ -495,6 +496,7 @@ volumes:
       "docker",
       "hosted",
       "cloud-docker",
+      "cloud-container",
       "kubernetes",
       "vagrant",
       "proxmox",
@@ -514,6 +516,12 @@ volumes:
           "digitalocean",
           "linode",
           "oci"
+        ],
+        "refused": {}
+      },
+      "cloud-container": {
+        "generated": [
+          "aws"
         ],
         "refused": {}
       },

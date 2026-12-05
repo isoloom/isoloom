@@ -40,6 +40,11 @@ rows:
     about: the project's own Dockerfile, the machine's only recipe
     without: [app.steps]
     patch: { machines: { m: { app: { image: null, steps: null, build: build/m } } } }
+  - field: machines.*.app.build
+    about: a Dockerfile of the project with no published image beside it (`app.image`), whatever else the machine has
+    without: [app.image]
+    only: [docker, hosted, cloud-docker, cloud-container, kubernetes]
+    patch: { machines: { m: { app: { image: null, build: build/m } } } }
   - field: machines.*.app.appliance
     about: a network appliance (a router or switch OS in a container)
     features: [network-appliances]

@@ -76,7 +76,7 @@ pub(super) fn differences<'a>(a: &'a BTreeMap<PathBuf, Vec<u8>>, b: &'a BTreeMap
     out
 }
 
-/// Every generated Terraform module (`proxmox`, `esxi`, `cloud-docker/*`, `cloud-vm/*`) passes
+/// Every generated Terraform module (`proxmox`, `esxi`, `cloud-docker/*`, `cloud-container/*`, `cloud-vm/*`) passes
 /// `terraform validate`, its providers from the plugin cache (`TF_PLUGIN_CACHE_DIR`, by default
 /// `terraform-plugin-cache` in the build folder).
 pub(super) fn terraform(root: &Path) -> Res<bool> {
@@ -155,10 +155,12 @@ fn modules_of(out: &Path) -> Res<Vec<PathBuf>> {
             found.push(out.join(single));
         }
     }
-    for family in ["cloud-docker", "cloud-vm"] {
+    for family in ["cloud-docker", "cloud-container", "cloud-vm"] {
         let dir = out.join(family);
         if dir.is_dir() {
-            found.extend(std::fs::read_dir(&dir)?.flatten().map(|e| e.path()).filter(|p| p.is_dir()));
+            // A cloud's folder holds its module; the family's other folders (the checks' runner
+            // scripts) aren't one.
+            found.extend(std::fs::read_dir(&dir)?.flatten().map(|e| e.path()).filter(|p| p.join("main.tf").is_file()));
         }
     }
     found.sort();

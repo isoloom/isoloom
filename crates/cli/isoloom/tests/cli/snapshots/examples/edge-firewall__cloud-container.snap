@@ -1,0 +1,8 @@
+---
+source: crates/cli/isoloom/tests/cli/examples.rs
+---
+# isoloom targets
+✗ cloud-container (machine `aliases` (dotted DNS names) aren't Kubernetes Service names)
+
+# isoloom generate --target cloud-container (exit 1)
+· cloud-container: machine `aliases` (dotted DNS names) aren't Kubernetes Service names

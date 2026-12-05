@@ -21,11 +21,17 @@ use super::variable::Variable;
 /// The variables of the values the VMs of `env` read: each input one reads (in the spec's
 /// order), then each secret one gets as a file.
 pub(crate) fn variables_of(env: &Environment) -> Vec<Variable> {
-    let vms = || env.machines.values().filter(|mp| mp.shape == MachineShape::Vm);
+    let vms: Vec<&MachinePlan> = env.machines.values().filter(|mp| mp.shape == MachineShape::Vm).collect();
+    variables_read_by(env, &vms)
+}
+
+/// The variables of the values `machines` read: each input one reads (in the spec's order), then
+/// each secret one gets as a file.
+pub(crate) fn variables_read_by(env: &Environment, machines: &[&MachinePlan]) -> Vec<Variable> {
     let mut out: Vec<Variable> = env
         .inputs
         .iter()
-        .filter(|i| vms().any(|mp| mp.reads_input(&i.name)))
+        .filter(|i| machines.iter().any(|mp| mp.reads_input(&i.name)))
         .map(|i| {
             let (default, when) = match &i.default {
                 Some(d) => (d.as_str(), "the spec's default when not given"),
@@ -38,7 +44,7 @@ pub(crate) fn variables_of(env: &Environment) -> Vec<Variable> {
         })
         .collect();
     let mut secrets: Vec<&str> = Vec::new();
-    for mp in vms() {
+    for mp in machines {
         for f in &mp.secrets {
             if let ValueSource::Secret(name) = &f.source
                 && !secrets.contains(&name.as_str())

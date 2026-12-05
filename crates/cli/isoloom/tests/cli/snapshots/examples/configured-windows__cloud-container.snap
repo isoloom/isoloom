@@ -1,0 +1,8 @@
+---
+source: crates/cli/isoloom/tests/cli/examples.rs
+---
+# isoloom targets
+✗ cloud-container (machines.iis.os: Windows has no container form)
+
+# isoloom generate --target cloud-container (exit 1)
+· cloud-container: machines.iis.os: Windows has no container form

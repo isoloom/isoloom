@@ -1,0 +1,8 @@
+---
+source: crates/cli/isoloom/tests/cli/examples.rs
+---
+# isoloom targets
+✗ cloud-container (machine `r1` is a network appliance (`app.appliance`), which runs on the Docker targets)
+
+# isoloom generate --target cloud-container (exit 1)
+· cloud-container: machine `r1` is a network appliance (`app.appliance`), which runs on the Docker targets

@@ -733,6 +733,7 @@ volumes:
       "docker",
       "hosted",
       "cloud-docker",
+      "cloud-container",
       "kubernetes"
     ],
     "generated": [
@@ -741,6 +742,7 @@ volumes:
       "cloud-docker"
     ],
     "refused": {
+      "cloud-container": "machine `r1` is a network appliance (`app.appliance`), which runs on the Docker targets",
       "kubernetes": "machine `r1` is a network appliance (`app.appliance`), which runs on the Docker targets"
     },
     "not_possible": {

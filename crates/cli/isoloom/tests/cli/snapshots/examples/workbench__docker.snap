@@ -338,12 +338,14 @@ volumes:
       "docker",
       "hosted",
       "cloud-docker",
+      "cloud-container",
       "kubernetes"
     ],
     "generated": [
       "docker",
       "hosted",
       "cloud-docker",
+      "cloud-container",
       "kubernetes"
     ],
     "refused": {},
@@ -363,6 +365,12 @@ volumes:
           "digitalocean",
           "linode",
           "oci"
+        ],
+        "refused": {}
+      },
+      "cloud-container": {
+        "generated": [
+          "aws"
         ],
         "refused": {}
       }

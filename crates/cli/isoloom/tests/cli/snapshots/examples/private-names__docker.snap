@@ -558,6 +558,7 @@ volumes:
       "docker",
       "hosted",
       "cloud-docker",
+      "cloud-container",
       "kubernetes",
       "vagrant",
       "proxmox",
@@ -574,6 +575,7 @@ volumes:
       "cloud-vm"
     ],
     "refused": {
+      "cloud-container": "machine `aliases` (dotted DNS names) aren't Kubernetes Service names",
       "kubernetes": "machine `aliases` (dotted DNS names) aren't Kubernetes Service names"
     },
     "not_possible": {

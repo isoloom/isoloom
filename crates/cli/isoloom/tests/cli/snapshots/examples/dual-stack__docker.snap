@@ -680,6 +680,7 @@ volumes:
       "docker",
       "hosted",
       "cloud-docker",
+      "cloud-container",
       "kubernetes",
       "vagrant",
       "proxmox",
@@ -696,7 +697,9 @@ volumes:
       "esxi",
       "cloud-vm"
     ],
-    "refused": {},
+    "refused": {
+      "cloud-container": "network `front` is IPv6 (`ipv6`), which this target's networks don't carry"
+    },
     "not_possible": {
       "external": "overrides.external.machines.web: the external target reaches machines that exist already, and `web` names no host"
     },

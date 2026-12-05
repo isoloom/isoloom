@@ -710,6 +710,7 @@ volumes:
       "docker",
       "hosted",
       "cloud-docker",
+      "cloud-container",
       "kubernetes"
     ],
     "generated": [
@@ -718,6 +719,7 @@ volumes:
       "cloud-docker"
     ],
     "refused": {
+      "cloud-container": "machine `vios` is a network appliance (`app.appliance`), which runs on the Docker targets",
       "kubernetes": "machine `vios` is a network appliance (`app.appliance`), which runs on the Docker targets"
     },
     "not_possible": {

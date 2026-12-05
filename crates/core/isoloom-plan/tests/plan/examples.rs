@@ -5,7 +5,17 @@
 
 use crate::testing::{example, example_names, ids};
 
-const ALL: [&str; 8] = ["docker", "hosted", "cloud-docker", "kubernetes", "vagrant", "proxmox", "esxi", "cloud-vm"];
+const ALL: [&str; 9] = [
+    "docker",
+    "hosted",
+    "cloud-docker",
+    "cloud-container",
+    "kubernetes",
+    "vagrant",
+    "proxmox",
+    "esxi",
+    "cloud-vm",
+];
 
 #[test]
 fn every_example_is_valid() {

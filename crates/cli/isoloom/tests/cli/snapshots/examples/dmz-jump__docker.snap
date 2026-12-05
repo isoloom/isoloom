@@ -1217,6 +1217,7 @@ volumes:
       "docker",
       "hosted",
       "cloud-docker",
+      "cloud-container",
       "kubernetes",
       "vagrant",
       "proxmox",
@@ -1233,7 +1234,9 @@ volumes:
       "esxi",
       "cloud-vm"
     ],
-    "refused": {},
+    "refused": {
+      "cloud-container": "no cloud can run it (aws: machine `gateway` has no published image: a cloud's container service pulls its images and builds none. Publish the image and name it with `app.image` (beside `app.build` when the project builds it))"
+    },
     "not_possible": {
       "external": "overrides.external.machines.gateway: the external target reaches machines that exist already, and `gateway` names no host"
     },
