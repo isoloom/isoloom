@@ -130,6 +130,11 @@ resource "aws_vpc_dhcp_options_association" "env" {
 
 resource "aws_ecs_cluster" "env" {
   name = local.name
+  configuration {
+    execute_command_configuration {
+      logging = "NONE"
+    }
+  }
 }
 
 resource "aws_cloudwatch_log_group" "env" {
