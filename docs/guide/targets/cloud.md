@@ -280,7 +280,11 @@ built in the cloud. A machine with only `app.build` is refused; build and push t
   the project's files, which the module puts in a bucket of the environment.
 - **Checks** run through ECS Exec: the `checks` output gives each position's
   `aws ecs execute-command` line. They need the AWS CLI and its Session Manager plugin where
-  they are run.
+  they are run. Run without a terminal (a script, CI), the line needs its input kept open until
+  it ends (`sleep 600 | aws ecs execute-command …`): the plugin ends the session when its input
+  ends. ECS Exec doesn't give back the command's exit status, so read the result from the
+  output (`isoloom-check: END …`). The cluster keeps no log of these sessions: by default
+  ECS Exec copies each one to the container's log group, which a sealed network can't reach.
 - **Sizes.** Each task is the smallest Fargate size that holds the machine's `resources`
   (0.25 vCPU and 512 MB at least, 16 vCPUs and 120 GB at most).
 

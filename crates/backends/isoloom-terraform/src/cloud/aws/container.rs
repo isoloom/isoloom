@@ -149,9 +149,20 @@ fn task_role_blocks(reads: bool, sessions: bool) -> Vec<Block> {
 }
 
 /// The cluster, the log group every container writes to, and the role a task pulls its image
-/// and writes its logs with.
+/// and writes its logs with. ECS Exec keeps no log of its sessions: by default it copies each
+/// one to the container's log group, which a sealed network can't reach, and the session then
+/// hangs.
 fn cluster(module: &mut Module) {
-    module.block(env_resource("aws_ecs_cluster").block().add_attribute(("name", reference("local.name"))).build());
+    let exec = Block::builder("execute_command_configuration")
+        .add_attribute(("logging", string("NONE")))
+        .build();
+    module.block(
+        env_resource("aws_ecs_cluster")
+            .block()
+            .add_attribute(("name", reference("local.name")))
+            .add_block(Block::builder("configuration").add_block(exec).build())
+            .build(),
+    );
     module.block(
         env_resource("aws_cloudwatch_log_group")
             .block()

@@ -29,7 +29,9 @@ stable spec format.
 
   Every machine names a published image (`app.image`): nothing is built in the cloud, so a
   machine with only `app.build` is refused there. The module passes `terraform validate`, `tflint`
-  and its `terraform test` suite; it hasn't been applied on AWS yet.
+  and its `terraform test` suite, and the `air-gapped` example was applied on AWS: both
+  machines reached each other by name, and neither reached the internet once sealed. The
+  cluster keeps no log of ECS Exec sessions, which would hang on a sealed network otherwise.
 
 ### Fixed
 
