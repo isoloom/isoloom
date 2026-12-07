@@ -2,6 +2,7 @@
 //! ([`docker`]) share: the project (its own unless one is given) and the region, the provider,
 //! the Compute API, and an instance's public address.
 
+pub(crate) mod container;
 pub(crate) mod docker;
 pub(crate) mod vm;
 

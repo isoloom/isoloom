@@ -370,9 +370,12 @@ volumes:
       },
       "cloud-container": {
         "generated": [
-          "aws"
+          "aws",
+          "azure"
         ],
-        "refused": {}
+        "refused": {
+          "gcp": "a Cloud Run service has no address on a network, so no machine reaches another: Isoloom runs an environment of one machine there"
+        }
       }
     }
   },

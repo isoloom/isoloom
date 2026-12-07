@@ -342,7 +342,7 @@ volumes:
     ],
     "refused": {
       "cloud-docker": "machine `web`: arm64, and every cloud's Docker host is x86-64 (its module picks x86-64 sizes and images)",
-      "cloud-container": "no cloud can run it (aws: machine `web` has a memory-backed mount (`tmpfs`, `shm_size`): AWS Fargate has none)"
+      "cloud-container": "no cloud can run it (aws: machine `web` has a memory-backed mount (`tmpfs`, `shm_size`): AWS Fargate has none; azure: machine `web` runs on arm64: Container Apps runs amd64 containers only; gcp: the spec has checks, and Cloud Run has no exec to run them in a container)"
     },
     "not_possible": {
       "vagrant": "machines.web.app.image: an image's filesystem can't be reproduced on a fresh VM",

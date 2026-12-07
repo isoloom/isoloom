@@ -19,17 +19,18 @@
 //!   with its environment, its volumes and the project. A script that fails ends that container
 //!   and shows in its log; the task goes on.
 
-use isoloom_plan::{Environment, Health, ValueSource, VolumeKind};
+use isoloom_plan::{Environment, Health};
 use isoloom_render::constraints;
 use isoloom_render::container::{PROBE_DIR, PROBE_IMAGE, ready_test};
 use isoloom_spec::linux::PROJECT_DIR;
 use isoloom_spec::model::{Arch, Ulimit};
 use isoloom_spec::shell;
 
-use super::limits::{self, folder};
+use super::limits;
 use super::{checks, env_resource, of_machine, project};
 use crate::cloud::container::Container;
 use crate::cloud::container::checks::Stand;
+use crate::cloud::container::files::{FILES_DIR, Placed, files_script, folders, placed};
 use crate::hcl_builder::{Block, Expression, Template, boolean, call, list, number, object, reference, string};
 use crate::module::ResourceRef;
 
@@ -39,8 +40,6 @@ const PROBE_VOLUME: &str = "isoloom-probe";
 const PROBE_CONTAINER: &str = "isoloom-probe";
 /// The container that places the files and secrets.
 const FILES_CONTAINER: &str = "isoloom-files";
-/// Where that container sees the folders' volumes.
-const FILES_DIR: &str = "/.isoloom-files";
 /// The volume the project's files are read into.
 pub(super) const PROJECT_VOLUME: &str = "isoloom-project";
 /// The container that reads them from the bucket.
@@ -56,68 +55,6 @@ const AWS_CLI_IMAGE: &str = "amazon/aws-cli:2.43.3@sha256:60216609894490414bd7b7
 const MAX_RETRIES: u32 = 10;
 /// See [`MAX_RETRIES`].
 const MAX_START_PERIOD: u32 = 300;
-
-/// A file the machine gets: where, the expression of its content in base64, its owner and mode.
-struct Placed {
-    /// Its path in the machine.
-    path: String,
-    /// Its content, base64.
-    value: Expression,
-    /// Its owner.
-    uid: u32,
-    /// Its group.
-    gid: u32,
-    /// Its mode, octal.
-    mode: String,
-}
-
-/// The files and secrets machine `c` gets, files first.
-fn placed(c: &Container) -> Vec<Placed> {
-    let files = c.plan.files.iter().map(|f| {
-        let value = match (&f.source, &f.content) {
-            (Some(source), _) => {
-                let path = Template::new().with_expr(reference("local.root")).with_text(format!("/{source}"));
-                call("filebase64", [path.into_expression()])
-            }
-            (None, content) => call("base64encode", [string(content.clone().unwrap_or_default())]),
-        };
-        Placed {
-            path: f.path.clone(),
-            value,
-            uid: f.uid.unwrap_or(0),
-            gid: f.gid.unwrap_or(0),
-            mode: f.mode_or_default().to_owned(),
-        }
-    });
-    let secrets = c.plan.secrets.iter().map(|s| {
-        let variable = match &s.source {
-            ValueSource::Secret(name) => isoloom_spec::contract::secret_variable(name),
-            ValueSource::Input(input) => input.clone(),
-        };
-        Placed {
-            path: s.path.clone(),
-            value: call("base64encode", [reference(&format!("var.{variable}"))]),
-            uid: s.uid.unwrap_or(0),
-            gid: s.gid.unwrap_or(0),
-            mode: format!("{:04o}", s.mode.unwrap_or(isoloom_plan::secrets::DEFAULT_MODE)),
-        }
-    });
-    files.chain(secrets).collect()
-}
-
-/// The folders that are volumes of the task, in the order they first appear: each folder that
-/// gets a file, then each of the machine's own volumes.
-fn folders<'a>(c: &Container<'a>, placed: &'a [Placed]) -> Vec<&'a str> {
-    let own = c.plan.volumes.iter().filter(|v| v.kind == VolumeKind::Own).map(|v| v.path.as_str());
-    let mut out: Vec<&str> = Vec::new();
-    for dir in placed.iter().map(|p| folder(&p.path)).chain(own) {
-        let dir = if dir.len() > 1 { dir.trim_end_matches('/') } else { dir };
-        if !out.contains(&dir) {
-            out.push(dir);
-        }
-    }
-    out
-}
 
 /// The volume of the `n`th folder.
 fn folder_volume(n: usize) -> String {
@@ -186,28 +123,6 @@ fn probe_container(c: &Container, exec: Option<Expression>) -> Expression {
         }
     }
     once(c.name, PROBE_CONTAINER, PROBE_IMAGE, rest)
-}
-
-/// The script that fills the folders' volumes: what the image has there, then each file.
-fn files_script(dirs: &[&str], placed: &[Placed]) -> String {
-    let b = format!("{PROBE_DIR}/busybox");
-    let mut lines = vec!["set -e".to_owned()];
-    for (n, dir) in dirs.iter().enumerate() {
-        let (from, to) = (shell::quote(dir), format!("{FILES_DIR}/{n}"));
-        lines.push(format!(
-            "if [ -d {from} ]; then {b} cp -a {from}/. {to}/; {b} chown \"$({b} stat -c %u:%g {from})\" {to}; {b} chmod \"$({b} stat -c %a {from})\" {to}; fi"
-        ));
-    }
-    for (k, p) in placed.iter().enumerate() {
-        let n = dirs.iter().position(|d| *d == folder(&p.path)).unwrap_or(0);
-        let name = p.path.trim_end_matches('/').rsplit('/').next().unwrap_or_default();
-        let to = shell::quote(&format!("{FILES_DIR}/{n}/{name}"));
-        lines.push(format!(
-            "printf %s \"$ISOLOOM_FILE_{k}\" | {b} base64 -d > {to}; {b} chown {}:{} {to}; {b} chmod {} {to}",
-            p.uid, p.gid, p.mode
-        ));
-    }
-    lines.join("\n")
 }
 
 /// The container that places the files and secrets: the machine's own image as root, run by

@@ -1,8 +1,8 @@
 //! The checks of the `cloud-container` target, the part every cloud shares: a runner script per
 //! position under `.isoloom/cloud-container/checks/` (`<position>.sh`; a position's `exec`
 //! checks in a runner of their own, `isoloom-exec-<position>.sh`, which runs inside that
-//! machine), the machines reached by their names in the environment's domain. Each cloud's
-//! module says where a runner stands and how to run it.
+//! machine), the machines reached by their bare names, which resolve on every cloud's service.
+//! Each cloud's module says where a runner stands and how to run it.
 
 use isoloom_plan::Environment;
 use isoloom_plan::checks::{Host, Position, Probe, Resolved};
@@ -60,13 +60,13 @@ pub(crate) fn stands(env: &Environment) -> Vec<Stand> {
 }
 
 /// The runner scripts. A managed service picks each machine's address, so a check reaches a
-/// machine by its name in the environment's domain; a script check runs from the project copy
-/// at `/opt/isoloom`.
+/// machine by its name: the bare name, the one every cloud's service resolves (AWS through its
+/// VPC's search domain, Azure's Container Apps by the app's name); a script check runs from the
+/// project copy at `/opt/isoloom`.
 pub(crate) fn runners(env: &Environment) -> Vec<GeneratedFile> {
-    let domain = super::domain(env);
     let host = |h: &Host, _: &Position| match h {
         Host::Literal(l) => l.clone(),
-        Host::Machine { name, .. } => format!("{name}.{domain}"),
+        Host::Machine { name, .. } => name.clone(),
     };
     let render = Render {
         host: &host,
