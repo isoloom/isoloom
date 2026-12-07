@@ -12,6 +12,26 @@ stable spec format.
 
 ### Added
 
+- **`cloud-vm`: more OSes on the clouds, Windows on Google Cloud, a TPM for Windows on AWS.**
+  Each image was checked against the cloud's own catalogue:
+  - AWS: Debian 11, Ubuntu 16.04, 18.04 and 20.04 (16.04's and 18.04's AMIs are deprecated, and
+    the lookup asks for them), Rocky Linux 9, AlmaLinux 9 and CentOS 7 (deprecated), each from
+    its project's own account.
+  - Azure: Ubuntu 16.04 (generation 1), 18.04 and 20.04, AlmaLinux 9 and CentOS 7.9. Rocky
+    Linux's image carries a Marketplace plan whose terms an account must accept, and Debian 11's
+    is gone from Azure, so both are still refused there.
+  - Google Cloud: Rocky Linux 9, AlmaLinux 9, and Ubuntu 18.04 and 20.04 as Ubuntu Pro (the only
+    images Google still supports for them, billed a little more per hour), and Windows Server
+    2016 to 2025: an `isoloom` administrator and WinRM (NTLM) from the startup script, then the
+    same WinRM set-up as on AWS and Azure. The controller's Ansible now signs in to Windows with
+    NTLM there too.
+  - Linode: Debian 11 and Ubuntu 20.04 (deprecated by Linode, still offered), Rocky Linux 9,
+    AlmaLinux 9 and Kali.
+  - A Windows machine with a TPM on AWS runs on Amazon's NitroTPM image of its OS
+    (`TPM-Windows_Server-*`), which the plan checks has NitroTPM before starting it.
+
+  Refusals now write AlmaLinux and CentOS as their projects do.
+
 - **`cloud-container`: the containers on a cloud's managed container service, with no VM.** A new
   target beside `cloud-docker`, one Terraform module per cloud under
   `.isoloom/cloud-container/<cloud>/`, written feature by feature from what each cloud's service

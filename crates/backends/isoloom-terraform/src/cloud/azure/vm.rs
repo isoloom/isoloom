@@ -85,7 +85,17 @@ const MACHINES: vm::Machines = vm::Machines {
 const IMAGES: OsImages<(&str, &str, &str)> = OsImages(&[
     ("debian-12", ("Debian", "debian-12", "12-gen2")),
     ("debian-13", ("Debian", "debian-13", "13-gen2")),
+    // Canonical's images of the releases past their end of standard support (16.04: generation 1
+    // only, its last build 2021).
+    ("ubuntu-16.04", ("Canonical", "UbuntuServer", "16.04-LTS")),
+    ("ubuntu-18.04", ("Canonical", "UbuntuServer", "18_04-lts-gen2")),
+    ("ubuntu-20.04", ("Canonical", "0001-com-ubuntu-server-focal", "20_04-lts-gen2")),
     ("ubuntu-22.04", ("Canonical", "0001-com-ubuntu-server-jammy", "22_04-lts-gen2")),
+    // The AlmaLinux OS Foundation's own image, with no Marketplace plan to accept. (Rocky's
+    // carries one; Debian 11's is gone from Azure.)
+    ("almalinux-9", ("almalinux", "almalinux-x86_64", "9-gen2")),
+    // OpenLogic's CentOS 7.9, its last.
+    ("centos-7", ("OpenLogic", "CentOS", "7_9-gen2")),
     ("ubuntu-24.04", ("Canonical", "ubuntu-24_04-lts", "server-gen1")),
     ("windows-server-2016", ("MicrosoftWindowsServer", "WindowsServer", "2016-datacenter-gensecond")),
     ("windows-server-2019", ("MicrosoftWindowsServer", "WindowsServer", "2019-datacenter-gensecond")),
