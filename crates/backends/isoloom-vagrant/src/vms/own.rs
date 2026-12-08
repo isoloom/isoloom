@@ -29,7 +29,7 @@ use crate::boxes::{HyperVBox, MainBox};
 use crate::ruby::{Ruby, Start, Value};
 
 /// The Debian box of Isoloom's own VMs; libvirt can't run it, and uses [`HELPER_LIBVIRT_BOX`].
-const HELPER_BOX: &str = crate::boxes::DEBIAN_12;
+pub(super) const HELPER_BOX: &str = crate::boxes::DEBIAN_12;
 
 /// The controller's box by default: Alpine, about 100 MB (Python, ansible-core and pywinrm run
 /// fine on it), for VirtualBox, libvirt, VMware and Parallels alike.
@@ -72,7 +72,7 @@ fn every_machine(env: &Environment) -> Step {
 
 /// One of Isoloom's own VMs (`define`, its define name), as its providers see it: on each network
 /// of `at`, at its address there.
-fn helper<'a>(env: &'a Environment, define: &str, size: Size, at: Vec<(&'a str, Ipv4Addr)>, link: &'a Link) -> Guest<'a> {
+pub(super) fn helper<'a>(env: &'a Environment, define: &str, size: Size, at: Vec<(&'a str, Ipv4Addr)>, link: &'a Link) -> Guest<'a> {
     Guest {
         label: env.names().vm_label(define),
         vm_name: env.names().vm_name(define),
@@ -87,6 +87,7 @@ fn helper<'a>(env: &'a Environment, define: &str, size: Size, at: Vec<(&'a str, 
         tpm: None,
         esxi_guestos: None,
         esxi_box: None,
+        esxi_box_disk: false,
         nested: false,
         disks: Vec::new(),
         console: None,

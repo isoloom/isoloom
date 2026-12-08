@@ -37,12 +37,12 @@ pub fn render_message_on(lab: &Lab, instance: Option<u8>, target: Target) -> Res
 }
 
 /// The snapshot as seen on `target`: on the Compose targets (Docker, a hosting service, Docker
-/// on a VM or a cloud VM) each machine's `addresses` are its `docker_addresses`, the ones it
+/// on a cloud VM or one Vagrant builds) each machine's `addresses` are its `docker_addresses`, the ones it
 /// really has there (they differ when the spec's networks are outside 10.0.0.0/8, or for an
 /// instance); elsewhere the snapshot is unchanged.
 #[must_use]
 pub(crate) fn on_target(mut snapshot: Value, target: Target) -> Value {
-    if !matches!(target, Target::Docker | Target::Hosted | Target::CloudDocker) {
+    if !matches!(target, Target::Docker | Target::Hosted | Target::CloudDocker | Target::VagrantDocker) {
         return snapshot;
     }
     if let Some(machines) = snapshot.get_mut("machines").and_then(Value::as_object_mut) {

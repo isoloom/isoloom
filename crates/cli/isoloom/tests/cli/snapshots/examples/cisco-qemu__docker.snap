@@ -711,12 +711,14 @@ volumes:
       "hosted",
       "cloud-docker",
       "cloud-container",
-      "kubernetes"
+      "kubernetes",
+      "vagrant-docker"
     ],
     "generated": [
       "docker",
       "hosted",
-      "cloud-docker"
+      "cloud-docker",
+      "vagrant-docker"
     ],
     "refused": {
       "cloud-container": "machine `vios` is a network appliance (`app.appliance`), which runs on the Docker targets",

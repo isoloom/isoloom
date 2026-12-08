@@ -4029,6 +4029,11 @@
         },
         {
           "type": "string",
+          "const": "vagrant-docker",
+          "description": "Docker on one VM Vagrant builds: on this computer, or on a server Vagrant reaches (a\nstandalone ESXi host)."
+        },
+        {
+          "type": "string",
           "const": "proxmox",
           "description": "One VM per machine on the user's Proxmox."
         },

@@ -682,6 +682,7 @@ secrets:
       "cloud-container",
       "kubernetes",
       "vagrant",
+      "vagrant-docker",
       "proxmox",
       "esxi",
       "cloud-vm"
@@ -692,6 +693,7 @@ secrets:
       "cloud-docker",
       "kubernetes",
       "vagrant",
+      "vagrant-docker",
       "proxmox",
       "esxi",
       "cloud-vm"

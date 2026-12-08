@@ -25,7 +25,7 @@ fn settings(r: &mut Ruby, g: &Guest) {
     }
     r.assign("v.guest_numvcpus", g.size.cpus);
     r.assign("v.guest_memsize", g.size.mem);
-    if let Some(d) = g.size.disk {
+    if let Some(d) = g.size.disk.filter(|_| !g.esxi_box_disk) {
         r.assign("v.guest_boot_disk_size", d);
     }
     if g.nested {

@@ -12,6 +12,21 @@ stable spec format.
 
 ### Added
 
+- **`vagrant-docker`: the containers on one VM Vagrant builds.** A new target beside
+  `cloud-docker`: the `docker` target's Compose file, run by Docker on one Debian 12 VM,
+  `docker-host`, in `.isoloom/vagrant-docker/Vagrantfile`. It runs on every Vagrant provider,
+  a standalone ESXi host among them (vagrant-vmware-esxi), so a container lab runs on a computer
+  with Vagrant and no Docker, or on an ESXi server, as one VM rather than one per machine:
+  - the VM is sized for every container at once, as the cloud Docker host is, and is on none of
+    the spec's networks (they are Docker's, inside it); on ESXi, on the management port group;
+  - the project goes in with the Compose file's folder; Docker is installed from Docker's
+    repository, then the Compose file starts with the inputs and secrets the containers read,
+    from the host's environment, in base64;
+  - each published port is forwarded from this computer's loopback at the runner's host port,
+    and answers on the VM's own address.
+
+  `Target` gains a variant: a breaking change for code that matches on it.
+
 - **`cloud-container`: the containers on a cloud's managed container service, with no VM.** A new
   target beside `cloud-docker`, one Terraform module per cloud under
   `.isoloom/cloud-container/<cloud>/`, written feature by feature from what each cloud's service

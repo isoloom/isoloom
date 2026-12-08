@@ -243,6 +243,7 @@ fn guest<'a>(env: &'a Environment, Vm { name, plan: mp, os: vm_os }: Vm<'a>, ima
         tpm: mp.tpm,
         esxi_guestos: isoloom_render::esxi::guest_os(vm_os),
         esxi_box: None,
+        esxi_box_disk: false,
         nested: mp.hardware.nested_virtualization,
         disks: mp.disks.iter().map(|d| (d.name.as_str(), d.size_gb)).collect(),
         console: Some(name),
