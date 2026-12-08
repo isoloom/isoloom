@@ -333,12 +333,14 @@ volumes:
       "hosted",
       "cloud-docker",
       "cloud-container",
-      "kubernetes"
+      "kubernetes",
+      "vagrant-docker"
     ],
     "generated": [
       "docker",
       "hosted",
-      "kubernetes"
+      "kubernetes",
+      "vagrant-docker"
     ],
     "refused": {
       "cloud-docker": "machine `web`: arm64, and every cloud's Docker host is x86-64 (its module picks x86-64 sizes and images)",

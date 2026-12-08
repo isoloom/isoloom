@@ -1,5 +1,5 @@
 //! The registry of backends, one per target: Compose, Kubernetes, external (Ansible), Vagrant,
-//! Proxmox, ESXi, cloud-vm and cloud-docker. Every target
+//! Proxmox, ESXi, cloud-vm, cloud-docker and vagrant-docker. Every target
 //! renders the plan through the backend registered for it.
 
 use isoloom_ansible::ExternalBackend;
@@ -10,13 +10,14 @@ use isoloom_spec::model::Target;
 use isoloom_terraform::{CloudContainerBackend, CloudVmBackend, EsxiBackend, ProxmoxBackend};
 use isoloom_vagrant::VagrantBackend;
 
-use crate::composite::CloudDockerBackend;
+use crate::composite::{CloudDockerBackend, VagrantDockerBackend};
 
 static DOCKER: ComposeBackend = ComposeBackend::DOCKER;
 static HOSTED: ComposeBackend = ComposeBackend::HOSTED;
 static CLOUD_DOCKER: CloudDockerBackend = CloudDockerBackend;
 static KUBERNETES: KubernetesBackend = KubernetesBackend;
 static VAGRANT: VagrantBackend = VagrantBackend;
+static VAGRANT_DOCKER: VagrantDockerBackend = VagrantDockerBackend;
 static PROXMOX: ProxmoxBackend = ProxmoxBackend;
 static ESXI: EsxiBackend = EsxiBackend;
 static CLOUD_VM: CloudVmBackend = CloudVmBackend;
@@ -33,6 +34,7 @@ pub fn backend(target: Target) -> &'static dyn Backend {
         Target::CloudContainer => &CLOUD_CONTAINER,
         Target::Kubernetes => &KUBERNETES,
         Target::Vagrant => &VAGRANT,
+        Target::VagrantDocker => &VAGRANT_DOCKER,
         Target::Proxmox => &PROXMOX,
         Target::Esxi => &ESXI,
         Target::CloudVm => &CLOUD_VM,

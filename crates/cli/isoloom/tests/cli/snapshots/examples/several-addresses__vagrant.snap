@@ -241,6 +241,7 @@ crash.*.log
       "cloud-docker": "machines.web.command: its steps install services, but no `service` step or `command` runs one in a container",
       "cloud-container": "machines.web.command: its steps install services, but no `service` step or `command` runs one in a container",
       "kubernetes": "machines.web.command: its steps install services, but no `service` step or `command` runs one in a container",
+      "vagrant-docker": "machines.web.command: its steps install services, but no `service` step or `command` runs one in a container",
       "external": "overrides.external.machines.web: the external target reaches machines that exist already, and `web` names no host"
     },
     "clouds": {

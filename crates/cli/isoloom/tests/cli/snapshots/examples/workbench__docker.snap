@@ -339,14 +339,16 @@ volumes:
       "hosted",
       "cloud-docker",
       "cloud-container",
-      "kubernetes"
+      "kubernetes",
+      "vagrant-docker"
     ],
     "generated": [
       "docker",
       "hosted",
       "cloud-docker",
       "cloud-container",
-      "kubernetes"
+      "kubernetes",
+      "vagrant-docker"
     ],
     "refused": {},
     "not_possible": {

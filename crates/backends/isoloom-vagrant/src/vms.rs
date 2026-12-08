@@ -33,6 +33,7 @@ mod addresses;
 mod boot;
 mod bridged;
 mod checks;
+pub(crate) mod docker_host;
 mod esxi;
 mod hyperv;
 mod libvirt;
@@ -90,13 +91,19 @@ const TOOL_SHELL: &str = "isoloom-tool-shell";
 /// ([`steps::project_unpack`] as root on Linux, [`steps::windows_project_unpack`] on Windows).
 /// Every Vagrantfile Isoloom writes carries it, after `ROOT`.
 pub(crate) fn project_rb() -> String {
+    project_rb_reading(&[])
+}
+
+/// [`project_rb`], the copy taking Isoloom's `outputs` too (paths under the project, with `/`):
+/// what a VM that runs a generated file (the Docker host's Compose file) reads of them.
+pub(crate) fn project_rb_reading(outputs: &[&str]) -> String {
     let unpack = steps::windows_project_unpack(steps::TopFolder::Kept);
     // A Ruby heredoc ends at the first line that is its terminator, as sh's does.
     let tag = isoloom_spec::shell::here_tag("PS1", &unpack);
     format!(
         "{}\n# What a copy of the project leaves out beyond .isoloomignore.\nIsoloomProject::COPY_RULES = {}\n# Where the project's archive is uploaded, and how it is unpacked, as root (on Windows,\n# with no tar.exe before Windows Server 2019).\nIsoloomProject::LINUX_ARCHIVE = {}\nIsoloomProject::LINUX_UNPACK = {}\nIsoloomProject::WINDOWS_ARCHIVE = {}\nIsoloomProject::WINDOWS_UNPACK = <<'{tag}'\n{unpack}{tag}\n",
         include_str!("vagrant_project.rb"),
-        copy_rules(&[]),
+        copy_rules(outputs),
         Value::str(steps::PROJECT_ARCHIVE),
         Value::str(&steps::project_unpack(steps::Archive::Uploaded, steps::TopFolder::Kept)),
         Value::str(steps::WINDOWS_PROJECT_ARCHIVE),
@@ -302,6 +309,11 @@ fn qemu_preamble(r: &mut Ruby, env: &Environment, links: &IndexMap<String, qemu:
 /// what a VM boots with is all in its own statements, so its boot digest follows it.
 fn esxi(r: &mut Ruby, env: &Environment) {
     let names = env.networks.keys().cloned().collect::<Vec<_>>().join(", ");
+    esxi_port_groups(r, &names);
+}
+
+/// [`esxi`]'s port groups, `names` the networks after the management one, as its comment lists them.
+fn esxi_port_groups(r: &mut Ruby, names: &str) {
     r.comment(&format!(
         "ESXi (vagrant-vmware-esxi): ESXI_VIRTUAL_NETWORK lists port groups, comma-separated: the\nmanagement network first, then one per network, in order ({names}); a missing one reuses the last."
     ));

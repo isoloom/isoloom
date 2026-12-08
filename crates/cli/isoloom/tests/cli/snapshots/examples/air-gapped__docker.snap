@@ -488,6 +488,7 @@ volumes:
       "cloud-container",
       "kubernetes",
       "vagrant",
+      "vagrant-docker",
       "proxmox",
       "esxi",
       "cloud-vm"
@@ -499,6 +500,7 @@ volumes:
       "cloud-container",
       "kubernetes",
       "vagrant",
+      "vagrant-docker",
       "proxmox",
       "esxi",
       "cloud-vm"

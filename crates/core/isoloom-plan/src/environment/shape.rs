@@ -35,7 +35,7 @@ pub(super) fn shape(target: Target, m: &Machine) -> MachineShape {
         return MachineShape::External;
     }
     let container = match target {
-        Target::Docker | Target::Hosted | Target::CloudDocker | Target::CloudContainer | Target::Kubernetes => true,
+        Target::Docker | Target::Hosted | Target::CloudDocker | Target::VagrantDocker | Target::CloudContainer | Target::Kubernetes => true,
         // Proxmox runs a machine with no `vm:` as an LXC container when it opts in.
         Target::Proxmox => m.vm.is_none() && m.docker.as_ref().is_some_and(|d| d.lxc),
         _ => false,

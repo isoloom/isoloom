@@ -49,6 +49,10 @@ pub fn of(target: Target) -> Validated {
         Target::CloudContainer => ("a Terraform module per cloud with a managed container service", &TERRAFORM),
         Target::Kubernetes => ("Kubernetes manifests with a Kustomize overlay, and a Helm chart", &["kubeconform", "helm lint"]),
         Target::Vagrant => ("a Vagrantfile, every provider's block in it", &["vagrant validate"]),
+        Target::VagrantDocker => (
+            "the `docker` target's Compose file, and a Vagrantfile for its Docker host, every provider's block in it",
+            &[COMPOSE, "vagrant validate"],
+        ),
         Target::Proxmox => ("a Terraform module for Proxmox VE", &TERRAFORM),
         Target::Esxi => ("a Terraform module for a standalone ESXi host", &TERRAFORM),
         Target::CloudVm => ("a Terraform module per cloud", &TERRAFORM),
@@ -83,7 +87,7 @@ pub fn variants(target: Target) -> Vec<&'static str> {
         Target::Vagrant => VAGRANT_PROVIDERS.to_vec(),
         Target::CloudVm | Target::CloudDocker => isoloom_terraform::Cloud::ALL.iter().map(|c| c.id()).collect(),
         Target::CloudContainer => isoloom_terraform::CLOUD_CONTAINER_CLOUDS.iter().map(|c| c.id()).collect(),
-        Target::Docker | Target::Hosted | Target::Kubernetes | Target::Proxmox | Target::Esxi | Target::External => Vec::new(),
+        Target::Docker | Target::Hosted | Target::VagrantDocker | Target::Kubernetes | Target::Proxmox | Target::Esxi | Target::External => Vec::new(),
     }
 }
 

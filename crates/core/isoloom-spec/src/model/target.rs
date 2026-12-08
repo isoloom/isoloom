@@ -19,6 +19,9 @@ pub enum Target {
     Kubernetes,
     /// One local VM per machine (Vagrant).
     Vagrant,
+    /// Docker on one VM Vagrant builds: on this computer, or on a server Vagrant reaches (a
+    /// standalone ESXi host).
+    VagrantDocker,
     /// One VM per machine on the user's Proxmox.
     Proxmox,
     /// One VM per machine on the user's standalone ESXi host (Terraform, no vCenter).
@@ -32,13 +35,14 @@ pub enum Target {
 
 impl Target {
     /// Every target, in the order they are listed (`isoloom targets`, the snapshot).
-    pub const ALL: [Target; 10] = [
+    pub const ALL: [Target; 11] = [
         Target::Docker,
         Target::Hosted,
         Target::CloudDocker,
         Target::CloudContainer,
         Target::Kubernetes,
         Target::Vagrant,
+        Target::VagrantDocker,
         Target::Proxmox,
         Target::Esxi,
         Target::CloudVm,
@@ -49,7 +53,7 @@ impl Target {
     #[must_use]
     pub fn needs(self) -> Shape {
         match self {
-            Target::Docker | Target::Hosted | Target::CloudDocker | Target::CloudContainer | Target::Kubernetes => Shape::Docker,
+            Target::Docker | Target::Hosted | Target::CloudDocker | Target::VagrantDocker | Target::CloudContainer | Target::Kubernetes => Shape::Docker,
             Target::Vagrant | Target::Esxi | Target::CloudVm => Shape::Vm,
             Target::Proxmox => Shape::VmOrLxc,
             Target::External => Shape::External,
@@ -66,6 +70,7 @@ impl Target {
             Target::CloudContainer => "cloud-container",
             Target::Kubernetes => "kubernetes",
             Target::Vagrant => "vagrant",
+            Target::VagrantDocker => "vagrant-docker",
             Target::Proxmox => "proxmox",
             Target::Esxi => "esxi",
             Target::CloudVm => "cloud-vm",

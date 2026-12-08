@@ -180,6 +180,7 @@ crash.*.log
       "cloud-container",
       "kubernetes",
       "vagrant",
+      "vagrant-docker",
       "proxmox",
       "esxi",
       "cloud-vm"
@@ -195,7 +196,8 @@ crash.*.log
       "hosted": "environment-level provisioning (`provision:`) runs on the VM targets only",
       "cloud-docker": "environment-level provisioning (`provision:`) runs on the VM targets only",
       "cloud-container": "environment-level provisioning (`provision:`) runs on the VM targets only",
-      "kubernetes": "environment-level provisioning (`provision:`) runs on the VM targets only"
+      "kubernetes": "environment-level provisioning (`provision:`) runs on the VM targets only",
+      "vagrant-docker": "environment-level provisioning (`provision:`) runs on the VM targets only"
     },
     "not_possible": {
       "external": "overrides.external.machines.web: the external target reaches machines that exist already, and `web` names no host"

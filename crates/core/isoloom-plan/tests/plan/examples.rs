@@ -5,13 +5,14 @@
 
 use crate::testing::{example, example_names, ids};
 
-const ALL: [&str; 9] = [
+const ALL: [&str; 10] = [
     "docker",
     "hosted",
     "cloud-docker",
     "cloud-container",
     "kubernetes",
     "vagrant",
+    "vagrant-docker",
     "proxmox",
     "esxi",
     "cloud-vm",

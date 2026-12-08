@@ -174,7 +174,8 @@ crash.*.log
       "hosted": "machines.web.command: its steps install services, but no `service` step or `command` runs one in a container",
       "cloud-docker": "machines.web.command: its steps install services, but no `service` step or `command` runs one in a container",
       "cloud-container": "machines.web.command: its steps install services, but no `service` step or `command` runs one in a container",
-      "kubernetes": "machines.web.command: its steps install services, but no `service` step or `command` runs one in a container"
+      "kubernetes": "machines.web.command: its steps install services, but no `service` step or `command` runs one in a container",
+      "vagrant-docker": "machines.web.command: its steps install services, but no `service` step or `command` runs one in a container"
     },
     "clouds": {
       "cloud-vm": {
