@@ -44,6 +44,7 @@ pub(crate) const DRIVER: ContainerDriver = ContainerDriver {
     requires: &[providers::AWS],
     write,
     refusal: limits::refusal,
+    allowed_cidr: true,
 };
 
 /// What `apply` takes: who may reach the published ports.

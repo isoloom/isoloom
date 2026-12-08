@@ -24,118 +24,118 @@ Each target's files are checked by the official validators of their formats (`ca
 
 ## Fields
 
-| Field | What | `docker` | `hosted` | `cloud-docker` | `cloud-container/aws` | `kubernetes` | `vagrant/virtualbox` | `vagrant/vmware_desktop` | `vagrant/hyperv` | `vagrant/parallels` | `vagrant/libvirt` | `vagrant/qemu` | `vagrant/utm` | `vagrant/vmware_esxi` | `vagrant-docker` | `proxmox` | `esxi` | `cloud-vm/aws` | `cloud-vm/azure` | `cloud-vm/gcp` | `cloud-vm/digitalocean` | `cloud-vm/linode` | `cloud-vm/oci` | `external` |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `machines.*.app.image` | a published image, the machine's only recipe | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.app.build` | the project's own Dockerfile, the machine's only recipe | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.app.build` | a Dockerfile of the project with no published image beside it (`app.image`), whatever else the machine has | ✓ | ✓ | ✓ | ✗ | ✓ | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – |
-| `machines.*.app.appliance` | a network appliance (a router or switch OS in a container) | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| `machines.*.app.steps` | portable steps, the machine's only recipe (a Dockerfile from the OS's image, or a VM's set-up) | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.command` | steps that install a service, with no `command` to keep it in the foreground | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.app.steps[].copy` | a step copying a project file into the machine, among the steps that are the machine's only recipe | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.app.steps[].packages` | a step installing packages with the OS's installer, among the steps that are the machine's only recipe | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.app.steps[].playbook` | a step running an Ansible playbook in the machine, the machine's only recipe | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.app.steps[] = reboot` | a step restarting the machine, among the steps that are the machine's only recipe | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.command` | its own command | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
-| `machines.*.healthcheck` | when it counts as healthy, beyond its ports answering | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
-| `machines.*.setup` | project scripts run once the machine is up | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.environment` | environment variables | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
-| `machines.*.environment.*.input` | an environment variable from a non-sensitive input | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.depends_on` | a machine waiting for another | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `machines.*.depends_on` | a VM waiting for a container (an LXC container on Proxmox) | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✓ | – | – | – | – | – | – | – | – |
-| `machines.*.resources` | CPUs and memory | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.privileged` | kernel-level access | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.sysctls` | kernel parameters | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
-| `machines.*.ulimits` | process limits | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
-| `machines.*.dns` | its own resolver settings | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines` | several machines | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `machines.*.count` | clones of one machine | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `machines.*.ports.*.publish = true` | clones each publishing a port on a free host port | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| `machines.*.access` | the machine the user lands on, supplied by the runner's image table (no OS) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `machines.*.networks` | a machine on several networks | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ |
-| `machines.*.networks.*` | several addresses on one network | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
-| `machines.*.networks.*` | several addresses on one network, for a machine only a VM runs | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
-| `machines.*.aliases` | more DNS names a machine answers to | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.ports.*.publish` | a port reachable from the user's machine | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.ports.*.protocol = udp` | a UDP port | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.rate_limit` | a bandwidth cap on a machine's links | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| `machines.*.hardware.arch = arm64` | a 64-bit ARM machine | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.hardware.tpm = required` | a virtual TPM 2.0 it can't run without | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ |
-| `machines.*.hardware.tpm = required` | a virtual TPM 2.0 a Windows machine can't run without | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.hardware.gpus` | GPUs, by count | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ |
-| `machines.*.hardware.gpus.ids` | GPUs, by the host's ids | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.hardware.devices` | the host's devices | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.hardware.nested_virtualization` | VMs inside the machine | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✓ |
-| `machines.*.hardware.boot` | its own kernel, firmware, boot order or network boot | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.hardware.boot.firmware = uefi` | a VM booting through UEFI | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.files[].source` | a project file placed on the machine | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
-| `machines.*.files[].content` | a file written in the spec | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
-| `machines.*.files[].mode` | a project file with its own owner or mode | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
-| `machines.*.files[].input` | an input's value as a file (a token) | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.files[].secret` | a secret's value as a file | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.files[].uid` | a secret's file with its own owner | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.volumes` | data kept until the environment is destroyed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `volumes` | a volume two machines share | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `volumes` | a volume a container and a VM share (an LXC container on Proxmox) | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✗ | – | – | – | – | – | – | – | – |
-| `volumes.*.persistent = true` | a volume kept past `down` | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| `overrides.*.volumes.*.external` | a volume that exists already, mounted by name | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.disks` | a data disk beside the machine's own | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
-| `machines.*.disks.*.fs = raw` | a data disk left unformatted | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
-| `machines.*.tmpfs` | a memory-backed mount | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.tmpfs[].mode` | a memory-backed mount with its own mode | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
-| `machines.*.host_folders` | a folder of the computer that runs the environment, mounted both ways | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| `machines.*.host_folders[].read_only = true` | a folder of the computer that runs the environment, mounted read-only | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| `networks.*.internet = false` | a network with no way out | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ |
-| `reach` | traffic allowed between two networks, the rest blocked | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `networks.*.gateway` | a network routed by one of the machines | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ |
-| `networks.*.vlans` | a LAN split into VLANs | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `networks.*.tc` | link impairment (delay, loss, rate) on the way into a network | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `networks.*.mtu` | a network's own MTU | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ |
-| `networks.*.ipv6` | an IPv6 block beside the IPv4 one (dual stack) | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ |
-| `networks.*.ipv6.only = true` | an IPv6-only network | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| `networks.*.ipv6.addresses = auto` | IPv6 addresses the target hands out | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ |
-| `networks.*.bridged` | a network bridged to an interface of the host | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `overrides.*.networks.*.external` | a network that exists already, joined by name | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ |
-| `dns.private = true` | the machines' names served under a private DNS zone | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
-| `provision` | the environment's own Ansible, run from a controller | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ |
-| `checks[].http` | an HTTP check | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
-| `checks[].tcp` | a TCP check | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
-| `checks[].exec` | a command run inside a machine | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `checks[].exec` | a command run inside an access machine the runner's image table supplies | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
-| `checks[] = *.yml` | a check that is an Ansible playbook | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| `checks[] = *.sh` | a check that is a project script | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
-| `tools` | a toolbox beside the environment, on every network | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| `constraints.proxy` | an HTTP proxy every machine goes through | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `constraints.registries` | a registry mirror every image is pulled through | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `overrides.external.machines.*` | a machine with no existing host to reach, on `external` | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✗ |
-| `overrides.proxmox.machines.*.lxc` | a container image as an LXC container on Proxmox | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✓ | – | – | – | – | – | – | – | – |
-| `overrides.proxmox.volumes.*.virtiofs` | a volume as a folder of the Proxmox server | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✓ | – | – | – | – | – | – | – | – |
-| `overrides.vagrant.machines.*.box` | a Vagrant box of one's own | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | – | – | – | – | – | – | – | – | – | – |
-| `machines.*.os = debian@11` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = debian@12` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.os = debian@13` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.os = ubuntu@14.04` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = ubuntu@16.04` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = ubuntu@18.04` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = ubuntu@20.04` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = ubuntu@22.04` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.os = ubuntu@24.04` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `machines.*.os = rocky@9` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = alma@9` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = alpine@3.7` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = alpine@3.19` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = alpine@3.24` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = kali@rolling` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = fedora@42` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = centos@7` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = windows@10` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = windows@11` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = windows-server@2008r2` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = windows-server@2012r2` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = windows-server@2016` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = windows-server@2019` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = windows-server@2022` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = windows-server@2025` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| Field | What | `docker` | `hosted` | `cloud-docker` | `cloud-container/aws` | `cloud-container/azure` | `kubernetes` | `vagrant/virtualbox` | `vagrant/vmware_desktop` | `vagrant/hyperv` | `vagrant/parallels` | `vagrant/libvirt` | `vagrant/qemu` | `vagrant/utm` | `vagrant/vmware_esxi` | `vagrant-docker` | `proxmox` | `esxi` | `cloud-vm/aws` | `cloud-vm/azure` | `cloud-vm/gcp` | `cloud-vm/digitalocean` | `cloud-vm/linode` | `cloud-vm/oci` | `external` |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `machines.*.app.image` | a published image, the machine's only recipe | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.app.build` | the project's own Dockerfile, the machine's only recipe | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.app.build` | a Dockerfile of the project with no published image beside it (`app.image`), whatever else the machine has | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| `machines.*.app.appliance` | a network appliance (a router or switch OS in a container) | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| `machines.*.app.steps` | portable steps, the machine's only recipe (a Dockerfile from the OS's image, or a VM's set-up) | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.command` | steps that install a service, with no `command` to keep it in the foreground | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.app.steps[].copy` | a step copying a project file into the machine, among the steps that are the machine's only recipe | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.app.steps[].packages` | a step installing packages with the OS's installer, among the steps that are the machine's only recipe | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.app.steps[].playbook` | a step running an Ansible playbook in the machine, the machine's only recipe | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.app.steps[] = reboot` | a step restarting the machine, among the steps that are the machine's only recipe | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.command` | its own command | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| `machines.*.healthcheck` | when it counts as healthy, beyond its ports answering | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| `machines.*.setup` | project scripts run once the machine is up | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.environment` | environment variables | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| `machines.*.environment.*.input` | an environment variable from a non-sensitive input | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.depends_on` | a machine waiting for another | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `machines.*.depends_on` | a VM waiting for a container (an LXC container on Proxmox) | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✓ | – | – | – | – | – | – | – | – |
+| `machines.*.resources` | CPUs and memory | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.privileged` | kernel-level access | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.sysctls` | kernel parameters | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| `machines.*.ulimits` | process limits | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| `machines.*.dns` | its own resolver settings | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines` | several machines | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `machines.*.count` | clones of one machine | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `machines.*.ports.*.publish = true` | clones each publishing a port on a free host port | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| `machines.*.access` | the machine the user lands on, supplied by the runner's image table (no OS) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `machines.*.networks` | a machine on several networks | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ |
+| `machines.*.networks.*` | several addresses on one network | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
+| `machines.*.networks.*` | several addresses on one network, for a machine only a VM runs | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
+| `machines.*.aliases` | more DNS names a machine answers to | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.ports.*.publish` | a port reachable from the user's machine | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.ports.*.protocol = udp` | a UDP port | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.rate_limit` | a bandwidth cap on a machine's links | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| `machines.*.hardware.arch = arm64` | a 64-bit ARM machine | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.hardware.tpm = required` | a virtual TPM 2.0 it can't run without | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ |
+| `machines.*.hardware.tpm = required` | a virtual TPM 2.0 a Windows machine can't run without | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.hardware.gpus` | GPUs, by count | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ |
+| `machines.*.hardware.gpus.ids` | GPUs, by the host's ids | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.hardware.devices` | the host's devices | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.hardware.nested_virtualization` | VMs inside the machine | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✓ |
+| `machines.*.hardware.boot` | its own kernel, firmware, boot order or network boot | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.hardware.boot.firmware = uefi` | a VM booting through UEFI | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.files[].source` | a project file placed on the machine | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| `machines.*.files[].content` | a file written in the spec | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| `machines.*.files[].mode` | a project file with its own owner or mode | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| `machines.*.files[].input` | an input's value as a file (a token) | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.files[].secret` | a secret's value as a file | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.files[].uid` | a secret's file with its own owner | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.volumes` | data kept until the environment is destroyed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `volumes` | a volume two machines share | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `volumes` | a volume a container and a VM share (an LXC container on Proxmox) | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✗ | – | – | – | – | – | – | – | – |
+| `volumes.*.persistent = true` | a volume kept past `down` | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| `overrides.*.volumes.*.external` | a volume that exists already, mounted by name | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.disks` | a data disk beside the machine's own | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| `machines.*.disks.*.fs = raw` | a data disk left unformatted | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| `machines.*.tmpfs` | a memory-backed mount | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.tmpfs[].mode` | a memory-backed mount with its own mode | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| `machines.*.host_folders` | a folder of the computer that runs the environment, mounted both ways | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| `machines.*.host_folders[].read_only = true` | a folder of the computer that runs the environment, mounted read-only | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| `networks.*.internet = false` | a network with no way out | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ |
+| `reach` | traffic allowed between two networks, the rest blocked | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `networks.*.gateway` | a network routed by one of the machines | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ |
+| `networks.*.vlans` | a LAN split into VLANs | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `networks.*.tc` | link impairment (delay, loss, rate) on the way into a network | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `networks.*.mtu` | a network's own MTU | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ |
+| `networks.*.ipv6` | an IPv6 block beside the IPv4 one (dual stack) | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ |
+| `networks.*.ipv6.only = true` | an IPv6-only network | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| `networks.*.ipv6.addresses = auto` | IPv6 addresses the target hands out | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ |
+| `networks.*.bridged` | a network bridged to an interface of the host | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `overrides.*.networks.*.external` | a network that exists already, joined by name | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ |
+| `dns.private = true` | the machines' names served under a private DNS zone | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| `provision` | the environment's own Ansible, run from a controller | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ |
+| `checks[].http` | an HTTP check | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| `checks[].tcp` | a TCP check | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| `checks[].exec` | a command run inside a machine | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `checks[].exec` | a command run inside an access machine the runner's image table supplies | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ |
+| `checks[] = *.yml` | a check that is an Ansible playbook | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| `checks[] = *.sh` | a check that is a project script | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| `tools` | a toolbox beside the environment, on every network | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| `constraints.proxy` | an HTTP proxy every machine goes through | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `constraints.registries` | a registry mirror every image is pulled through | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `overrides.external.machines.*` | a machine with no existing host to reach, on `external` | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✗ |
+| `overrides.proxmox.machines.*.lxc` | a container image as an LXC container on Proxmox | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✓ | – | – | – | – | – | – | – | – |
+| `overrides.proxmox.volumes.*.virtiofs` | a volume as a folder of the Proxmox server | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✓ | – | – | – | – | – | – | – | – |
+| `overrides.vagrant.machines.*.box` | a Vagrant box of one's own | – | – | – | – | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | – | – | – | – | – | – | – | – | – | – |
+| `machines.*.os = debian@11` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = debian@12` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.os = debian@13` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.os = ubuntu@14.04` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = ubuntu@16.04` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = ubuntu@18.04` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = ubuntu@20.04` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = ubuntu@22.04` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.os = ubuntu@24.04` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `machines.*.os = rocky@9` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = alma@9` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = alpine@3.7` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = alpine@3.19` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = alpine@3.24` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = kali@rolling` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = fedora@42` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = centos@7` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = windows@10` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = windows@11` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = windows-server@2008r2` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = windows-server@2012r2` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = windows-server@2016` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = windows-server@2019` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = windows-server@2022` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = windows-server@2025` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
 
 ## Why a target refuses
 
@@ -145,21 +145,21 @@ Each target's files are checked by the official validators of their formats (`ca
 
 ### `machines.*.app.build`
 
-- `cloud-container/*`: cloud: machine `m` has no published image: a cloud's container service pulls its images and builds none. Publish the image and name it with `app.image` (beside `app.build` when the project builds it)
+- `cloud-container/*`: cloud: machine `box` has no published image: a cloud's container service pulls its images and builds none. Publish the image and name it with `app.image` (beside `app.build` when the project builds it)
 - `vagrant/*`, `proxmox`, `esxi`, `cloud-vm/*`: lowering: its Dockerfile wasn't read, so it has no VM form
 
 ### `machines.*.app.build`
 
-- `cloud-container/*`: cloud: machine `m` has no published image: a cloud's container service pulls its images and builds none. Publish the image and name it with `app.image` (beside `app.build` when the project builds it)
+- `cloud-container/*`: cloud: machine `box` has no published image: a cloud's container service pulls its images and builds none. Publish the image and name it with `app.image` (beside `app.build` when the project builds it)
 
 ### `machines.*.app.appliance`
 
-- `cloud-container/*`, `kubernetes`, `external`: capability `network-appliances`: machine `m` is a network appliance (`app.appliance`), which runs on the Docker targets
+- `cloud-container/*`, `kubernetes`, `external`: capability `network-appliances`: machine `box` is a network appliance (`app.appliance`), which runs on the Docker targets
 - `vagrant/*`, `proxmox`, `esxi`, `cloud-vm/*`: lowering: an appliance's packaging exists only as a container
 
 ### `machines.*.app.steps`
 
-- `cloud-container/*`: cloud: machine `m` has no published image: a cloud's container service pulls its images and builds none. Publish the image and name it with `app.image` (beside `app.build` when the project builds it)
+- `cloud-container/*`: cloud: machine `box` has no published image: a cloud's container service pulls its images and builds none. Publish the image and name it with `app.image` (beside `app.build` when the project builds it)
 
 ### `machines.*.command`
 
@@ -167,11 +167,11 @@ Each target's files are checked by the official validators of their formats (`ca
 
 ### `machines.*.app.steps[].copy`
 
-- `cloud-container/*`: cloud: machine `m` has no published image: a cloud's container service pulls its images and builds none. Publish the image and name it with `app.image` (beside `app.build` when the project builds it)
+- `cloud-container/*`: cloud: machine `box` has no published image: a cloud's container service pulls its images and builds none. Publish the image and name it with `app.image` (beside `app.build` when the project builds it)
 
 ### `machines.*.app.steps[].packages`
 
-- `cloud-container/*`: cloud: machine `m` has no published image: a cloud's container service pulls its images and builds none. Publish the image and name it with `app.image` (beside `app.build` when the project builds it)
+- `cloud-container/*`: cloud: machine `box` has no published image: a cloud's container service pulls its images and builds none. Publish the image and name it with `app.image` (beside `app.build` when the project builds it)
 
 ### `machines.*.app.steps[].playbook`
 
@@ -183,15 +183,20 @@ Each target's files are checked by the official validators of their formats (`ca
 
 ### `machines.*.command`
 
-- `external`: capability `machine-process`: machine `m` sets its own process (`command` or `healthcheck`): an existing host runs what it already runs, Isoloom starts nothing on it
+- `external`: capability `machine-process`: machine `box` sets its own process (`command` or `healthcheck`): an existing host runs what it already runs, Isoloom starts nothing on it
 
 ### `machines.*.healthcheck`
 
-- `external`: capability `machine-process`: machine `m` sets its own process (`command` or `healthcheck`): an existing host runs what it already runs, Isoloom starts nothing on it
+- `cloud-container/azure`: cloud: machine `box` has a `healthcheck` of its own: Container Apps probes a container over HTTP or TCP only, never with a command
+- `external`: capability `machine-process`: machine `box` sets its own process (`command` or `healthcheck`): an existing host runs what it already runs, Isoloom starts nothing on it
+
+### `machines.*.setup`
+
+- `cloud-container/azure`: cloud: machine `box` has `setup` scripts: they run with the project's files, which Isoloom doesn't bring to Container Apps
 
 ### `machines.*.environment`
 
-- `external`: capability `existing-host-settings`: machine `m` sets `environment`: Isoloom doesn't set up a host that already exists, so set them with the lab's own provisioning (a `provision:` playbook, or an Ansible step)
+- `external`: capability `existing-host-settings`: machine `box` sets `environment`: Isoloom doesn't set up a host that already exists, so set them with the lab's own provisioning (a `provision:` playbook, or an Ansible step)
 
 ### `machines.*.depends_on`
 
@@ -199,20 +204,24 @@ Each target's files are checked by the official validators of their formats (`ca
 
 ### `machines.*.privileged`
 
-- `cloud-container/*`: cloud: machine `m` is `privileged`: AWS Fargate runs no privileged container
+- `cloud-container/aws`: cloud: machine `box` is `privileged`: AWS Fargate runs no privileged container
+- `cloud-container/azure`: cloud: machine `box` is `privileged`: Container Apps runs no privileged container
 
 ### `machines.*.sysctls`
 
-- `external`: capability `existing-host-settings`: machine `m` sets `sysctls`: Isoloom doesn't set up a host that already exists, so set them with the lab's own provisioning (a `provision:` playbook, or an Ansible step)
+- `cloud-container/azure`: cloud: machine `box` sets `ulimits` or `sysctls`: Container Apps sets neither
+- `external`: capability `existing-host-settings`: machine `box` sets `sysctls`: Isoloom doesn't set up a host that already exists, so set them with the lab's own provisioning (a `provision:` playbook, or an Ansible step)
 
 ### `machines.*.ulimits`
 
-- `kubernetes`: capability `ulimits`: machine `m` sets `ulimits`: Kubernetes has no per-container process limits
-- `external`: capability `existing-host-settings`: machine `m` sets `ulimits`: Isoloom doesn't set up a host that already exists, so set them with the lab's own provisioning (a `provision:` playbook, or an Ansible step)
+- `cloud-container/azure`: cloud: machine `box` sets `ulimits` or `sysctls`: Container Apps sets neither
+- `kubernetes`: capability `ulimits`: machine `box` sets `ulimits`: Kubernetes has no per-container process limits
+- `external`: capability `existing-host-settings`: machine `box` sets `ulimits`: Isoloom doesn't set up a host that already exists, so set them with the lab's own provisioning (a `provision:` playbook, or an Ansible step)
 
 ### `machines.*.dns`
 
-- `cloud-container/*`: cloud: machine `m` sets its own resolver (`dns`): a Fargate task resolves through its VPC's
+- `cloud-container/aws`: cloud: machine `box` sets its own resolver (`dns`): a Fargate task resolves through its VPC's
+- `cloud-container/azure`: cloud: machine `box` sets its own resolver (`dns`): an app resolves through its environment's
 
 ### `machines`
 
@@ -224,7 +233,7 @@ Each target's files are checked by the official validators of their formats (`ca
 
 ### `machines.*.ports.*.publish = true`
 
-- `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`, `proxmox`, `esxi`, `cloud-vm/*`, `external`: capability `free-host-ports`: machines `m-01` and `m-02` both publish on host port 6379 (`publish: true` asks for a free one), and this target publishes every port at its number: give each its own `publish` number
+- `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`, `proxmox`, `esxi`, `cloud-vm/*`, `external`: capability `free-host-ports`: machines `box-01` and `box-02` both publish on host port 6379 (`publish: true` asks for a free one), and this target publishes every port at its number: give each its own `publish` number
 
 ### `machines.*.access`
 
@@ -232,147 +241,159 @@ Each target's files are checked by the official validators of their formats (`ca
 
 ### `machines.*.networks`
 
-- `cloud-container/*`: cloud: machine `m` is on several networks: a Fargate task has one network interface
-- `vagrant/qemu`: provider: `m` is on 2 networks, and QEMU gives a VM one
+- `cloud-container/aws`: cloud: machine `box` is on several networks: a Fargate task has one network interface
+- `cloud-container/azure`: cloud: a Container Apps environment is on one subnet, and its apps reach each other through its own ingress, with no rule between networks: Isoloom writes one environment, so one network
+- `vagrant/qemu`: provider: `box` is on 2 networks, and QEMU gives a VM one
 - `cloud-vm/digitalocean`: cloud: DigitalOcean cloud-vm takes one machine on one network: an instance joins one VPC, at a private address DigitalOcean picks, so other machines couldn't reach it at its spec address
-- `cloud-vm/linode`: cloud: machine `m` is on several networks: a Linode instance has one VPC interface
+- `cloud-vm/linode`: cloud: machine `box` is on several networks: a Linode instance has one VPC interface
 
 ### `machines.*.networks.*`
 
-- `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`: capability `container-more-addresses`: machine `m` has several addresses on `lan`: a container has one address per network (Docker and Kubernetes give an endpoint one IPv4 address); run it on a VM target (its `os`, and `app.steps` for an app)
-- `cloud-vm/digitalocean`: cloud: machine `m` has several addresses on `lan`: a Droplet has one address on its VPC (DigitalOcean has no secondary private address; a reserved IP is public)
-- `external`: capability `container-more-addresses`: machine `m` has several addresses on `lan`: an existing host keeps the addresses it has, which Isoloom doesn't change
+- `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`: capability `container-more-addresses`: machine `box` has several addresses on `lan`: a container has one address per network (Docker and Kubernetes give an endpoint one IPv4 address); run it on a VM target (its `os`, and `app.steps` for an app)
+- `cloud-vm/digitalocean`: cloud: machine `box` has several addresses on `lan`: a Droplet has one address on its VPC (DigitalOcean has no secondary private address; a reserved IP is public)
+- `external`: capability `container-more-addresses`: machine `box` has several addresses on `lan`: an existing host keeps the addresses it has, which Isoloom doesn't change
 
 ### `machines.*.networks.*`
 
 - `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`: lowering: its steps install services, but no `service` step or `command` runs one in a container
-- `cloud-vm/digitalocean`: cloud: machine `m` has several addresses on `lan`: a Droplet has one address on its VPC (DigitalOcean has no secondary private address; a reserved IP is public)
-- `external`: capability `container-more-addresses`: machine `m` has several addresses on `lan`: an existing host keeps the addresses it has, which Isoloom doesn't change
+- `cloud-vm/digitalocean`: cloud: machine `box` has several addresses on `lan`: a Droplet has one address on its VPC (DigitalOcean has no secondary private address; a reserved IP is public)
+- `external`: capability `container-more-addresses`: machine `box` has several addresses on `lan`: an existing host keeps the addresses it has, which Isoloom doesn't change
 
 ### `machines.*.aliases`
 
 - `cloud-container/*`, `kubernetes`: capability `machine-aliases`: machine `aliases` (dotted DNS names) aren't Kubernetes Service names
 
+### `machines.*.ports.*.publish`
+
+- `cloud-container/azure`: cloud: machine `box` publishes port 80 as 8080: a Container App answers outside on its own port
+
+### `machines.*.ports.*.protocol = udp`
+
+- `cloud-container/azure`: cloud: machine `box` has UDP port 53: Container Apps carries TCP only
+
 ### `machines.*.rate_limit`
 
-- `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant/*`, `vagrant-docker`, `esxi`, `cloud-vm/*`, `external`: capability `rate-limit`: machine `m` sets a `rate_limit`, which this target doesn't apply (`isoloom matrix` lists the targets that do)
+- `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant/*`, `vagrant-docker`, `esxi`, `cloud-vm/*`, `external`: capability `rate-limit`: machine `box` sets a `rate_limit`, which this target doesn't apply (`isoloom matrix` lists the targets that do)
 
 ### `machines.*.hardware.arch = arm64`
 
-- `cloud-docker`: target: machine `m`: arm64, and every cloud's Docker host is x86-64 (its module picks x86-64 sizes and images)
-- `vagrant/vmware_esxi`: provider: machine `m` is arm64 (`hardware.arch`), and ESXi runs x86-64 VMs only
-- `esxi`: target: machine `m`: ESXi runs x86-64 VMs only
-- `cloud-vm/aws`: cloud: machine `m`: Isoloom generates no arm64 VM on AWS
-- `cloud-vm/azure`: cloud: machine `m`: Isoloom generates no arm64 VM on Azure
-- `cloud-vm/gcp`: cloud: machine `m`: Isoloom generates no arm64 VM on Google Cloud
-- `cloud-vm/digitalocean`: cloud: machine `m`: DigitalOcean has no arm64 droplets
-- `cloud-vm/linode`: cloud: machine `m`: Linode has no arm64 plans
-- `cloud-vm/oci`: cloud: machine `m`: Isoloom generates no arm64 VM on Oracle Cloud
+- `cloud-docker`: target: machine `box`: arm64, and every cloud's Docker host is x86-64 (its module picks x86-64 sizes and images)
+- `cloud-container/azure`: cloud: machine `box` runs on arm64: Container Apps runs amd64 containers only
+- `vagrant/vmware_esxi`: provider: machine `box` is arm64 (`hardware.arch`), and ESXi runs x86-64 VMs only
+- `esxi`: target: machine `box`: ESXi runs x86-64 VMs only
+- `cloud-vm/aws`: cloud: machine `box`: Isoloom generates no arm64 VM on AWS
+- `cloud-vm/azure`: cloud: machine `box`: Isoloom generates no arm64 VM on Azure
+- `cloud-vm/gcp`: cloud: machine `box`: Isoloom generates no arm64 VM on Google Cloud
+- `cloud-vm/digitalocean`: cloud: machine `box`: DigitalOcean has no arm64 droplets
+- `cloud-vm/linode`: cloud: machine `box`: Linode has no arm64 plans
+- `cloud-vm/oci`: cloud: machine `box`: Isoloom generates no arm64 VM on Oracle Cloud
 
 ### `machines.*.hardware.tpm = required`
 
 - `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`: lowering: only a VM gives it: a container has no kernel or firmware of its own
-- `vagrant/vmware_desktop`: provider: machine `m` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's vmware_desktop provider gives none (VirtualBox, Hyper-V and libvirt do)
-- `vagrant/parallels`: provider: machine `m` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's parallels provider gives none (VirtualBox, Hyper-V and libvirt do)
-- `vagrant/qemu`: provider: machine `m` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's qemu provider gives none (VirtualBox, Hyper-V and libvirt do)
-- `vagrant/utm`: provider: machine `m` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's utm provider gives none (VirtualBox, Hyper-V and libvirt do)
-- `vagrant/vmware_esxi`: provider: machine `m` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's vmware_esxi provider gives none (VirtualBox, Hyper-V and libvirt do)
-- `esxi`: capability `tpm`: machine `m` asks for a virtual TPM (`hardware.tpm: required`), which this target doesn't give (`isoloom matrix` lists the targets that do)
-- `cloud-vm/digitalocean`: cloud: machine `m` asks for a virtual TPM (`hardware.tpm: required`): DigitalOcean gives none
-- `cloud-vm/linode`: cloud: machine `m` asks for a virtual TPM (`hardware.tpm: required`): Linode gives none
+- `vagrant/vmware_desktop`: provider: machine `box` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's vmware_desktop provider gives none (VirtualBox, Hyper-V and libvirt do)
+- `vagrant/parallels`: provider: machine `box` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's parallels provider gives none (VirtualBox, Hyper-V and libvirt do)
+- `vagrant/qemu`: provider: machine `box` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's qemu provider gives none (VirtualBox, Hyper-V and libvirt do)
+- `vagrant/utm`: provider: machine `box` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's utm provider gives none (VirtualBox, Hyper-V and libvirt do)
+- `vagrant/vmware_esxi`: provider: machine `box` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's vmware_esxi provider gives none (VirtualBox, Hyper-V and libvirt do)
+- `esxi`: capability `tpm`: machine `box` asks for a virtual TPM (`hardware.tpm: required`), which this target doesn't give (`isoloom matrix` lists the targets that do)
+- `cloud-vm/digitalocean`: cloud: machine `box` asks for a virtual TPM (`hardware.tpm: required`): DigitalOcean gives none
+- `cloud-vm/linode`: cloud: machine `box` asks for a virtual TPM (`hardware.tpm: required`): Linode gives none
 
 ### `machines.*.hardware.tpm = required`
 
 - `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`: lowering: Windows has no container form
-- `vagrant/vmware_desktop`: provider: machine `m` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's vmware_desktop provider gives none (VirtualBox, Hyper-V and libvirt do)
-- `vagrant/parallels`: provider: machine `m` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's parallels provider gives none (VirtualBox, Hyper-V and libvirt do)
-- `vagrant/qemu`: provider: machine `m` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's qemu provider gives none (VirtualBox, Hyper-V and libvirt do)
-- `vagrant/utm`: provider: machine `m` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's utm provider gives none (VirtualBox, Hyper-V and libvirt do)
-- `vagrant/vmware_esxi`: provider: machine `m` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's vmware_esxi provider gives none (VirtualBox, Hyper-V and libvirt do)
-- `esxi`: capability `tpm`: machine `m` asks for a virtual TPM (`hardware.tpm: required`), which this target doesn't give (`isoloom matrix` lists the targets that do)
-- `cloud-vm/aws`: cloud: machine `m`: a TPM on a Windows VM on AWS needs Amazon's NitroTPM images (TPM-Windows_Server-*), which Isoloom doesn't use
-- `cloud-vm/gcp`: cloud: machine `m`: Isoloom generates no Windows VM on Google Cloud
+- `vagrant/vmware_desktop`: provider: machine `box` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's vmware_desktop provider gives none (VirtualBox, Hyper-V and libvirt do)
+- `vagrant/parallels`: provider: machine `box` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's parallels provider gives none (VirtualBox, Hyper-V and libvirt do)
+- `vagrant/qemu`: provider: machine `box` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's qemu provider gives none (VirtualBox, Hyper-V and libvirt do)
+- `vagrant/utm`: provider: machine `box` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's utm provider gives none (VirtualBox, Hyper-V and libvirt do)
+- `vagrant/vmware_esxi`: provider: machine `box` asks for a virtual TPM (`hardware.tpm: required`): Vagrant's vmware_esxi provider gives none (VirtualBox, Hyper-V and libvirt do)
+- `esxi`: capability `tpm`: machine `box` asks for a virtual TPM (`hardware.tpm: required`), which this target doesn't give (`isoloom matrix` lists the targets that do)
+- `cloud-vm/aws`: cloud: machine `box`: a TPM on a Windows VM on AWS needs Amazon's NitroTPM images (TPM-Windows_Server-*), which Isoloom doesn't use
+- `cloud-vm/gcp`: cloud: machine `box`: Isoloom generates no Windows VM on Google Cloud
 - `cloud-vm/digitalocean`: cloud: DigitalOcean cloud-vm is Linux only
 - `cloud-vm/linode`: cloud: Linode cloud-vm is Linux only
 - `cloud-vm/oci`: cloud: Oracle Cloud cloud-vm is Linux only
 
 ### `machines.*.hardware.gpus`
 
-- `cloud-docker`, `cloud-container/*`, `vagrant-docker`: capability `container-gpus`: machine `m` asks for GPUs (`gpus`): its container runs on a VM Isoloom creates, which has no GPU (the `docker` and `kubernetes` targets give the host's)
-- `vagrant/*`, `esxi`: capability `vm-gpus`: machine `m` asks for GPUs (`gpus`), which this target doesn't pass to a VM (`isoloom matrix` lists the targets that do)
-- `proxmox`: target: machine `m`: Proxmox passes the server's GPUs by name: list them in `gpus.ids` (PCI addresses such as 0000:01:00.0, or resource mappings)
-- `cloud-vm/oci`: cloud: machine `m`: Isoloom gives no GPU on Oracle Cloud (its GPU shapes are fixed, not the flexible shape every machine has, and take images built for them)
+- `cloud-docker`, `cloud-container/*`, `vagrant-docker`: capability `container-gpus`: machine `box` asks for GPUs (`gpus`): its container runs on a VM Isoloom creates, which has no GPU (the `docker` and `kubernetes` targets give the host's)
+- `vagrant/*`, `esxi`: capability `vm-gpus`: machine `box` asks for GPUs (`gpus`), which this target doesn't pass to a VM (`isoloom matrix` lists the targets that do)
+- `proxmox`: target: machine `box`: Proxmox passes the server's GPUs by name: list them in `gpus.ids` (PCI addresses such as 0000:01:00.0, or resource mappings)
+- `cloud-vm/oci`: cloud: machine `box`: Isoloom gives no GPU on Oracle Cloud (its GPU shapes are fixed, not the flexible shape every machine has, and take images built for them)
 
 ### `machines.*.hardware.gpus.ids`
 
-- `cloud-docker`, `cloud-container/*`, `vagrant-docker`: capability `container-gpus`: machine `m` asks for GPUs (`gpus`): its container runs on a VM Isoloom creates, which has no GPU (the `docker` and `kubernetes` targets give the host's)
-- `kubernetes`: target: machine `m`: `gpus.ids`: Kubernetes' scheduler picks the GPUs; give a `count` instead
-- `vagrant/*`, `esxi`: capability `vm-gpus`: machine `m` asks for GPUs (`gpus`), which this target doesn't pass to a VM (`isoloom matrix` lists the targets that do)
-- `cloud-vm/aws`: cloud: machine `m`: a AWS VM's GPUs come with its instance type: give `gpus` as a count, not `all` or `ids`
-- `cloud-vm/azure`: cloud: machine `m`: a Azure VM's GPUs come with its instance type: give `gpus` as a count, not `all` or `ids`
-- `cloud-vm/gcp`: cloud: machine `m`: a Google Cloud VM's GPUs come with its instance type: give `gpus` as a count, not `all` or `ids`
-- `cloud-vm/digitalocean`: cloud: machine `m`: a DigitalOcean VM's GPUs come with its instance type: give `gpus` as a count, not `all` or `ids`
-- `cloud-vm/linode`: cloud: machine `m`: a Linode VM's GPUs come with its instance type: give `gpus` as a count, not `all` or `ids`
-- `cloud-vm/oci`: cloud: machine `m`: Isoloom gives no GPU on Oracle Cloud (its GPU shapes are fixed, not the flexible shape every machine has, and take images built for them)
+- `cloud-docker`, `cloud-container/*`, `vagrant-docker`: capability `container-gpus`: machine `box` asks for GPUs (`gpus`): its container runs on a VM Isoloom creates, which has no GPU (the `docker` and `kubernetes` targets give the host's)
+- `kubernetes`: target: machine `box`: `gpus.ids`: Kubernetes' scheduler picks the GPUs; give a `count` instead
+- `vagrant/*`, `esxi`: capability `vm-gpus`: machine `box` asks for GPUs (`gpus`), which this target doesn't pass to a VM (`isoloom matrix` lists the targets that do)
+- `cloud-vm/aws`: cloud: machine `box`: a AWS VM's GPUs come with its instance type: give `gpus` as a count, not `all` or `ids`
+- `cloud-vm/azure`: cloud: machine `box`: a Azure VM's GPUs come with its instance type: give `gpus` as a count, not `all` or `ids`
+- `cloud-vm/gcp`: cloud: machine `box`: a Google Cloud VM's GPUs come with its instance type: give `gpus` as a count, not `all` or `ids`
+- `cloud-vm/digitalocean`: cloud: machine `box`: a DigitalOcean VM's GPUs come with its instance type: give `gpus` as a count, not `all` or `ids`
+- `cloud-vm/linode`: cloud: machine `box`: a Linode VM's GPUs come with its instance type: give `gpus` as a count, not `all` or `ids`
+- `cloud-vm/oci`: cloud: machine `box`: Isoloom gives no GPU on Oracle Cloud (its GPU shapes are fixed, not the flexible shape every machine has, and take images built for them)
 
 ### `machines.*.hardware.devices`
 
-- `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`: capability `container-devices`: machine `m` is given host devices (`devices`): only a container on your own Docker host reaches them (the `docker` target), not one in a VM Isoloom creates or a Kubernetes pod
+- `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`: capability `container-devices`: machine `box` is given host devices (`devices`): only a container on your own Docker host reaches them (the `docker` target), not one in a VM Isoloom creates or a Kubernetes pod
 - `vagrant/*`, `proxmox`, `esxi`, `cloud-vm/*`: lowering: the host's devices go to a container on the host's own Docker; a VM has its own
 
 ### `machines.*.hardware.nested_virtualization`
 
 - `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`: lowering: only a VM gives it: a container has no kernel or firmware of its own
-- `esxi`: capability `nested-virtualization`: machine `m` runs VMs inside (`nested_virtualization`), which this target's VMs can't (`isoloom matrix` lists the targets that do)
-- `cloud-vm/azure`: cloud: machine `m`: Azure gives no nested virtualization (`nested_virtualization`)
-- `cloud-vm/digitalocean`: cloud: machine `m`: DigitalOcean gives no nested virtualization (`nested_virtualization`)
-- `cloud-vm/linode`: cloud: machine `m`: Linode gives no nested virtualization (`nested_virtualization`)
+- `esxi`: capability `nested-virtualization`: machine `box` runs VMs inside (`nested_virtualization`), which this target's VMs can't (`isoloom matrix` lists the targets that do)
+- `cloud-vm/azure`: cloud: machine `box`: Azure gives no nested virtualization (`nested_virtualization`)
+- `cloud-vm/digitalocean`: cloud: machine `box`: DigitalOcean gives no nested virtualization (`nested_virtualization`)
+- `cloud-vm/linode`: cloud: machine `box`: Linode gives no nested virtualization (`nested_virtualization`)
 
 ### `machines.*.hardware.boot`
 
 - `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`: lowering: only a VM gives it: a container has no kernel or firmware of its own
-- `vagrant/virtualbox`: provider: machine `m` boots its own way (`hardware.boot`): Vagrant's virtualbox provider boots the box as it is; the libvirt provider boots it
-- `vagrant/vmware_desktop`: provider: machine `m` boots its own way (`hardware.boot`): Vagrant's vmware_desktop provider boots the box as it is; the libvirt provider boots it
-- `vagrant/hyperv`: provider: machine `m` boots its own way (`hardware.boot`): Vagrant's hyperv provider boots the box as it is; the libvirt provider boots it
-- `vagrant/parallels`: provider: machine `m` boots its own way (`hardware.boot`): Vagrant's parallels provider boots the box as it is; the libvirt provider boots it
-- `vagrant/qemu`: provider: machine `m` sets `hardware.boot.kernel`, `hardware.boot.initrd`, `hardware.boot.cmdline`: Vagrant's QEMU provider boots the box's disk through its own firmware (only `firmware_format` applies); the libvirt provider boots it
-- `vagrant/utm`: provider: machine `m` boots its own way (`hardware.boot`): Vagrant's utm provider boots the box as it is; the libvirt provider boots it
-- `vagrant/vmware_esxi`: provider: machine `m` boots its own way (`hardware.boot`): Vagrant's vmware_esxi provider boots the box as it is; the libvirt provider boots it
-- `proxmox`: target: machine `m` sets `hardware.boot.kernel`: Proxmox boots the VM's disk through its own firmware (`firmware`, `order` and `firmware_format` apply); Vagrant's libvirt provider boots it
-- `esxi`: target: machine `m` sets `hardware.boot.kernel`: ESXi boots the VM's disk through its own firmware (`firmware` applies, as `boot_firmware`); Vagrant's libvirt provider boots it
-- `cloud-vm/*`: capability `own-boot`: machine `m` boots its own way (`hardware.boot`): this target boots a VM from its image's own kernel and firmware; Vagrant's libvirt provider boots it
+- `vagrant/virtualbox`: provider: machine `box` boots its own way (`hardware.boot`): Vagrant's virtualbox provider boots the box as it is; the libvirt provider boots it
+- `vagrant/vmware_desktop`: provider: machine `box` boots its own way (`hardware.boot`): Vagrant's vmware_desktop provider boots the box as it is; the libvirt provider boots it
+- `vagrant/hyperv`: provider: machine `box` boots its own way (`hardware.boot`): Vagrant's hyperv provider boots the box as it is; the libvirt provider boots it
+- `vagrant/parallels`: provider: machine `box` boots its own way (`hardware.boot`): Vagrant's parallels provider boots the box as it is; the libvirt provider boots it
+- `vagrant/qemu`: provider: machine `box` sets `hardware.boot.kernel`, `hardware.boot.initrd`, `hardware.boot.cmdline`: Vagrant's QEMU provider boots the box's disk through its own firmware (only `firmware_format` applies); the libvirt provider boots it
+- `vagrant/utm`: provider: machine `box` boots its own way (`hardware.boot`): Vagrant's utm provider boots the box as it is; the libvirt provider boots it
+- `vagrant/vmware_esxi`: provider: machine `box` boots its own way (`hardware.boot`): Vagrant's vmware_esxi provider boots the box as it is; the libvirt provider boots it
+- `proxmox`: target: machine `box` sets `hardware.boot.kernel`: Proxmox boots the VM's disk through its own firmware (`firmware`, `order` and `firmware_format` apply); Vagrant's libvirt provider boots it
+- `esxi`: target: machine `box` sets `hardware.boot.kernel`: ESXi boots the VM's disk through its own firmware (`firmware` applies, as `boot_firmware`); Vagrant's libvirt provider boots it
+- `cloud-vm/*`: capability `own-boot`: machine `box` boots its own way (`hardware.boot`): this target boots a VM from its image's own kernel and firmware; Vagrant's libvirt provider boots it
 
 ### `machines.*.hardware.boot.firmware = uefi`
 
 - `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`: lowering: only a VM gives it: a container has no kernel or firmware of its own
-- `vagrant/virtualbox`: provider: machine `m` boots its own way (`hardware.boot`): Vagrant's virtualbox provider boots the box as it is; the libvirt provider boots it
-- `vagrant/vmware_desktop`: provider: machine `m` boots its own way (`hardware.boot`): Vagrant's vmware_desktop provider boots the box as it is; the libvirt provider boots it
-- `vagrant/hyperv`: provider: machine `m` boots its own way (`hardware.boot`): Vagrant's hyperv provider boots the box as it is; the libvirt provider boots it
-- `vagrant/parallels`: provider: machine `m` boots its own way (`hardware.boot`): Vagrant's parallels provider boots the box as it is; the libvirt provider boots it
-- `vagrant/libvirt`: provider: machine `m` sets `hardware.boot.firmware: uefi`: libvirt boots UEFI from the firmware file in `hardware.boot.loader`; give it
-- `vagrant/utm`: provider: machine `m` boots its own way (`hardware.boot`): Vagrant's utm provider boots the box as it is; the libvirt provider boots it
-- `vagrant/vmware_esxi`: provider: machine `m` boots its own way (`hardware.boot`): Vagrant's vmware_esxi provider boots the box as it is; the libvirt provider boots it
-- `cloud-vm/*`: capability `own-boot`: machine `m` boots its own way (`hardware.boot`): this target boots a VM from its image's own kernel and firmware; Vagrant's libvirt provider boots it
+- `vagrant/virtualbox`: provider: machine `box` boots its own way (`hardware.boot`): Vagrant's virtualbox provider boots the box as it is; the libvirt provider boots it
+- `vagrant/vmware_desktop`: provider: machine `box` boots its own way (`hardware.boot`): Vagrant's vmware_desktop provider boots the box as it is; the libvirt provider boots it
+- `vagrant/hyperv`: provider: machine `box` boots its own way (`hardware.boot`): Vagrant's hyperv provider boots the box as it is; the libvirt provider boots it
+- `vagrant/parallels`: provider: machine `box` boots its own way (`hardware.boot`): Vagrant's parallels provider boots the box as it is; the libvirt provider boots it
+- `vagrant/libvirt`: provider: machine `box` sets `hardware.boot.firmware: uefi`: libvirt boots UEFI from the firmware file in `hardware.boot.loader`; give it
+- `vagrant/utm`: provider: machine `box` boots its own way (`hardware.boot`): Vagrant's utm provider boots the box as it is; the libvirt provider boots it
+- `vagrant/vmware_esxi`: provider: machine `box` boots its own way (`hardware.boot`): Vagrant's vmware_esxi provider boots the box as it is; the libvirt provider boots it
+- `cloud-vm/*`: capability `own-boot`: machine `box` boots its own way (`hardware.boot`): this target boots a VM from its image's own kernel and firmware; Vagrant's libvirt provider boots it
 
 ### `machines.*.files[].source`
 
-- `external`: capability `existing-host-files`: machine `m` has `files`: Isoloom doesn't write on an existing host, so place them with a `provision:` playbook
+- `external`: capability `existing-host-files`: machine `box` has `files`: Isoloom doesn't write on an existing host, so place them with a `provision:` playbook
 
 ### `machines.*.files[].content`
 
-- `external`: capability `existing-host-files`: machine `m` has `files`: Isoloom doesn't write on an existing host, so place them with a `provision:` playbook
+- `external`: capability `existing-host-files`: machine `box` has `files`: Isoloom doesn't write on an existing host, so place them with a `provision:` playbook
 
 ### `machines.*.files[].mode`
 
-- `external`: capability `existing-host-files`: machine `m` has `files`: Isoloom doesn't write on an existing host, so place them with a `provision:` playbook
+- `external`: capability `existing-host-files`: machine `box` has `files`: Isoloom doesn't write on an existing host, so place them with a `provision:` playbook
 
 ### `machines.*.files[].input`
 
-- `cloud-container/*`: cloud: machine `m` gets file `/token.txt` at the root: a Fargate task gets a file through a volume mounted on its folder, and `/` can't be one. Place it in a folder
+- `cloud-container/aws`: cloud: machine `box` gets file `/token.txt` at the root: a Fargate task gets a file through a volume mounted on its folder, and `/` can't be one. Place it in a folder
+- `cloud-container/azure`: cloud: machine `box` gets file `/token.txt` at the root: an app gets a file through a volume mounted on its folder, and `/` can't be one. Place it in a folder
 
 ### `volumes`
 
-- `cloud-container/*`: cloud: machine `m` shares volume `shared` with another machine: two Fargate tasks share nothing but a network file system, which Isoloom doesn't write
+- `cloud-container/aws`: cloud: machine `box` shares volume `shared` with another machine: two Fargate tasks share nothing but a network file system, which Isoloom doesn't write
+- `cloud-container/azure`: cloud: machine `box` shares volume `shared` with another machine: two apps share nothing but a network file share, which Isoloom doesn't write
 - `cloud-vm/digitalocean`: cloud: DigitalOcean cloud-vm takes one machine on one network: an instance joins one VPC, at a private address DigitalOcean picks, so other machines couldn't reach it at its spec address
 
 ### `volumes`
@@ -386,43 +407,45 @@ Each target's files are checked by the official validators of their formats (`ca
 ### `overrides.*.volumes.*.external`
 
 - `cloud-docker`, `vagrant-docker`: capability `external-volumes`: volume `data` is an existing one (`external`): Docker and Kubernetes mount one by name, this target has none to mount
-- `cloud-container/*`: cloud: machine `m` shares volume `data` with another machine: two Fargate tasks share nothing but a network file system, which Isoloom doesn't write
+- `cloud-container/aws`: cloud: machine `box` shares volume `data` with another machine: two Fargate tasks share nothing but a network file system, which Isoloom doesn't write
+- `cloud-container/azure`: cloud: machine `box` shares volume `data` with another machine: two apps share nothing but a network file share, which Isoloom doesn't write
 
 ### `machines.*.disks`
 
-- `cloud-container/*`, `external`: capability `data-disks`: machine `m` has data disks (`disks`), which this target can't attach
-- `vagrant/parallels`: provider: machine `m` has data disks (`disks`), which the `parallels` provider doesn't attach
-- `vagrant/qemu`: provider: machine `m` has data disks (`disks`), which the `qemu` provider doesn't attach
-- `vagrant/utm`: provider: machine `m` has data disks (`disks`), which the `utm` provider doesn't attach
+- `cloud-container/*`, `external`: capability `data-disks`: machine `box` has data disks (`disks`), which this target can't attach
+- `vagrant/parallels`: provider: machine `box` has data disks (`disks`), which the `parallels` provider doesn't attach
+- `vagrant/qemu`: provider: machine `box` has data disks (`disks`), which the `qemu` provider doesn't attach
+- `vagrant/utm`: provider: machine `box` has data disks (`disks`), which the `utm` provider doesn't attach
 
 ### `machines.*.disks.*.fs = raw`
 
-- `docker`, `hosted`, `cloud-docker`, `vagrant-docker`: capability `raw-disks`: machine `m` has a raw disk (`fs: raw`): a block device, which this target's containers don't get
-- `cloud-container/*`, `external`: capability `data-disks`: machine `m` has data disks (`disks`), which this target can't attach
-- `vagrant/parallels`: provider: machine `m` has data disks (`disks`), which the `parallels` provider doesn't attach
-- `vagrant/qemu`: provider: machine `m` has data disks (`disks`), which the `qemu` provider doesn't attach
-- `vagrant/utm`: provider: machine `m` has data disks (`disks`), which the `utm` provider doesn't attach
+- `docker`, `hosted`, `cloud-docker`, `vagrant-docker`: capability `raw-disks`: machine `box` has a raw disk (`fs: raw`): a block device, which this target's containers don't get
+- `cloud-container/*`, `external`: capability `data-disks`: machine `box` has data disks (`disks`), which this target can't attach
+- `vagrant/parallels`: provider: machine `box` has data disks (`disks`), which the `parallels` provider doesn't attach
+- `vagrant/qemu`: provider: machine `box` has data disks (`disks`), which the `qemu` provider doesn't attach
+- `vagrant/utm`: provider: machine `box` has data disks (`disks`), which the `utm` provider doesn't attach
 
 ### `machines.*.tmpfs`
 
-- `cloud-container/*`: cloud: machine `m` has a memory-backed mount (`tmpfs`, `shm_size`): AWS Fargate has none
+- `cloud-container/aws`: cloud: machine `box` has a memory-backed mount (`tmpfs`, `shm_size`): AWS Fargate has none
+- `cloud-container/azure`: cloud: machine `box` has a memory-backed mount (`tmpfs`, `shm_size`): Container Apps has none
 
 ### `machines.*.tmpfs[].mode`
 
-- `cloud-container/*`, `kubernetes`, `external`: capability `tmpfs-modes`: machine `m` sets a tmpfs `mode`: this target sets no mode on a memory mount
+- `cloud-container/*`, `kubernetes`, `external`: capability `tmpfs-modes`: machine `box` sets a tmpfs `mode`: this target sets no mode on a memory mount
 
 ### `machines.*.host_folders`
 
-- `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`, `proxmox`, `esxi`, `cloud-vm/*`, `external`: capability `host-folders`: machine `m` mounts a folder of the computer that runs the environment (`host_folders`), which only the docker and vagrant targets mount: this one's machines run elsewhere, or it doesn't share them
-- `vagrant/hyperv`: provider: machine `m` mounts a folder of the computer that runs the environment (`host_folders`): the `hyperv` provider's only two-way shared folder is SMB, which asks for a Windows account's password at every `vagrant up`
-- `vagrant/vmware_esxi`: provider: machine `m` mounts a folder of the computer that runs the environment (`host_folders`): the `vmware_esxi` provider's VMs run on the ESXi host, not on this computer
+- `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`, `proxmox`, `esxi`, `cloud-vm/*`, `external`: capability `host-folders`: machine `box` mounts a folder of the computer that runs the environment (`host_folders`), which only the docker and vagrant targets mount: this one's machines run elsewhere, or it doesn't share them
+- `vagrant/hyperv`: provider: machine `box` mounts a folder of the computer that runs the environment (`host_folders`): the `hyperv` provider's only two-way shared folder is SMB, which asks for a Windows account's password at every `vagrant up`
+- `vagrant/vmware_esxi`: provider: machine `box` mounts a folder of the computer that runs the environment (`host_folders`): the `vmware_esxi` provider's VMs run on the ESXi host, not on this computer
 
 ### `machines.*.host_folders[].read_only = true`
 
-- `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`, `proxmox`, `esxi`, `cloud-vm/*`, `external`: capability `host-folders`: machine `m` mounts a folder of the computer that runs the environment (`host_folders`), which only the docker and vagrant targets mount: this one's machines run elsewhere, or it doesn't share them
-- `vagrant/hyperv`: provider: machine `m` mounts a folder of the computer that runs the environment (`host_folders`): the `hyperv` provider's only two-way shared folder is SMB, which asks for a Windows account's password at every `vagrant up`
-- `vagrant/qemu`: provider: machine `m` mounts a folder of the computer that runs the environment (`host_folders`): one is read-only (`read_only`), and the `qemu` provider (vagrant-qemu) mounts its VirtioFS shares read-write
-- `vagrant/vmware_esxi`: provider: machine `m` mounts a folder of the computer that runs the environment (`host_folders`): the `vmware_esxi` provider's VMs run on the ESXi host, not on this computer
+- `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`, `proxmox`, `esxi`, `cloud-vm/*`, `external`: capability `host-folders`: machine `box` mounts a folder of the computer that runs the environment (`host_folders`), which only the docker and vagrant targets mount: this one's machines run elsewhere, or it doesn't share them
+- `vagrant/hyperv`: provider: machine `box` mounts a folder of the computer that runs the environment (`host_folders`): the `hyperv` provider's only two-way shared folder is SMB, which asks for a Windows account's password at every `vagrant up`
+- `vagrant/qemu`: provider: machine `box` mounts a folder of the computer that runs the environment (`host_folders`): one is read-only (`read_only`), and the `qemu` provider (vagrant-qemu) mounts its VirtioFS shares read-write
+- `vagrant/vmware_esxi`: provider: machine `box` mounts a folder of the computer that runs the environment (`host_folders`): the `vmware_esxi` provider's VMs run on the ESXi host, not on this computer
 
 ### `networks.*.internet = false`
 
@@ -431,6 +454,7 @@ Each target's files are checked by the official validators of their formats (`ca
 
 ### `reach`
 
+- `cloud-container/azure`: cloud: a Container Apps environment is on one subnet, and its apps reach each other through its own ingress, with no rule between networks: Isoloom writes one environment, so one network
 - `vagrant/qemu`: provider: `isoloom-router` is on 2 networks, and QEMU gives a VM one
 - `cloud-vm/digitalocean`: cloud: DigitalOcean cloud-vm takes one machine on one network: an instance joins one VPC, at a private address DigitalOcean picks, so other machines couldn't reach it at its spec address
 
@@ -444,6 +468,7 @@ Each target's files are checked by the official validators of their formats (`ca
 
 ### `networks.*.vlans`
 
+- `cloud-container/azure`: cloud: a Container Apps environment is on one subnet, and its apps reach each other through its own ingress, with no rule between networks: Isoloom writes one environment, so one network
 - `cloud-vm/digitalocean`: cloud: DigitalOcean cloud-vm takes one machine on one network: an instance joins one VPC, at a private address DigitalOcean picks, so other machines couldn't reach it at its spec address
 
 ### `networks.*.tc`
@@ -498,10 +523,11 @@ Each target's files are checked by the official validators of their formats (`ca
 ### `overrides.*.networks.*.external`
 
 - `cloud-docker`, `vagrant-docker`: capability `external-networks`: network `shared` is an existing network (`external: probe-net`), and this target makes every network it uses (`docker`, `hosted` and `proxmox` join existing ones)
-- `cloud-container/*`: cloud: machine `m` is on several networks: a Fargate task has one network interface
-- `vagrant/qemu`: provider: `m` is on 2 networks, and QEMU gives a VM one
+- `cloud-container/aws`: cloud: machine `box` is on several networks: a Fargate task has one network interface
+- `cloud-container/azure`: cloud: a Container Apps environment is on one subnet, and its apps reach each other through its own ingress, with no rule between networks: Isoloom writes one environment, so one network
+- `vagrant/qemu`: provider: `box` is on 2 networks, and QEMU gives a VM one
 - `cloud-vm/digitalocean`: cloud: DigitalOcean cloud-vm takes one machine on one network: an instance joins one VPC, at a private address DigitalOcean picks, so other machines couldn't reach it at its spec address
-- `cloud-vm/linode`: cloud: machine `m` is on several networks: a Linode instance has one VPC interface
+- `cloud-vm/linode`: cloud: machine `box` is on several networks: a Linode instance has one VPC interface
 
 ### `dns.private = true`
 
@@ -516,11 +542,11 @@ Each target's files are checked by the official validators of their formats (`ca
 
 ### `checks[].http`
 
-- `external`: capability `existing-host-checks-from-no-host`: check "http://m/" has no host to run from: an existing host's checks run on one of the hosts, so give it `from:` or make a machine `access: true`
+- `external`: capability `existing-host-checks-from-no-host`: check "http://box/" has no host to run from: an existing host's checks run on one of the hosts, so give it `from:` or make a machine `access: true`
 
 ### `checks[].tcp`
 
-- `external`: capability `existing-host-checks-from-no-host`: check "m:6379" has no host to run from: an existing host's checks run on one of the hosts, so give it `from:` or make a machine `access: true`
+- `external`: capability `existing-host-checks-from-no-host`: check "box:6379" has no host to run from: an existing host's checks run on one of the hosts, so give it `from:` or make a machine `access: true`
 
 ### `checks[].exec`
 
@@ -537,6 +563,7 @@ Each target's files are checked by the official validators of their formats (`ca
 
 ### `checks[] = *.sh`
 
+- `cloud-container/azure`: cloud: a check runs a project script, and Isoloom doesn't bring the project's files to Container Apps
 - `external`: capability `existing-host-script-checks`: check "check.sh" runs a project script, and an existing host has no copy of the project (Isoloom copies nothing there): probe it with `http`, `tcp` or `exec` instead
 
 ### `tools`
@@ -545,174 +572,174 @@ Each target's files are checked by the official validators of their formats (`ca
 
 ### `overrides.external.machines.*`
 
-- `external`: lowering: the external target reaches machines that exist already, and `m` names no host
+- `external`: lowering: the external target reaches machines that exist already, and `box` names no host
 
 ### `overrides.vagrant.machines.*.box`
 
-- `vagrant/utm`: provider: machine `m`: `debian-12` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
+- `vagrant/utm`: provider: machine `box`: `debian-12` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
 
 ### `machines.*.os = debian@11`
 
-- `vagrant/utm`: provider: machine `m`: `debian-11` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `cloud-vm/aws`: cloud: machine `m`: no AWS image for `debian-11` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `debian-11` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
-- `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `debian-11` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `debian-11` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/linode`: cloud: machine `m`: no Linode image for `debian-11` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/oci`: cloud: machine `m`: no Oracle Cloud image for `debian-11` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
+- `vagrant/utm`: provider: machine `box`: `debian-11` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `cloud-vm/aws`: cloud: machine `box`: no AWS image for `debian-11` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
+- `cloud-vm/azure`: cloud: machine `box`: no Azure image for `debian-11` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/gcp`: cloud: machine `box`: no Google Cloud image for `debian-11` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/digitalocean`: cloud: machine `box`: no DigitalOcean image for `debian-11` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/linode`: cloud: machine `box`: no Linode image for `debian-11` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/oci`: cloud: machine `box`: no Oracle Cloud image for `debian-11` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
 
 ### `machines.*.os = debian@13`
 
-- `vagrant/hyperv`: provider: machine `m`: `debian-13` has no known Hyper-V build of its box; give one with `overrides.vagrant.machines.m.boxes.hyperv`
-- `vagrant/utm`: provider: machine `m`: `debian-13` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
+- `vagrant/hyperv`: provider: machine `box`: `debian-13` has no known Hyper-V build of its box; give one with `overrides.vagrant.machines.box.boxes.hyperv`
+- `vagrant/utm`: provider: machine `box`: `debian-13` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
 
 ### `machines.*.os = ubuntu@14.04`
 
-- `vagrant/hyperv`: provider: machine `m`: `ubuntu-14.04` has no known Hyper-V build of its box; give one with `overrides.vagrant.machines.m.boxes.hyperv`
-- `vagrant/utm`: provider: machine `m`: `ubuntu-14.04` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `proxmox`: target: machine `m`: no Proxmox image for `ubuntu-14.04` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
-- `esxi`: target: machine `m`: no ESXi image for `ubuntu-14.04` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
-- `cloud-vm/aws`: cloud: machine `m`: no AWS image for `ubuntu-14.04` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `ubuntu-14.04` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
-- `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `ubuntu-14.04` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `ubuntu-14.04` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/linode`: cloud: machine `m`: no Linode image for `ubuntu-14.04` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/oci`: cloud: machine `m`: no Oracle Cloud image for `ubuntu-14.04` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
+- `vagrant/hyperv`: provider: machine `box`: `ubuntu-14.04` has no known Hyper-V build of its box; give one with `overrides.vagrant.machines.box.boxes.hyperv`
+- `vagrant/utm`: provider: machine `box`: `ubuntu-14.04` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `proxmox`: target: machine `box`: no Proxmox image for `ubuntu-14.04` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
+- `esxi`: target: machine `box`: no ESXi image for `ubuntu-14.04` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
+- `cloud-vm/aws`: cloud: machine `box`: no AWS image for `ubuntu-14.04` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
+- `cloud-vm/azure`: cloud: machine `box`: no Azure image for `ubuntu-14.04` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/gcp`: cloud: machine `box`: no Google Cloud image for `ubuntu-14.04` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/digitalocean`: cloud: machine `box`: no DigitalOcean image for `ubuntu-14.04` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/linode`: cloud: machine `box`: no Linode image for `ubuntu-14.04` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/oci`: cloud: machine `box`: no Oracle Cloud image for `ubuntu-14.04` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
 
 ### `machines.*.os = ubuntu@16.04`
 
-- `vagrant/utm`: provider: machine `m`: `ubuntu-16.04` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `esxi`: target: machine `m`: no ESXi image for `ubuntu-16.04` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
-- `cloud-vm/aws`: cloud: machine `m`: no AWS image for `ubuntu-16.04` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `ubuntu-16.04` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
-- `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `ubuntu-16.04` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `ubuntu-16.04` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/linode`: cloud: machine `m`: no Linode image for `ubuntu-16.04` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/oci`: cloud: machine `m`: no Oracle Cloud image for `ubuntu-16.04` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
+- `vagrant/utm`: provider: machine `box`: `ubuntu-16.04` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `esxi`: target: machine `box`: no ESXi image for `ubuntu-16.04` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
+- `cloud-vm/aws`: cloud: machine `box`: no AWS image for `ubuntu-16.04` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
+- `cloud-vm/azure`: cloud: machine `box`: no Azure image for `ubuntu-16.04` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/gcp`: cloud: machine `box`: no Google Cloud image for `ubuntu-16.04` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/digitalocean`: cloud: machine `box`: no DigitalOcean image for `ubuntu-16.04` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/linode`: cloud: machine `box`: no Linode image for `ubuntu-16.04` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/oci`: cloud: machine `box`: no Oracle Cloud image for `ubuntu-16.04` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
 
 ### `machines.*.os = ubuntu@18.04`
 
-- `vagrant/utm`: provider: machine `m`: `ubuntu-18.04` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `esxi`: target: machine `m`: no ESXi image for `ubuntu-18.04` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
-- `cloud-vm/aws`: cloud: machine `m`: no AWS image for `ubuntu-18.04` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `ubuntu-18.04` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
-- `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `ubuntu-18.04` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `ubuntu-18.04` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/linode`: cloud: machine `m`: no Linode image for `ubuntu-18.04` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/oci`: cloud: machine `m`: no Oracle Cloud image for `ubuntu-18.04` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
+- `vagrant/utm`: provider: machine `box`: `ubuntu-18.04` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `esxi`: target: machine `box`: no ESXi image for `ubuntu-18.04` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
+- `cloud-vm/aws`: cloud: machine `box`: no AWS image for `ubuntu-18.04` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
+- `cloud-vm/azure`: cloud: machine `box`: no Azure image for `ubuntu-18.04` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/gcp`: cloud: machine `box`: no Google Cloud image for `ubuntu-18.04` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/digitalocean`: cloud: machine `box`: no DigitalOcean image for `ubuntu-18.04` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/linode`: cloud: machine `box`: no Linode image for `ubuntu-18.04` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/oci`: cloud: machine `box`: no Oracle Cloud image for `ubuntu-18.04` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
 
 ### `machines.*.os = ubuntu@20.04`
 
-- `vagrant/utm`: provider: machine `m`: `ubuntu-20.04` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `cloud-vm/aws`: cloud: machine `m`: no AWS image for `ubuntu-20.04` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `ubuntu-20.04` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
-- `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `ubuntu-20.04` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `ubuntu-20.04` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/linode`: cloud: machine `m`: no Linode image for `ubuntu-20.04` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/oci`: cloud: machine `m`: no Oracle Cloud image for `ubuntu-20.04` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
+- `vagrant/utm`: provider: machine `box`: `ubuntu-20.04` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `cloud-vm/aws`: cloud: machine `box`: no AWS image for `ubuntu-20.04` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
+- `cloud-vm/azure`: cloud: machine `box`: no Azure image for `ubuntu-20.04` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/gcp`: cloud: machine `box`: no Google Cloud image for `ubuntu-20.04` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/digitalocean`: cloud: machine `box`: no DigitalOcean image for `ubuntu-20.04` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/linode`: cloud: machine `box`: no Linode image for `ubuntu-20.04` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/oci`: cloud: machine `box`: no Oracle Cloud image for `ubuntu-20.04` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
 
 ### `machines.*.os = ubuntu@22.04`
 
-- `vagrant/utm`: provider: machine `m`: `ubuntu-22.04` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
+- `vagrant/utm`: provider: machine `box`: `ubuntu-22.04` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
 
 ### `machines.*.os = rocky@9`
 
-- `vagrant/utm`: provider: machine `m`: `rocky-9` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `cloud-vm/aws`: cloud: machine `m`: no AWS image for `rocky-9` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `rocky-9` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
-- `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `rocky-9` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `rocky-9` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/linode`: cloud: machine `m`: no Linode image for `rocky-9` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/oci`: cloud: machine `m`: no Oracle Cloud image for `rocky-9` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
+- `vagrant/utm`: provider: machine `box`: `rocky-9` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `cloud-vm/aws`: cloud: machine `box`: no AWS image for `rocky-9` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
+- `cloud-vm/azure`: cloud: machine `box`: no Azure image for `rocky-9` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/gcp`: cloud: machine `box`: no Google Cloud image for `rocky-9` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/digitalocean`: cloud: machine `box`: no DigitalOcean image for `rocky-9` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/linode`: cloud: machine `box`: no Linode image for `rocky-9` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/oci`: cloud: machine `box`: no Oracle Cloud image for `rocky-9` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
 
 ### `machines.*.os = alma@9`
 
-- `vagrant/utm`: provider: machine `m`: `almalinux-9` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `cloud-vm/aws`: cloud: machine `m`: no AWS image for `almalinux-9` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `almalinux-9` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
-- `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `almalinux-9` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `almalinux-9` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/linode`: cloud: machine `m`: no Linode image for `almalinux-9` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/oci`: cloud: machine `m`: no Oracle Cloud image for `almalinux-9` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
+- `vagrant/utm`: provider: machine `box`: `almalinux-9` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `cloud-vm/aws`: cloud: machine `box`: no AWS image for `almalinux-9` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
+- `cloud-vm/azure`: cloud: machine `box`: no Azure image for `almalinux-9` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/gcp`: cloud: machine `box`: no Google Cloud image for `almalinux-9` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/digitalocean`: cloud: machine `box`: no DigitalOcean image for `almalinux-9` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/linode`: cloud: machine `box`: no Linode image for `almalinux-9` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/oci`: cloud: machine `box`: no Oracle Cloud image for `almalinux-9` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
 
 ### `machines.*.os = alpine@3.7`
 
-- `vagrant/utm`: provider: machine `m`: `alpine-3.7` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `proxmox`: target: machine `m`: no Proxmox image for `alpine-3.7` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
-- `esxi`: target: machine `m`: no ESXi image for `alpine-3.7` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
-- `cloud-vm/aws`: cloud: machine `m`: no AWS image for `alpine-3.7` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `alpine-3.7` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
-- `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `alpine-3.7` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `alpine-3.7` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/linode`: cloud: machine `m`: no Linode image for `alpine-3.7` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/oci`: cloud: machine `m`: no Oracle Cloud image for `alpine-3.7` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
+- `vagrant/utm`: provider: machine `box`: `alpine-3.7` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `proxmox`: target: machine `box`: no Proxmox image for `alpine-3.7` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
+- `esxi`: target: machine `box`: no ESXi image for `alpine-3.7` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
+- `cloud-vm/aws`: cloud: machine `box`: no AWS image for `alpine-3.7` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
+- `cloud-vm/azure`: cloud: machine `box`: no Azure image for `alpine-3.7` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/gcp`: cloud: machine `box`: no Google Cloud image for `alpine-3.7` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/digitalocean`: cloud: machine `box`: no DigitalOcean image for `alpine-3.7` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/linode`: cloud: machine `box`: no Linode image for `alpine-3.7` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/oci`: cloud: machine `box`: no Oracle Cloud image for `alpine-3.7` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
 
 ### `machines.*.os = alpine@3.19`
 
-- `vagrant/utm`: provider: machine `m`: `alpine-3.19` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `proxmox`: target: machine `m`: no Proxmox image for `alpine-3.19` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
-- `esxi`: target: machine `m`: no ESXi image for `alpine-3.19` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
-- `cloud-vm/aws`: cloud: machine `m`: no AWS image for `alpine-3.19` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `alpine-3.19` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
-- `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `alpine-3.19` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `alpine-3.19` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/linode`: cloud: machine `m`: no Linode image for `alpine-3.19` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/oci`: cloud: machine `m`: no Oracle Cloud image for `alpine-3.19` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
+- `vagrant/utm`: provider: machine `box`: `alpine-3.19` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `proxmox`: target: machine `box`: no Proxmox image for `alpine-3.19` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
+- `esxi`: target: machine `box`: no ESXi image for `alpine-3.19` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
+- `cloud-vm/aws`: cloud: machine `box`: no AWS image for `alpine-3.19` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
+- `cloud-vm/azure`: cloud: machine `box`: no Azure image for `alpine-3.19` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/gcp`: cloud: machine `box`: no Google Cloud image for `alpine-3.19` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/digitalocean`: cloud: machine `box`: no DigitalOcean image for `alpine-3.19` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/linode`: cloud: machine `box`: no Linode image for `alpine-3.19` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/oci`: cloud: machine `box`: no Oracle Cloud image for `alpine-3.19` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
 
 ### `machines.*.os = alpine@3.24`
 
-- `vagrant/hyperv`: provider: machine `m`: `alpine-3.24` has no known Hyper-V build of its box; give one with `overrides.vagrant.machines.m.boxes.hyperv`
-- `vagrant/utm`: provider: machine `m`: `alpine-3.24` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `proxmox`: target: machine `m`: no Proxmox image for `alpine-3.24` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
-- `esxi`: target: machine `m`: no ESXi image for `alpine-3.24` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
-- `cloud-vm/aws`: cloud: machine `m`: no AWS image for `alpine-3.24` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `alpine-3.24` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
-- `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `alpine-3.24` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `alpine-3.24` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/linode`: cloud: machine `m`: no Linode image for `alpine-3.24` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/oci`: cloud: machine `m`: no Oracle Cloud image for `alpine-3.24` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
+- `vagrant/hyperv`: provider: machine `box`: `alpine-3.24` has no known Hyper-V build of its box; give one with `overrides.vagrant.machines.box.boxes.hyperv`
+- `vagrant/utm`: provider: machine `box`: `alpine-3.24` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `proxmox`: target: machine `box`: no Proxmox image for `alpine-3.24` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
+- `esxi`: target: machine `box`: no ESXi image for `alpine-3.24` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
+- `cloud-vm/aws`: cloud: machine `box`: no AWS image for `alpine-3.24` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
+- `cloud-vm/azure`: cloud: machine `box`: no Azure image for `alpine-3.24` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/gcp`: cloud: machine `box`: no Google Cloud image for `alpine-3.24` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/digitalocean`: cloud: machine `box`: no DigitalOcean image for `alpine-3.24` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/linode`: cloud: machine `box`: no Linode image for `alpine-3.24` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/oci`: cloud: machine `box`: no Oracle Cloud image for `alpine-3.24` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
 
 ### `machines.*.os = kali@rolling`
 
-- `vagrant/utm`: provider: machine `m`: `kali` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `esxi`: target: machine `m`: no ESXi image for `kali` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `kali` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
-- `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `kali` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `kali` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/linode`: cloud: machine `m`: no Linode image for `kali` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/oci`: cloud: machine `m`: no Oracle Cloud image for `kali` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
+- `vagrant/utm`: provider: machine `box`: `kali` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `esxi`: target: machine `box`: no ESXi image for `kali` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
+- `cloud-vm/azure`: cloud: machine `box`: no Azure image for `kali` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/gcp`: cloud: machine `box`: no Google Cloud image for `kali` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/digitalocean`: cloud: machine `box`: no DigitalOcean image for `kali` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/linode`: cloud: machine `box`: no Linode image for `kali` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/oci`: cloud: machine `box`: no Oracle Cloud image for `kali` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
 
 ### `machines.*.os = fedora@42`
 
-- `vagrant/hyperv`: provider: machine `m`: `fedora-42` has no known Hyper-V build of its box; give one with `overrides.vagrant.machines.m.boxes.hyperv`
-- `vagrant/utm`: provider: machine `m`: `fedora-42` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `proxmox`: target: machine `m`: no Proxmox image for `fedora-42` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
-- `esxi`: target: machine `m`: no ESXi image for `fedora-42` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
-- `cloud-vm/aws`: cloud: machine `m`: no AWS image for `fedora-42` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `fedora-42` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
-- `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `fedora-42` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `fedora-42` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/linode`: cloud: machine `m`: no Linode image for `fedora-42` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/oci`: cloud: machine `m`: no Oracle Cloud image for `fedora-42` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
+- `vagrant/hyperv`: provider: machine `box`: `fedora-42` has no known Hyper-V build of its box; give one with `overrides.vagrant.machines.box.boxes.hyperv`
+- `vagrant/utm`: provider: machine `box`: `fedora-42` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `proxmox`: target: machine `box`: no Proxmox image for `fedora-42` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
+- `esxi`: target: machine `box`: no ESXi image for `fedora-42` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
+- `cloud-vm/aws`: cloud: machine `box`: no AWS image for `fedora-42` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
+- `cloud-vm/azure`: cloud: machine `box`: no Azure image for `fedora-42` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/gcp`: cloud: machine `box`: no Google Cloud image for `fedora-42` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/digitalocean`: cloud: machine `box`: no DigitalOcean image for `fedora-42` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/linode`: cloud: machine `box`: no Linode image for `fedora-42` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/oci`: cloud: machine `box`: no Oracle Cloud image for `fedora-42` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
 
 ### `machines.*.os = centos@7`
 
-- `vagrant/utm`: provider: machine `m`: `centos-7` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `esxi`: target: machine `m`: no ESXi image for `centos-7` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
-- `cloud-vm/aws`: cloud: machine `m`: no AWS image for `centos-7` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `centos-7` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
-- `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `centos-7` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `centos-7` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/linode`: cloud: machine `m`: no Linode image for `centos-7` (Debian 12/13, Ubuntu 22.04/24.04)
-- `cloud-vm/oci`: cloud: machine `m`: no Oracle Cloud image for `centos-7` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
+- `vagrant/utm`: provider: machine `box`: `centos-7` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `esxi`: target: machine `box`: no ESXi image for `centos-7` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
+- `cloud-vm/aws`: cloud: machine `box`: no AWS image for `centos-7` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
+- `cloud-vm/azure`: cloud: machine `box`: no Azure image for `centos-7` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/gcp`: cloud: machine `box`: no Google Cloud image for `centos-7` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/digitalocean`: cloud: machine `box`: no DigitalOcean image for `centos-7` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/linode`: cloud: machine `box`: no Linode image for `centos-7` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/oci`: cloud: machine `box`: no Oracle Cloud image for `centos-7` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
 
 ### `machines.*.os = windows@10`
 
 - `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`: lowering: Windows has no container form
-- `vagrant/utm`: provider: machine `m`: `windows-10` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `cloud-vm/aws`: cloud: machine `m`: no AWS image for `windows-10` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `windows-10` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
-- `cloud-vm/gcp`: cloud: machine `m`: Isoloom generates no Windows VM on Google Cloud
+- `vagrant/utm`: provider: machine `box`: `windows-10` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `cloud-vm/aws`: cloud: machine `box`: no AWS image for `windows-10` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
+- `cloud-vm/azure`: cloud: machine `box`: no Azure image for `windows-10` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/gcp`: cloud: machine `box`: Isoloom generates no Windows VM on Google Cloud
 - `cloud-vm/digitalocean`: cloud: DigitalOcean cloud-vm is Linux only
 - `cloud-vm/linode`: cloud: Linode cloud-vm is Linux only
 - `cloud-vm/oci`: cloud: Oracle Cloud cloud-vm is Linux only
@@ -720,10 +747,10 @@ Each target's files are checked by the official validators of their formats (`ca
 ### `machines.*.os = windows@11`
 
 - `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`: lowering: Windows has no container form
-- `vagrant/utm`: provider: machine `m`: `windows-11` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `cloud-vm/aws`: cloud: machine `m`: no AWS image for `windows-11` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `windows-11` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
-- `cloud-vm/gcp`: cloud: machine `m`: Isoloom generates no Windows VM on Google Cloud
+- `vagrant/utm`: provider: machine `box`: `windows-11` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `cloud-vm/aws`: cloud: machine `box`: no AWS image for `windows-11` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
+- `cloud-vm/azure`: cloud: machine `box`: no Azure image for `windows-11` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/gcp`: cloud: machine `box`: Isoloom generates no Windows VM on Google Cloud
 - `cloud-vm/digitalocean`: cloud: DigitalOcean cloud-vm is Linux only
 - `cloud-vm/linode`: cloud: Linode cloud-vm is Linux only
 - `cloud-vm/oci`: cloud: Oracle Cloud cloud-vm is Linux only
@@ -731,10 +758,10 @@ Each target's files are checked by the official validators of their formats (`ca
 ### `machines.*.os = windows-server@2008r2`
 
 - `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`: lowering: Windows has no container form
-- `vagrant/utm`: provider: machine `m`: `windows-server-2008r2` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `cloud-vm/aws`: cloud: machine `m`: no AWS image for `windows-server-2008r2` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `windows-server-2008r2` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
-- `cloud-vm/gcp`: cloud: machine `m`: Isoloom generates no Windows VM on Google Cloud
+- `vagrant/utm`: provider: machine `box`: `windows-server-2008r2` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `cloud-vm/aws`: cloud: machine `box`: no AWS image for `windows-server-2008r2` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
+- `cloud-vm/azure`: cloud: machine `box`: no Azure image for `windows-server-2008r2` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/gcp`: cloud: machine `box`: Isoloom generates no Windows VM on Google Cloud
 - `cloud-vm/digitalocean`: cloud: DigitalOcean cloud-vm is Linux only
 - `cloud-vm/linode`: cloud: Linode cloud-vm is Linux only
 - `cloud-vm/oci`: cloud: Oracle Cloud cloud-vm is Linux only
@@ -742,10 +769,10 @@ Each target's files are checked by the official validators of their formats (`ca
 ### `machines.*.os = windows-server@2012r2`
 
 - `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`: lowering: Windows has no container form
-- `vagrant/utm`: provider: machine `m`: `windows-server-2012r2` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `cloud-vm/aws`: cloud: machine `m`: no AWS image for `windows-server-2012r2` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `windows-server-2012r2` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
-- `cloud-vm/gcp`: cloud: machine `m`: Isoloom generates no Windows VM on Google Cloud
+- `vagrant/utm`: provider: machine `box`: `windows-server-2012r2` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `cloud-vm/aws`: cloud: machine `box`: no AWS image for `windows-server-2012r2` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)
+- `cloud-vm/azure`: cloud: machine `box`: no Azure image for `windows-server-2012r2` (Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/gcp`: cloud: machine `box`: Isoloom generates no Windows VM on Google Cloud
 - `cloud-vm/digitalocean`: cloud: DigitalOcean cloud-vm is Linux only
 - `cloud-vm/linode`: cloud: Linode cloud-vm is Linux only
 - `cloud-vm/oci`: cloud: Oracle Cloud cloud-vm is Linux only
@@ -753,8 +780,8 @@ Each target's files are checked by the official validators of their formats (`ca
 ### `machines.*.os = windows-server@2016`
 
 - `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`: lowering: Windows has no container form
-- `vagrant/utm`: provider: machine `m`: `windows-server-2016` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `cloud-vm/gcp`: cloud: machine `m`: Isoloom generates no Windows VM on Google Cloud
+- `vagrant/utm`: provider: machine `box`: `windows-server-2016` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `cloud-vm/gcp`: cloud: machine `box`: Isoloom generates no Windows VM on Google Cloud
 - `cloud-vm/digitalocean`: cloud: DigitalOcean cloud-vm is Linux only
 - `cloud-vm/linode`: cloud: Linode cloud-vm is Linux only
 - `cloud-vm/oci`: cloud: Oracle Cloud cloud-vm is Linux only
@@ -762,8 +789,8 @@ Each target's files are checked by the official validators of their formats (`ca
 ### `machines.*.os = windows-server@2019`
 
 - `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`: lowering: Windows has no container form
-- `vagrant/utm`: provider: machine `m`: `windows-server-2019` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `cloud-vm/gcp`: cloud: machine `m`: Isoloom generates no Windows VM on Google Cloud
+- `vagrant/utm`: provider: machine `box`: `windows-server-2019` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `cloud-vm/gcp`: cloud: machine `box`: Isoloom generates no Windows VM on Google Cloud
 - `cloud-vm/digitalocean`: cloud: DigitalOcean cloud-vm is Linux only
 - `cloud-vm/linode`: cloud: Linode cloud-vm is Linux only
 - `cloud-vm/oci`: cloud: Oracle Cloud cloud-vm is Linux only
@@ -771,8 +798,8 @@ Each target's files are checked by the official validators of their formats (`ca
 ### `machines.*.os = windows-server@2022`
 
 - `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`: lowering: Windows has no container form
-- `vagrant/utm`: provider: machine `m`: `windows-server-2022` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `cloud-vm/gcp`: cloud: machine `m`: Isoloom generates no Windows VM on Google Cloud
+- `vagrant/utm`: provider: machine `box`: `windows-server-2022` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `cloud-vm/gcp`: cloud: machine `box`: Isoloom generates no Windows VM on Google Cloud
 - `cloud-vm/digitalocean`: cloud: DigitalOcean cloud-vm is Linux only
 - `cloud-vm/linode`: cloud: Linode cloud-vm is Linux only
 - `cloud-vm/oci`: cloud: Oracle Cloud cloud-vm is Linux only
@@ -780,8 +807,8 @@ Each target's files are checked by the official validators of their formats (`ca
 ### `machines.*.os = windows-server@2025`
 
 - `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`, `vagrant-docker`: lowering: Windows has no container form
-- `vagrant/utm`: provider: machine `m`: `windows-server-2025` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `cloud-vm/gcp`: cloud: machine `m`: Isoloom generates no Windows VM on Google Cloud
+- `vagrant/utm`: provider: machine `box`: `windows-server-2025` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `cloud-vm/gcp`: cloud: machine `box`: Isoloom generates no Windows VM on Google Cloud
 - `cloud-vm/digitalocean`: cloud: DigitalOcean cloud-vm is Linux only
 - `cloud-vm/linode`: cloud: Linode cloud-vm is Linux only
 - `cloud-vm/oci`: cloud: Oracle Cloud cloud-vm is Linux only

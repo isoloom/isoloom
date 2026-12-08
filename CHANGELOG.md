@@ -48,7 +48,34 @@ stable spec format.
   machines reached each other by name, and neither reached the internet once sealed. The
   cluster keeps no log of ECS Exec sessions, which would hang on a sealed network otherwise.
 
+  Azure and Google Cloud follow, each refusing with the reason what its service can't give:
+  - **Azure, on Container Apps**: one app of one replica per machine in an environment of the
+    Consumption profile, on one network (a subnet of its exact range, a /27 at least). The apps
+    reach each other by name through the environment's ingress, on the one port each declares
+    (HTTP on 80, TCP on its own number); published ports answer on the environment's address
+    from `allowed_cidr`; `internet: false` is sealed by a network security group once every app
+    is made; files, secrets and own volumes are placed by an init container; checks run through
+    `az containerapp exec`, each runner written as a program of its own (it takes no
+    arguments). Several networks, UDP, several ports on a machine, `setup` scripts and script
+    checks are refused.
+  - **Google Cloud, on Cloud Run**, narrow: a service takes HTTP at its own URL and has no exec,
+    so the module runs one machine serving plain HTTP on one port, with no checks of the spec's
+    own. Published, it answers over HTTPS to callers allowed to invoke it; `internet: false`
+    sends its traffic into a subnet with no way out. It has no column in the matrix, whose
+    probe machine (a Redis server with no port) it refuses; its rules are in its docs. The
+    matrix's probe machines are now `box` and `peer`: an Azure app's name is two characters at
+    least.
+
+  Both modules pass `terraform validate`. The check runners reach the machines by their bare
+  names on every cloud (`web`, not `web.<environment>.internal`), which Container Apps resolves
+  and AWS's VPC searches.
+
 ### Fixed
+
+- **An Azure container lab's destroy ends.** azurerm 5.8 read the empty answer that ends a
+  Container App's or its environment's delete as JSON and failed, though the delete succeeded
+  (hashicorp/terraform-provider-azurerm#33433). The modules now pin azurerm `~> 5.16.0`; checked
+  live, the app's destroy completes.
 
 - **A Proxmox VM keeps its first set-up when the environment grows.** Each VM's cloud-init snippet
   names every machine in its hosts file, so adding a machine to a running environment changed every

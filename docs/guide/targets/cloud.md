@@ -6,8 +6,8 @@
 - **`cloud-docker`**: the `docker` target's containers on one cloud VM, on the same six clouds.
   `.isoloom/cloud-docker/<cloud>/`.
 - **`cloud-container`**: each container on the cloud's managed container service, with no VM to
-  keep. AWS (ECS Fargate) today. `.isoloom/cloud-container/<cloud>/`
-  ([below](#cloud-container)).
+  keep: AWS (ECS Fargate), Azure (Container Apps) and Google Cloud (Cloud Run, narrow).
+  `.isoloom/cloud-container/<cloud>/` ([below](#cloud-container)).
 
 `cloud-services` is not supported in Isoloom 3.0: a spec with `cloud:` is refused.
 
@@ -140,7 +140,9 @@ network security groups, route tables, public IPs, network interfaces, managed d
 Windows VMs, and a private DNS zone. The built-in **Contributor** role on the subscription is the
 simple choice; a custom role needs `Microsoft.Resources/subscriptions/resourceGroups/*`,
 `Microsoft.Network/*` (virtual networks, NSGs, route tables, public IPs, NICs, private DNS zones)
-and `Microsoft.Compute/*` (virtual machines, disks).
+and `Microsoft.Compute/*` (virtual machines, disks). `cloud-container` creates a Container Apps
+environment and its apps instead of VMs: `Microsoft.App/*`, with the `Microsoft.App` resource
+provider registered on the subscription.
 
 ### Google Cloud
 
@@ -149,7 +151,9 @@ routes, firewall rules, disks and instances, **DNS Administrator** (`roles/dns.a
 private zone, and **Service Usage Admin** (`roles/serviceusage.serviceUsageAdmin`), since the
 module enables the Compute and DNS APIs. With no project, the module creates one per environment,
 billed to `billing_account` and deleted with it: that also needs **Project Creator** on the
-organization or folder and **Billing Account User** on the billing account.
+organization or folder and **Billing Account User** on the billing account. `cloud-container`
+creates a Cloud Run service: **Cloud Run Admin** (`roles/run.admin`), and the module enables the
+Cloud Run API.
 
 ### DigitalOcean, Linode, Oracle Cloud
 
@@ -254,11 +258,15 @@ own.
 The containers on the cloud's own container service: no VM, no SSH key, nothing to patch. Each
 cloud's module is written from what its service can run, feature by feature: `isoloom targets`
 names what a spec asks for that a cloud can't give, and [the matrix](../../matrix.md) has every
-feature's answer. AWS is the first cloud; the others come as their modules are written.
+feature's answer. AWS goes furthest; Azure's Container Apps carries less between machines, and
+Google Cloud's Cloud Run runs one HTTP machine with no checks.
 
 Every machine names a **published image** (`app.image`): the service pulls it, and nothing is
 built in the cloud. A machine with only `app.build` is refused; build and push the image first
 (Docker Hub or any registry the service can pull from), and name it beside the build.
+
+A service picks each machine's address, so the spec's addresses aren't kept: machines, and the
+checks, reach each other by their bare names (`web`).
 
 ### AWS: ECS Fargate
 
@@ -267,9 +275,9 @@ built in the cloud. A machine with only `app.build` is refused; build and push t
 - **Machines.** One ECS service of one task per machine. `terraform apply` ends once every
   service is steady: its task running, and healthy when the machine has a `healthcheck`.
   `depends_on` orders the services.
-- **Networks.** One VPC, each network a subnet with its exact range. Fargate picks a task's
-  address, so the spec's addresses aren't kept: machines find each other by name (`web`, and
-  `web.<environment>.internal`), registered in a private namespace.
+- **Networks.** One VPC, each network a subnet with its exact range. Machines find each other by
+  name (`web`, and `web.<environment>.internal`), registered in a private namespace the VPC
+  searches.
 - **`reach`** and a network's own traffic are security groups; everything else is closed.
 - **Published ports** answer on one Network Load Balancer, from `allowed_cidr` only. The
   `address` and `published` outputs give its name and each port.
@@ -301,6 +309,93 @@ terraform -chdir=.isoloom/cloud-container/aws init
 terraform -chdir=.isoloom/cloud-container/aws apply    # ends once every service is steady
 terraform -chdir=.isoloom/cloud-container/aws output checks
 terraform -chdir=.isoloom/cloud-container/aws destroy
+```
+
+### Azure: Container Apps
+
+`.isoloom/cloud-container/azure/` takes `allowed_cidr`, `region` and `subscription_id`
+(default: `ARM_SUBSCRIPTION_ID`).
+
+- **Machines.** One Container App of one replica per machine, in a Container Apps environment
+  of the Consumption profile. `depends_on` orders the apps.
+- **Network.** One network: a virtual network whose subnet has its exact range (a /27 at
+  least), given to the environment. The apps reach each other through the environment's
+  ingress, by name, on the one port each declares: plain HTTP on 80 is routed by the app's name,
+  any other port is TCP on its own number (one app per TCP port in the environment). Nothing
+  else between machines gets through, and Container Apps has no rule between networks, so a
+  spec with several networks is refused.
+- **Published ports** answer on the environment's public address (an HTTP port at its app's own
+  name), from `allowed_cidr` and the network only. The `address` and `published` outputs give
+  them.
+- **`internet: false`** seals the subnet once every app is made, after their images were pulled:
+  a network security group denies the internet out, but leaves open what Container Apps itself
+  needs (its registry and its front door, on HTTPS). An app that restarts after the seal can't
+  pull its image again.
+- **Files and secrets** are placed by an init container, their values secrets of the app; **own
+  volumes** last as long as the replica.
+- **Checks** run through `az containerapp exec`: the `checks` output gives each position's line.
+  It runs one program with no arguments, so each runner is written as a program of its own. The
+  Azure CLI needs a terminal for its input, even when nothing is typed: in a script or CI, give
+  it one (`script -q /dev/null az containerapp exec …` on macOS, `script -qc '…' /dev/null` on
+  Linux) and keep it open until the session ends. `az containerapp exec` doesn't give back the
+  command's exit status, so read the result from the output (`isoloom-check: END …`).
+- **Sizes.** Each app is the smallest Consumption size that holds the machine's `resources`, in
+  quarters of a vCPU with half a GB each (a quarter and half a GB at least, 4 vCPUs and 8 GB at
+  most, the check container's quarter included).
+
+Container Apps refuses, with the reason: several networks, or one smaller than a /27; a machine
+named outside Container Apps' rules; a `privileged`, arm64 or `read_only` machine; `tmpfs`,
+`shm_size`, a machine's own `dns`, `working_dir`, `healthcheck`, `ulimits` or `sysctls`; `setup`
+scripts and script checks (the project's files aren't brought there); a volume two machines
+share; a file directly under `/`; a machine with several ports, a UDP port, a TCP port 80 or
+443 that isn't plain HTTP, a port published on another number, and a TCP port two machines
+share.
+
+```sh
+isoloom generate --target cloud-container
+az login
+export ARM_SUBSCRIPTION_ID="$(az account show --query id -o tsv)"
+export TF_VAR_allowed_cidr="$(curl -fsS https://checkip.amazonaws.com)/32"
+terraform -chdir=.isoloom/cloud-container/azure init
+terraform -chdir=.isoloom/cloud-container/azure apply
+terraform -chdir=.isoloom/cloud-container/azure output checks
+terraform -chdir=.isoloom/cloud-container/azure destroy
+```
+
+### Google Cloud: Cloud Run
+
+`.isoloom/cloud-container/gcp/` takes `billing_account` (a project of its own, deleted with it)
+or `project`, and `region`.
+
+Cloud Run is narrow, and has no column in [the matrix](../../matrix.md): it refuses the
+environment every row there changes (a Redis server with no port), so its rules are here.
+A service takes HTTP requests at its own URL, through Google's front end,
+and its instances have no address on a network, so no machine reaches another; and it has no
+exec, so nothing runs checks or opens a shell. The module takes what that leaves:
+
+- **One machine**, serving plain HTTP on one port: a service of one instance, kept running.
+- **Published**, it answers at the service's URL over HTTPS to callers allowed to invoke it
+  (`curl -H "Authorization: Bearer $(gcloud auth print-identity-token)" <url>`): Cloud Run
+  filters callers by who they are, not by address, so the module takes no `allowed_cidr`.
+  Unpublished, it answers inside the project only. The `machines` and `published` outputs give
+  the URL.
+- **`internet: false`** sends all the service's traffic into a subnet of the network's exact
+  range (a /26 at least) with no way out. Cloud Run pulls the image itself, outside it.
+- The checks Isoloom derives (no internet from an offline network) aren't run there.
+
+Cloud Run refuses, with the reason: more than one machine, any check of the spec's own, a
+machine kept idle to work from, files, secrets and volumes, `setup` scripts, `tmpfs` and
+`shm_size`, a machine's own `dns`, `healthcheck`, `ulimits` or `sysctls`, a `privileged`, arm64
+or `read_only` machine, a machine on several networks, one that doesn't serve plain HTTP on one
+port, one larger than 8 vCPUs and 32 GB, and an offline network smaller than a /26.
+
+```sh
+isoloom generate --target cloud-container
+gcloud auth application-default login
+terraform -chdir=.isoloom/cloud-container/gcp init
+terraform -chdir=.isoloom/cloud-container/gcp apply -var billing_account=<id>
+terraform -chdir=.isoloom/cloud-container/gcp output published
+terraform -chdir=.isoloom/cloud-container/gcp destroy -var billing_account=<id>
 ```
 
 ## Teardown
