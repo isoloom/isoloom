@@ -114,7 +114,7 @@ Each target's files are checked by the official validators of their formats (`ca
 | `machines.*.os = debian@12` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `machines.*.os = debian@13` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `machines.*.os = ubuntu@14.04` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = ubuntu@16.04` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = ubuntu@16.04` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
 | `machines.*.os = ubuntu@18.04` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ |
 | `machines.*.os = ubuntu@20.04` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ |
 | `machines.*.os = ubuntu@22.04` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -131,7 +131,7 @@ Each target's files are checked by the official validators of their formats (`ca
 | `machines.*.os = windows@11` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
 | `machines.*.os = windows-server@2008r2` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
 | `machines.*.os = windows-server@2012r2` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
-| `machines.*.os = windows-server@2016` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = windows-server@2016` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ |
 | `machines.*.os = windows-server@2019` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ |
 | `machines.*.os = windows-server@2022` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ |
 | `machines.*.os = windows-server@2025` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✓ |
@@ -551,7 +551,7 @@ Each target's files are checked by the official validators of their formats (`ca
 ### `machines.*.os = debian@11`
 
 - `vagrant/utm`: provider: machine `m`: `debian-11` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `debian-11` (Debian 12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `debian-11` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2019/2022/2025)
 - `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `debian-11` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Windows Server 2016/2019/2022/2025)
 - `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `debian-11` (Debian 12/13, Ubuntu 22.04/24.04)
 - `cloud-vm/oci`: cloud: machine `m`: no Oracle Cloud image for `debian-11` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
@@ -568,7 +568,7 @@ Each target's files are checked by the official validators of their formats (`ca
 - `proxmox`: target: machine `m`: no Proxmox image for `ubuntu-14.04` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
 - `esxi`: target: machine `m`: no ESXi image for `ubuntu-14.04` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
 - `cloud-vm/aws`: cloud: machine `m`: no AWS image for `ubuntu-14.04` (Debian 11/12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `ubuntu-14.04` (Debian 12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `ubuntu-14.04` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2019/2022/2025)
 - `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `ubuntu-14.04` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Windows Server 2016/2019/2022/2025)
 - `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `ubuntu-14.04` (Debian 12/13, Ubuntu 22.04/24.04)
 - `cloud-vm/linode`: cloud: machine `m`: no Linode image for `ubuntu-14.04` (Debian 11/12/13, Ubuntu 20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Kali)
@@ -578,6 +578,7 @@ Each target's files are checked by the official validators of their formats (`ca
 
 - `vagrant/utm`: provider: machine `m`: `ubuntu-16.04` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
 - `esxi`: target: machine `m`: no ESXi image for `ubuntu-16.04` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
+- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `ubuntu-16.04` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2019/2022/2025)
 - `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `ubuntu-16.04` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Windows Server 2016/2019/2022/2025)
 - `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `ubuntu-16.04` (Debian 12/13, Ubuntu 22.04/24.04)
 - `cloud-vm/linode`: cloud: machine `m`: no Linode image for `ubuntu-16.04` (Debian 11/12/13, Ubuntu 20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Kali)
@@ -604,7 +605,7 @@ Each target's files are checked by the official validators of their formats (`ca
 ### `machines.*.os = rocky@9`
 
 - `vagrant/utm`: provider: machine `m`: `rocky-9` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `rocky-9` (Debian 12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `rocky-9` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2019/2022/2025)
 - `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `rocky-9` (Debian 12/13, Ubuntu 22.04/24.04)
 - `cloud-vm/oci`: cloud: machine `m`: no Oracle Cloud image for `rocky-9` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
 
@@ -620,7 +621,7 @@ Each target's files are checked by the official validators of their formats (`ca
 - `proxmox`: target: machine `m`: no Proxmox image for `alpine-3.7` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
 - `esxi`: target: machine `m`: no ESXi image for `alpine-3.7` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
 - `cloud-vm/aws`: cloud: machine `m`: no AWS image for `alpine-3.7` (Debian 11/12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `alpine-3.7` (Debian 12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `alpine-3.7` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2019/2022/2025)
 - `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `alpine-3.7` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Windows Server 2016/2019/2022/2025)
 - `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `alpine-3.7` (Debian 12/13, Ubuntu 22.04/24.04)
 - `cloud-vm/linode`: cloud: machine `m`: no Linode image for `alpine-3.7` (Debian 11/12/13, Ubuntu 20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Kali)
@@ -632,7 +633,7 @@ Each target's files are checked by the official validators of their formats (`ca
 - `proxmox`: target: machine `m`: no Proxmox image for `alpine-3.19` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
 - `esxi`: target: machine `m`: no ESXi image for `alpine-3.19` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
 - `cloud-vm/aws`: cloud: machine `m`: no AWS image for `alpine-3.19` (Debian 11/12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `alpine-3.19` (Debian 12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `alpine-3.19` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2019/2022/2025)
 - `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `alpine-3.19` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Windows Server 2016/2019/2022/2025)
 - `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `alpine-3.19` (Debian 12/13, Ubuntu 22.04/24.04)
 - `cloud-vm/linode`: cloud: machine `m`: no Linode image for `alpine-3.19` (Debian 11/12/13, Ubuntu 20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Kali)
@@ -645,7 +646,7 @@ Each target's files are checked by the official validators of their formats (`ca
 - `proxmox`: target: machine `m`: no Proxmox image for `alpine-3.24` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
 - `esxi`: target: machine `m`: no ESXi image for `alpine-3.24` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
 - `cloud-vm/aws`: cloud: machine `m`: no AWS image for `alpine-3.24` (Debian 11/12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `alpine-3.24` (Debian 12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `alpine-3.24` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2019/2022/2025)
 - `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `alpine-3.24` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Windows Server 2016/2019/2022/2025)
 - `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `alpine-3.24` (Debian 12/13, Ubuntu 22.04/24.04)
 - `cloud-vm/linode`: cloud: machine `m`: no Linode image for `alpine-3.24` (Debian 11/12/13, Ubuntu 20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Kali)
@@ -655,7 +656,7 @@ Each target's files are checked by the official validators of their formats (`ca
 
 - `vagrant/utm`: provider: machine `m`: `kali` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
 - `esxi`: target: machine `m`: no ESXi image for `kali` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `kali` (Debian 12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `kali` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2019/2022/2025)
 - `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `kali` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Windows Server 2016/2019/2022/2025)
 - `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `kali` (Debian 12/13, Ubuntu 22.04/24.04)
 - `cloud-vm/oci`: cloud: machine `m`: no Oracle Cloud image for `kali` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
@@ -667,7 +668,7 @@ Each target's files are checked by the official validators of their formats (`ca
 - `proxmox`: target: machine `m`: no Proxmox image for `fedora-42` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
 - `esxi`: target: machine `m`: no ESXi image for `fedora-42` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
 - `cloud-vm/aws`: cloud: machine `m`: no AWS image for `fedora-42` (Debian 11/12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `fedora-42` (Debian 12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `fedora-42` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2019/2022/2025)
 - `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `fedora-42` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Windows Server 2016/2019/2022/2025)
 - `cloud-vm/digitalocean`: cloud: machine `m`: no DigitalOcean image for `fedora-42` (Debian 12/13, Ubuntu 22.04/24.04)
 - `cloud-vm/linode`: cloud: machine `m`: no Linode image for `fedora-42` (Debian 11/12/13, Ubuntu 20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Kali)
@@ -687,7 +688,7 @@ Each target's files are checked by the official validators of their formats (`ca
 - `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`: lowering: Windows has no container form
 - `vagrant/utm`: provider: machine `m`: `windows-10` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
 - `cloud-vm/aws`: cloud: machine `m`: no AWS image for `windows-10` (Debian 11/12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `windows-10` (Debian 12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `windows-10` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2019/2022/2025)
 - `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `windows-10` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Windows Server 2016/2019/2022/2025)
 - `cloud-vm/digitalocean`: cloud: DigitalOcean cloud-vm is Linux only
 - `cloud-vm/linode`: cloud: Linode cloud-vm is Linux only
@@ -698,7 +699,7 @@ Each target's files are checked by the official validators of their formats (`ca
 - `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`: lowering: Windows has no container form
 - `vagrant/utm`: provider: machine `m`: `windows-11` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
 - `cloud-vm/aws`: cloud: machine `m`: no AWS image for `windows-11` (Debian 11/12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `windows-11` (Debian 12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `windows-11` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2019/2022/2025)
 - `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `windows-11` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Windows Server 2016/2019/2022/2025)
 - `cloud-vm/digitalocean`: cloud: DigitalOcean cloud-vm is Linux only
 - `cloud-vm/linode`: cloud: Linode cloud-vm is Linux only
@@ -709,7 +710,7 @@ Each target's files are checked by the official validators of their formats (`ca
 - `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`: lowering: Windows has no container form
 - `vagrant/utm`: provider: machine `m`: `windows-server-2008r2` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
 - `cloud-vm/aws`: cloud: machine `m`: no AWS image for `windows-server-2008r2` (Debian 11/12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `windows-server-2008r2` (Debian 12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `windows-server-2008r2` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2019/2022/2025)
 - `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `windows-server-2008r2` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Windows Server 2016/2019/2022/2025)
 - `cloud-vm/digitalocean`: cloud: DigitalOcean cloud-vm is Linux only
 - `cloud-vm/linode`: cloud: Linode cloud-vm is Linux only
@@ -720,7 +721,7 @@ Each target's files are checked by the official validators of their formats (`ca
 - `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`: lowering: Windows has no container form
 - `vagrant/utm`: provider: machine `m`: `windows-server-2012r2` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
 - `cloud-vm/aws`: cloud: machine `m`: no AWS image for `windows-server-2012r2` (Debian 11/12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025, Kali)
-- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `windows-server-2012r2` (Debian 12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `windows-server-2012r2` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2019/2022/2025)
 - `cloud-vm/gcp`: cloud: machine `m`: no Google Cloud image for `windows-server-2012r2` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Windows Server 2016/2019/2022/2025)
 - `cloud-vm/digitalocean`: cloud: DigitalOcean cloud-vm is Linux only
 - `cloud-vm/linode`: cloud: Linode cloud-vm is Linux only
@@ -730,6 +731,7 @@ Each target's files are checked by the official validators of their formats (`ca
 
 - `docker`, `hosted`, `cloud-docker`, `cloud-container/*`, `kubernetes`: lowering: Windows has no container form
 - `vagrant/utm`: provider: machine `m`: `windows-server-2016` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.m.boxes.utm`
+- `cloud-vm/azure`: cloud: machine `m`: no Azure image for `windows-server-2016` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2019/2022/2025)
 - `cloud-vm/digitalocean`: cloud: DigitalOcean cloud-vm is Linux only
 - `cloud-vm/linode`: cloud: Linode cloud-vm is Linux only
 - `cloud-vm/oci`: cloud: Oracle Cloud cloud-vm is Linux only

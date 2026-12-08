@@ -90,6 +90,7 @@ fn linux_vm(id: &str, who: &str, (os, own): (&str, Option<&str>), (vm_size, disk
     let custom_data = call("base64encode", [setup]);
     let vm = trusted_launch(placed("azurerm_linux_virtual_machine", id, name_with(&format!("-{who}"))), tpm)
         .add_attribute(("size", string(vm_size)))
+        .add_attributes(disk_controller(vm_size))
         .add_attribute(("admin_username", string(USER)))
         .add_attribute(("network_interface_ids", nics))
         .add_attribute(("custom_data", custom_data))
@@ -113,6 +114,11 @@ fn trusted_launch(b: BlockBuilder, tpm: bool) -> BlockBuilder {
     } else {
         b
     }
+}
+
+/// NVMe as the disk controller, on a size that boots from it.
+fn disk_controller(size: &str) -> Option<(&'static str, Expression)> {
+    super::nvme(size).then(|| ("disk_controller_type", string(super::NVME)))
 }
 
 /// A VM's OS disk of `gb` GB, the same on both targets.
@@ -241,6 +247,7 @@ fn windows_vm(Vm { name, plan: mp, os }: Vm<'_>) -> Block {
     let vm = trusted_launch(placed("azurerm_windows_virtual_machine", &id, name_with(&format!("-{name}"))), mp.tpm.is_some())
         .add_attribute(("computer_name", string(name)))
         .add_attribute(("size", string(RULES.size_of(mp))))
+        .add_attributes(disk_controller(RULES.size_of(mp)))
         .add_attribute(("admin_username", string(USER)))
         .add_attribute(("admin_password", reference(windows::PASSWORD)))
         .add_attribute(("network_interface_ids", list(ids)))
