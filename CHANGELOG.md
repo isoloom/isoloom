@@ -57,6 +57,11 @@ stable spec format.
 
 ### Fixed
 
+- **An Azure container lab's destroy ends.** azurerm 5.8 read the empty answer that ends a
+  Container App's or its environment's delete as JSON and failed, though the delete succeeded
+  (hashicorp/terraform-provider-azurerm#33433). The modules now pin azurerm `~> 5.16.0`; checked
+  live, the app's destroy completes.
+
 - **A Proxmox VM keeps its first set-up when the environment grows.** Each VM's cloud-init snippet
   names every machine in its hosts file, so adding a machine to a running environment changed every
   snippet, and Proxmox replaced each VM and ran its set-up again. A set-up that can run only once
