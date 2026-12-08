@@ -593,6 +593,7 @@ volumes:
       "cloud-container",
       "kubernetes",
       "vagrant",
+      "vagrant-docker",
       "proxmox",
       "esxi",
       "cloud-vm"
@@ -601,7 +602,8 @@ volumes:
       "docker",
       "hosted",
       "cloud-docker",
-      "vagrant"
+      "vagrant",
+      "vagrant-docker"
     ],
     "refused": {
       "cloud-container": "link impairment (`tc`) needs a router in the path; Kubernetes has none",

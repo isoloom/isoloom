@@ -152,7 +152,9 @@ enum Sealed {
 fn sealed_by(target: Target) -> Sealed {
     match target {
         Target::Proxmox | Target::Esxi | Target::CloudVm | Target::CloudContainer => Sealed::ByTheModule,
-        Target::Docker | Target::Hosted | Target::CloudDocker => Sealed::AsMade("an internal Compose network: the containers have no route out"),
+        Target::Docker | Target::Hosted | Target::CloudDocker | Target::VagrantDocker => {
+            Sealed::AsMade("an internal Compose network: the containers have no route out")
+        }
         Target::Kubernetes => Sealed::AsMade("an egress network policy on the offline pods"),
         Target::Vagrant | Target::External => Sealed::AsMade("each machine's own egress step, at the end of its set-up"),
     }
@@ -336,6 +338,11 @@ const NO_FILE_CHANGE: &[(&str, &str, &str)] = &[
     (
         "machines.*.app.image",
         "cloud-docker",
+        "the base's container form already runs the image; the patch only removes steps it doesn't use",
+    ),
+    (
+        "machines.*.app.image",
+        "vagrant-docker",
         "the base's container form already runs the image; the patch only removes steps it doesn't use",
     ),
     (

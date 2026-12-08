@@ -438,6 +438,7 @@ function Enable-IsoloomFirewallPort {
       "cloud-docker": "machines.iis.os: Windows has no container form",
       "cloud-container": "machines.iis.os: Windows has no container form",
       "kubernetes": "machines.iis.os: Windows has no container form",
+      "vagrant-docker": "machines.iis.os: Windows has no container form",
       "external": "overrides.external.machines.iis: the external target reaches machines that exist already, and `iis` names no host"
     },
     "clouds": {
