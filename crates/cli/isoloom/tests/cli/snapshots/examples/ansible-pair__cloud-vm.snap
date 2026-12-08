@@ -388,7 +388,7 @@ resource "terraform_data" "isoloom_ready_cache" {
 }
 
 resource "terraform_data" "isoloom_ready_isoloom_controller" {
-  triggers_replace = [aws_instance.isoloom_controller.id]
+  triggers_replace = [aws_instance.isoloom_controller.id, aws_instance.web.id, aws_instance.cache.id]
   connection {
     type        = "ssh"
     host        = aws_eip.isoloom_controller.public_ip
@@ -1018,7 +1018,11 @@ resource "terraform_data" "isoloom_ready_cache" {
 }
 
 resource "terraform_data" "isoloom_ready_isoloom_controller" {
-  triggers_replace = [azurerm_linux_virtual_machine.isoloom_controller.id]
+  triggers_replace = [
+    azurerm_linux_virtual_machine.isoloom_controller.id,
+    azurerm_linux_virtual_machine.web.id,
+    azurerm_linux_virtual_machine.cache.id
+  ]
   connection {
     type        = "ssh"
     host        = azurerm_public_ip.isoloom_controller.ip_address
@@ -1790,7 +1794,11 @@ resource "terraform_data" "isoloom_ready_cache" {
 }
 
 resource "terraform_data" "isoloom_ready_isoloom_controller" {
-  triggers_replace = [google_compute_instance.isoloom_controller.id]
+  triggers_replace = [
+    google_compute_instance.isoloom_controller.id,
+    google_compute_instance.web.id,
+    google_compute_instance.cache.id
+  ]
   connection {
     type        = "ssh"
     host        = google_compute_instance.isoloom_controller.network_interface[0].access_config[0].nat_ip

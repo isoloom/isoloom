@@ -82,6 +82,7 @@ const MACHINES: vm::Machines = vm::Machines {
     windows: Some(machines::windows),
     controller: machines::controller,
     instance: "google_compute_instance",
+    windows_instance: "google_compute_instance",
 };
 
 /// The machine types whose CPUs nest (N2: E2 has no nested virtualization), smallest first, as

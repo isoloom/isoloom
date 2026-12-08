@@ -370,7 +370,7 @@ resource "azurerm_linux_virtual_machine" "isoloom_controller" {
 }
 
 resource "terraform_data" "isoloom_ready_isoloom_controller" {
-  triggers_replace = [azurerm_linux_virtual_machine.isoloom_controller.id]
+  triggers_replace = [azurerm_linux_virtual_machine.isoloom_controller.id, azurerm_windows_virtual_machine.web01.id]
   connection {
     type        = "ssh"
     host        = azurerm_public_ip.isoloom_controller.ip_address

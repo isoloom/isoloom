@@ -110,6 +110,9 @@ pub(crate) struct Machines {
     pub(crate) controller: fn(&Environment, &mut Module) -> Result<()>,
     /// The kind of a Linux VM's instance (`aws_instance`): its id makes its readiness wait again.
     pub(crate) instance: &'static str,
+    /// The kind of a Windows VM's instance (`azurerm_windows_virtual_machine`), when it isn't
+    /// [`Machines::instance`].
+    pub(crate) windows_instance: &'static str,
 }
 
 impl Machines {
@@ -147,7 +150,7 @@ impl Machines {
     ) -> Result<()> {
         crate::machine::credentials(env, module);
         self.write(env, module)?;
-        outputs::write_named(env, user, public_ip, self.instance, module);
+        outputs::write_named(env, user, public_ip, (self.instance, self.windows_instance), module);
         Ok(())
     }
 }

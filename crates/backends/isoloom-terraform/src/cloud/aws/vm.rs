@@ -84,6 +84,7 @@ const MACHINES: vm::Machines = vm::Machines {
     windows: Some(machines::windows),
     controller: machines::controller,
     instance: "aws_instance",
+    windows_instance: "aws_instance",
 };
 
 /// The instance types whose CPUs nest (8th-generation Intel), smallest first, as

@@ -79,6 +79,7 @@ const MACHINES: vm::Machines = vm::Machines {
     windows: Some(machines::windows),
     controller: machines::controller,
     instance: "azurerm_linux_virtual_machine",
+    windows_instance: "azurerm_windows_virtual_machine",
 };
 
 /// The Azure Marketplace image of each OS: (publisher, offer, sku).

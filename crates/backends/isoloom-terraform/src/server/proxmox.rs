@@ -241,6 +241,7 @@ fn waits(env: &Environment, module: &mut Module) -> Vec<String> {
                 machine: name.to_owned(),
                 connection: at,
                 replace_on: reference(&format!("proxmox_virtual_environment_vm.{id}.id")),
+                after: Vec::new(),
                 as_root: isoloom_render::steps::AsRoot::Sudo,
                 log: CLOUD_INIT_LOG,
                 within_s,
