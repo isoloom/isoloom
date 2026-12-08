@@ -108,6 +108,31 @@ Without it, Vagrant downloads the boxes' arm64 builds, and `ovftool` fails to up
 host ("There was an OVF Tool error"). An arm64 build already in Vagrant's cache isn't used then.
 ESXi-Arm isn't supported: a machine with `hardware.arch: arm64` is refused on `vmware_esxi`.
 
+## vagrant-docker
+
+`vagrant-docker` runs a container environment, as the `docker` target writes it, on one VM
+Vagrant builds instead of your Docker: `.isoloom/docker/compose.yml` and
+`.isoloom/vagrant-docker/Vagrantfile`, whose one VM, `docker-host`, boots Debian 12, installs
+Docker and starts the Compose file. It takes every provider above, `vmware_esxi` included: a
+container lab on an ESXi host is one VM there, not one per machine.
+
+```sh
+isoloom generate --target vagrant-docker
+cd .isoloom/vagrant-docker
+vagrant up --provider=vmware_esxi
+```
+
+- The VM is sized for every container at once (each container's CPUs and memory, Docker's own
+  gigabyte, a 40 GB disk at least).
+- It is on none of the spec's networks: they are Docker's networks, inside it. On ESXi it is on
+  the management port group (`ESXI_VIRTUAL_NETWORK`'s first), at the address ESXi gives it.
+- Each port a container publishes answers on the VM's address at its `publish` number, and is
+  forwarded from this computer's loopback as on `vagrant` (the runner's host port, else the
+  `publish` number).
+- The values the containers read come from the environment of `vagrant up`: each input by its
+  name, each secret as `ISOLOOM_SECRET_<NAME>`.
+- `vagrant ssh docker-host -c 'cd /opt/isoloom && sudo docker compose ls'` shows the containers.
+
 ## Networking and published ports
 
 Each spec network is a private network of the provider, with the spec's addresses. Forwarded

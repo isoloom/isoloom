@@ -12,6 +12,21 @@ stable spec format.
 
 ### Added
 
+- **`vagrant-docker`: the containers on one VM Vagrant builds.** A new target beside
+  `cloud-docker`: the `docker` target's Compose file, run by Docker on one Debian 12 VM,
+  `docker-host`, in `.isoloom/vagrant-docker/Vagrantfile`. It runs on every Vagrant provider,
+  a standalone ESXi host among them (vagrant-vmware-esxi), so a container lab runs on a computer
+  with Vagrant and no Docker, or on an ESXi server, as one VM rather than one per machine:
+  - the VM is sized for every container at once, as the cloud Docker host is, and is on none of
+    the spec's networks (they are Docker's, inside it); on ESXi, on the management port group;
+  - the project goes in with the Compose file's folder; Docker is installed from Docker's
+    repository, then the Compose file starts with the inputs and secrets the containers read,
+    from the host's environment, in base64;
+  - each published port is forwarded from this computer's loopback at the runner's host port,
+    and answers on the VM's own address.
+
+  `Target` gains a variant: a breaking change for code that matches on it.
+
 - **`cloud-vm`: more OSes on the clouds, Windows on Google Cloud, a TPM for Windows on AWS.**
   Each image was checked against the cloud's own catalogue:
   - AWS: Debian 11, Ubuntu 16.04, 18.04 and 20.04 (16.04's and 18.04's AMIs are deprecated, and
@@ -54,7 +69,34 @@ stable spec format.
   machines reached each other by name, and neither reached the internet once sealed. The
   cluster keeps no log of ECS Exec sessions, which would hang on a sealed network otherwise.
 
+  Azure and Google Cloud follow, each refusing with the reason what its service can't give:
+  - **Azure, on Container Apps**: one app of one replica per machine in an environment of the
+    Consumption profile, on one network (a subnet of its exact range, a /27 at least). The apps
+    reach each other by name through the environment's ingress, on the one port each declares
+    (HTTP on 80, TCP on its own number); published ports answer on the environment's address
+    from `allowed_cidr`; `internet: false` is sealed by a network security group once every app
+    is made; files, secrets and own volumes are placed by an init container; checks run through
+    `az containerapp exec`, each runner written as a program of its own (it takes no
+    arguments). Several networks, UDP, several ports on a machine, `setup` scripts and script
+    checks are refused.
+  - **Google Cloud, on Cloud Run**, narrow: a service takes HTTP at its own URL and has no exec,
+    so the module runs one machine serving plain HTTP on one port, with no checks of the spec's
+    own. Published, it answers over HTTPS to callers allowed to invoke it; `internet: false`
+    sends its traffic into a subnet with no way out. It has no column in the matrix, whose
+    probe machine (a Redis server with no port) it refuses; its rules are in its docs. The
+    matrix's probe machines are now `box` and `peer`: an Azure app's name is two characters at
+    least.
+
+  Both modules pass `terraform validate`. The check runners reach the machines by their bare
+  names on every cloud (`web`, not `web.<environment>.internal`), which Container Apps resolves
+  and AWS's VPC searches.
+
 ### Fixed
+
+- **An Azure container lab's destroy ends.** azurerm 5.8 read the empty answer that ends a
+  Container App's or its environment's delete as JSON and failed, though the delete succeeded
+  (hashicorp/terraform-provider-azurerm#33433). The modules now pin azurerm `~> 5.16.0`; checked
+  live, the app's destroy completes.
 
 - **Azure VMs deploy on a new subscription, with no quota request.** A new subscription (a
   student's, a pay-as-you-go one) gets no Bsv2 quota, and B-series v1 is capacity-restricted

@@ -39,7 +39,7 @@ reaches you only through a new Isoloom release, after the modules are validated 
 | Provider | Source | Version | Used by |
 |---|---|---|---|
 | AWS | `hashicorp/aws` | `~> 6.67.0` | `cloud-vm`, `cloud-docker` on AWS |
-| Azure | `hashicorp/azurerm` | `~> 5.8.0` | on Azure |
+| Azure | `hashicorp/azurerm` | `~> 5.16.0` | on Azure |
 | Google Cloud | `hashicorp/google` | `~> 8.5.0` | on Google Cloud |
 | DigitalOcean | `digitalocean/digitalocean` | `~> 2.103.0` | on DigitalOcean |
 | Linode | `linode/linode` | `~> 4.7.0` | on Linode |

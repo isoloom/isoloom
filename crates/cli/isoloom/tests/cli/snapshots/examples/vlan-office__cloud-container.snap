@@ -2,7 +2,7 @@
 source: crates/cli/isoloom/tests/cli/examples.rs
 ---
 # isoloom targets
-✗ cloud-container (no cloud can run it (aws: machine `admin` is on several networks: a Fargate task has one network interface))
+✗ cloud-container (no cloud can run it (aws: machine `admin` is on several networks: a Fargate task has one network interface; azure: a Container Apps environment is on one subnet, and its apps reach each other through its own ingress, with no rule between networks: Isoloom writes one environment, so one network; gcp: a Cloud Run service has no address on a network, so no machine reaches another: Isoloom runs an environment of one machine there))
 
 # isoloom generate --target cloud-container (exit 1)
-· cloud-container: no cloud can run it (aws: machine `admin` is on several networks: a Fargate task has one network interface)
+· cloud-container: no cloud can run it (aws: machine `admin` is on several networks: a Fargate task has one network interface; azure: a Container Apps environment is on one subnet, and its apps reach each other through its own ingress, with no rule between networks: Isoloom writes one environment, so one network; gcp: a Cloud Run service has no address on a network, so no machine reaches another: Isoloom runs an environment of one machine there)

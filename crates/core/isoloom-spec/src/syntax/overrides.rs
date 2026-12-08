@@ -273,7 +273,7 @@ impl Overrides {
     #[must_use]
     pub fn targets_of(key: &str) -> &'static [Target] {
         match key {
-            "docker" => &[Target::Docker, Target::Hosted, Target::CloudDocker],
+            "docker" => &[Target::Docker, Target::Hosted, Target::CloudDocker, Target::VagrantDocker],
             "kubernetes" => &[Target::Kubernetes],
             "vagrant" => &[Target::Vagrant],
             "proxmox" => &[Target::Proxmox],
@@ -291,7 +291,10 @@ mod tests {
 
     #[test]
     fn each_override_key_applies_to_its_targets() {
-        assert_eq!(Overrides::targets_of("docker"), [Target::Docker, Target::Hosted, Target::CloudDocker]);
+        assert_eq!(
+            Overrides::targets_of("docker"),
+            [Target::Docker, Target::Hosted, Target::CloudDocker, Target::VagrantDocker]
+        );
         assert_eq!(Overrides::targets_of("kubernetes"), [Target::Kubernetes]);
         assert_eq!(Overrides::targets_of("vagrant"), [Target::Vagrant]);
         assert_eq!(Overrides::targets_of("proxmox"), [Target::Proxmox]);

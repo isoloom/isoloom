@@ -28,6 +28,7 @@ fn what(target: Target) -> &'static str {
         Target::CloudContainer => "the containers on a cloud's managed container service (Terraform), a folder per cloud",
         Target::Kubernetes => "Kubernetes: the containers on a cluster (kubectl, or the Helm chart in `chart/`)",
         Target::Vagrant => "Vagrant: one VM per machine on this computer",
+        Target::VagrantDocker => "Docker on one VM Vagrant builds: on this computer, or on an ESXi host",
         Target::Proxmox => "one VM per machine on a Proxmox server (Terraform)",
         Target::Esxi => "one VM per machine on an ESXi host (Terraform)",
         Target::CloudVm => "one cloud VM per machine (Terraform), a folder per cloud",

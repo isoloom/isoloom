@@ -1155,6 +1155,7 @@ volumes:
       "cloud-container",
       "kubernetes",
       "vagrant",
+      "vagrant-docker",
       "proxmox",
       "esxi",
       "cloud-vm"
@@ -1165,12 +1166,13 @@ volumes:
       "cloud-docker",
       "kubernetes",
       "vagrant",
+      "vagrant-docker",
       "proxmox",
       "esxi",
       "cloud-vm"
     ],
     "refused": {
-      "cloud-container": "no cloud can run it (aws: machine `admin` is on several networks: a Fargate task has one network interface)"
+      "cloud-container": "no cloud can run it (aws: machine `admin` is on several networks: a Fargate task has one network interface; azure: a Container Apps environment is on one subnet, and its apps reach each other through its own ingress, with no rule between networks: Isoloom writes one environment, so one network; gcp: a Cloud Run service has no address on a network, so no machine reaches another: Isoloom runs an environment of one machine there)"
     },
     "not_possible": {
       "external": "overrides.external.machines.intranet: the external target reaches machines that exist already, and `intranet` names no host"

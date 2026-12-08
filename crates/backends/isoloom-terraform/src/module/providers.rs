@@ -25,7 +25,7 @@ pub(crate) const AWS: Provider = Provider {
 pub(crate) const AZURERM: Provider = Provider {
     name: "azurerm",
     source: "hashicorp/azurerm",
-    version: "~> 5.8.0",
+    version: "~> 5.16.0",
 };
 /// Google Cloud.
 pub(crate) const GOOGLE: Provider = Provider {

@@ -130,7 +130,7 @@ fn a_refused_cell_says_which_step_refused_and_why() {
     let Some(Cell::Refused(lowering)) = m.cell(row("machines.*.app.image"), &column("vagrant/virtualbox")) else {
         panic!("an image on vagrant")
     };
-    assert_eq!((lowering.code, lowering.field.as_deref()), (Code::Lowering, Some("machines.m.app.image")));
+    assert_eq!((lowering.code, lowering.field.as_deref()), (Code::Lowering, Some("machines.box.app.image")));
     assert!(
         m.text().contains("✗ vagrant/*, proxmox, esxi, cloud-vm/*: lowering: an image's filesystem"),
         "a target's every column named once"
@@ -152,7 +152,9 @@ enum Sealed {
 fn sealed_by(target: Target) -> Sealed {
     match target {
         Target::Proxmox | Target::Esxi | Target::CloudVm | Target::CloudContainer => Sealed::ByTheModule,
-        Target::Docker | Target::Hosted | Target::CloudDocker => Sealed::AsMade("an internal Compose network: the containers have no route out"),
+        Target::Docker | Target::Hosted | Target::CloudDocker | Target::VagrantDocker => {
+            Sealed::AsMade("an internal Compose network: the containers have no route out")
+        }
         Target::Kubernetes => Sealed::AsMade("an egress network policy on the offline pods"),
         Target::Vagrant | Target::External => Sealed::AsMade("each machine's own egress step, at the end of its set-up"),
     }
@@ -197,7 +199,11 @@ fn every_target_the_matrix_says_takes_an_offline_network_seals_it() {
                     // The closing resource waits for the set-up: a server's seal, or a cloud's
                     // resources named `sealed` made after the readiness waits (a VM's ready
                     // file, a container service that is steady).
-                    let waited = module.contains("terraform_data.isoloom_ready_") || module.contains("wait_for_steady_state");
+                    // Azure's container apps: apply waits for each one's revision to be
+                    // provisioned, its images pulled.
+                    let waited = module.contains("terraform_data.isoloom_ready_")
+                        || module.contains("wait_for_steady_state")
+                        || module.contains("depends_on                = [azurerm_container_app.");
                     let seals = module.contains("resource \"terraform_data\" \"isoloom_seal\"") || (module.contains("sealed") && waited);
                     assert!(seals, "{}: ✓ in the matrix, but its module doesn't seal", column.id());
                 }
@@ -240,8 +246,8 @@ fn every_step_row_is_decided_on_the_step_itself() {
     for p in probes.rows.iter().filter(|p| p.field.starts_with("machines.*.app.steps[]")) {
         let row = m.rows.iter().find(|r| r.field == p.field && r.value == p.value && r.about == p.about).unwrap();
         for (target, lab) in labs_of(p) {
-            let steps_only = matches!(&lab.source().machines["m"].kind, isoloom_spec::syntax::Kind::App(a) if a.container.is_none() && !a.steps.is_empty());
-            assert!(steps_only, "{}: `m` has a recipe beside its steps", row.name());
+            let steps_only = matches!(&lab.source().machines["box"].kind, isoloom_spec::syntax::Kind::App(a) if a.container.is_none() && !a.steps.is_empty());
+            assert!(steps_only, "{}: `box` has a recipe beside its steps", row.name());
             if !containers.contains(&target) {
                 continue;
             }
@@ -336,6 +342,11 @@ const NO_FILE_CHANGE: &[(&str, &str, &str)] = &[
     (
         "machines.*.app.image",
         "cloud-docker",
+        "the base's container form already runs the image; the patch only removes steps it doesn't use",
+    ),
+    (
+        "machines.*.app.image",
+        "vagrant-docker",
         "the base's container form already runs the image; the patch only removes steps it doesn't use",
     ),
     (
