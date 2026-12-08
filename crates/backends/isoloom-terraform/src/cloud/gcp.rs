@@ -20,7 +20,8 @@ pub(crate) const BASE: Base = Base {
     variables: |region| variables(region).into(),
     provider: |env, m| {
         let mut locals = provider_and_project(env, m);
-        locals.push(("zone", Template::new().with_expr(reference("var.region")).with_text("-a").into_expression()));
+        m.block(zones());
+        locals.push(("zone", index(reference("data.google_compute_zones.available.names"), 0)));
         locals
     },
     user: vm::user,
@@ -39,6 +40,18 @@ pub(crate) fn variables(region: &str) -> [Variable; 4] {
         Variable::new("org_id", "string").default(string("")),
         crate::cloud::region_variable(region),
     ]
+}
+
+/// The region's zones that are up, in the module's project: a region's zone letters vary
+/// (europe-west1 has b, c and d, no a), so the machines go in the first the region has.
+fn zones() -> Block {
+    Block::builder("data")
+        .add_label("google_compute_zones")
+        .add_label("available")
+        .add_attribute(("project", reference("local.project")))
+        .add_attribute(("region", reference("var.region")))
+        .add_attribute(("status", string("UP")))
+        .build()
 }
 
 /// The provider, in the region.
