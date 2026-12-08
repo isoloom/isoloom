@@ -27,6 +27,27 @@ stable spec format.
 
   `Target` gains a variant: a breaking change for code that matches on it.
 
+- **`cloud-vm`: more OSes on the clouds, Windows on Google Cloud, a TPM for Windows on AWS.**
+  Each image was checked against the cloud's own catalogue:
+  - AWS: Debian 11, Ubuntu 16.04, 18.04 and 20.04 (16.04's and 18.04's AMIs are deprecated, and
+    the lookup asks for them), Rocky Linux 9, AlmaLinux 9 and CentOS 7 (deprecated), each from
+    its project's own account.
+  - Azure: Ubuntu 18.04 and 20.04, AlmaLinux 9 and CentOS 7.9. Rocky Linux's image carries a
+    Marketplace plan whose terms an account must accept, and Debian 11's is gone from Azure, so
+    both are still refused there, as Ubuntu 16.04 and Windows Server 2016 are (no image of theirs
+    boots from NVMe: see below).
+  - Google Cloud: Rocky Linux 9, AlmaLinux 9, and Ubuntu 18.04 and 20.04 as Ubuntu Pro (the only
+    images Google still supports for them, billed a little more per hour), and Windows Server
+    2016 to 2025: an `isoloom` administrator and WinRM (NTLM) from the startup script, then the
+    same WinRM set-up as on AWS and Azure. The controller's Ansible now signs in to Windows with
+    NTLM there too.
+  - Linode: Debian 11 and Ubuntu 20.04 (deprecated by Linode, still offered), Rocky Linux 9,
+    AlmaLinux 9 and Kali.
+  - A Windows machine with a TPM on AWS runs on Amazon's NitroTPM image of its OS
+    (`TPM-Windows_Server-*`), which the plan checks has NitroTPM before starting it.
+
+  Refusals now write AlmaLinux and CentOS as their projects do.
+
 - **`cloud-container`: the containers on a cloud's managed container service, with no VM.** A new
   target beside `cloud-docker`, one Terraform module per cloud under
   `.isoloom/cloud-container/<cloud>/`, written feature by feature from what each cloud's service
@@ -76,6 +97,21 @@ stable spec format.
   Container App's or its environment's delete as JSON and failed, though the delete succeeded
   (hashicorp/terraform-provider-azurerm#33433). The modules now pin azurerm `~> 5.16.0`; checked
   live, the app's destroy completes.
+
+- **Azure VMs deploy on a new subscription, with no quota request.** A new subscription (a
+  student's, a pay-as-you-go one) gets no Bsv2 quota, and B-series v1 is capacity-restricted
+  there, so no Azure machine could be made. Isoloom now picks the Dalsv6 and Dasv6 sizes
+  (`Standard_D2als_v6` and up), which such a subscription deploys by default. They boot from NVMe
+  only: every VM and the `cloud-docker` host set `disk_controller_type = "NVMe"`, Ubuntu 24.04
+  moves to Canonical's image that supports it, and Ubuntu 16.04 and Windows Server 2016, whose
+  images don't, are refused on Azure.
+- **A Google Cloud machine goes in a zone the project may use.** The module put every machine in
+  its region's `-a` zone, which a project isn't always allowed (`europe-west1-a` refused one); it
+  now takes the region's first zone that is up.
+- **A machine that fails to be made fails the apply at once.** The controller's readiness wait was
+  already running when a machine failed (Google Cloud's free trial refusing a Windows VM), and it
+  waited for that machine until its own wait gave up, half an hour on. It now comes after every
+  machine's instance, so Terraform never starts it when one fails.
 
 - **A Proxmox VM keeps its first set-up when the environment grows.** Each VM's cloud-init snippet
   names every machine in its hosts file, so adding a machine to a running environment changed every

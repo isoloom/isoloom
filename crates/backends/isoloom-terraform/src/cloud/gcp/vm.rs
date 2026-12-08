@@ -15,8 +15,9 @@
 //!   since Google Cloud keeps both the first address (the gateway's) and the second to last (the
 //!   router's).
 //!
-//! What Google Cloud doesn't run the AWS way, so its refusal declines it: Windows, whose
-//! first-boot set-up and WinRM this module doesn't write for Google Cloud.
+//! - Windows (Google's Windows Server images, license included, billed per hour): an `isoloom`
+//!   administrator with a generated password and WinRM from the startup script
+//!   (`windows-startup-script-ps1`, run at every boot), then the core's WinRM set-up.
 
 mod machines;
 mod network;
@@ -75,12 +76,13 @@ const RULES: Rules = Rules {
     },
 };
 
-/// How the module writes its machines: Linux ones (its refusal declines Windows).
+/// How the module writes its machines.
 const MACHINES: vm::Machines = vm::Machines {
     linux: machines::linux,
-    windows: None,
+    windows: Some(machines::windows),
     controller: machines::controller,
     instance: "google_compute_instance",
+    windows_instance: "google_compute_instance",
 };
 
 /// The machine types whose CPUs nest (N2: E2 has no nested virtualization), smallest first, as
@@ -96,8 +98,20 @@ const NESTING: Sizes = Sizes::ordered(&[
 const IMAGES: OsImages<(&str, &str)> = OsImages(&[
     ("debian-12", ("debian-cloud/debian-12", "admin")),
     ("debian-13", ("debian-cloud/debian-13", "admin")),
+    // Ubuntu Pro, the only 18.04 and 20.04 images Google still supports past their end of
+    // standard support (billed a little more per hour than Ubuntu).
+    ("ubuntu-18.04", ("ubuntu-os-pro-cloud/ubuntu-pro-1804-lts", "ubuntu")),
+    ("ubuntu-20.04", ("ubuntu-os-pro-cloud/ubuntu-pro-2004-lts", "ubuntu")),
     ("ubuntu-22.04", ("ubuntu-os-cloud/ubuntu-2204-lts", "ubuntu")),
     ("ubuntu-24.04", ("ubuntu-os-cloud/ubuntu-2404-lts-amd64", "ubuntu")),
+    ("rocky-9", ("rocky-linux-cloud/rocky-linux-9", "rocky")),
+    ("almalinux-9", ("almalinux-cloud/almalinux-9", "almalinux")),
+    // Google's Windows Server images (Datacenter, with the desktop), each a 50 GB disk; the user is
+    // the administrator the startup script makes.
+    ("windows-server-2016", ("windows-cloud/windows-2016", crate::machine::USER)),
+    ("windows-server-2019", ("windows-cloud/windows-2019", crate::machine::USER)),
+    ("windows-server-2022", ("windows-cloud/windows-2022", crate::machine::USER)),
+    ("windows-server-2025", ("windows-cloud/windows-2025", crate::machine::USER)),
 ]);
 
 /// An OS's image, when there is one.
@@ -125,14 +139,14 @@ const MACHINE_TYPES: Sizes = Sizes::ordered(&[
 /// controller's size among them), its address rules, then Linux machines with images, a GPU
 /// type's interfaces, and a gateway machine's address.
 fn refusal(env: &Environment) -> Option<String> {
-    if let Some(why) = RULES.features(env).or_else(|| RULES.subnets(env)) {
+    if let Some(why) = RULES.features(env).or_else(|| RULES.subnets(env)).or_else(|| vm::windows::udp_redirect(env)) {
         return Some(why);
     }
     let machine = env.machines.iter().filter_map(|(name, mp)| Vm::of(name, mp)).find_map(|vm| {
-        if vm.plan.is_windows() {
-            return Some(format!("machine `{}`: Isoloom generates no Windows VM on Google Cloud", vm.name));
-        }
-        gpu_interfaces(env, vm.name).or_else(|| RULES.image(vm)).or_else(|| RULES.kept(env, vm))
+        gpu_interfaces(env, vm.name)
+            .or_else(|| RULES.image(vm))
+            .or_else(|| vm::windows::refusal(env, vm))
+            .or_else(|| RULES.kept(env, vm))
     });
     if machine.is_some() {
         return machine;
