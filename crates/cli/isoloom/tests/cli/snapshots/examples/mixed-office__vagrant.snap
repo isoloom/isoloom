@@ -199,11 +199,11 @@ crash.*.log
     "clouds": {
       "cloud-vm": {
         "generated": [
-          "azure"
+          "aws",
+          "azure",
+          "gcp"
         ],
         "refused": {
-          "aws": "machine `files01`: a TPM on a Windows VM on AWS needs Amazon's NitroTPM images (TPM-Windows_Server-*), which Isoloom doesn't use",
-          "gcp": "machine `files01`: Isoloom generates no Windows VM on Google Cloud",
           "digitalocean": "DigitalOcean cloud-vm takes one machine on one network: an instance joins one VPC, at a private address DigitalOcean picks, so other machines couldn't reach it at its spec address",
           "linode": "Linode cloud-vm is Linux only",
           "oci": "Oracle Cloud cloud-vm is Linux only"

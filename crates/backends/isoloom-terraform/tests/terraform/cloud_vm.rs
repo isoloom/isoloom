@@ -96,16 +96,14 @@ fn each_cloud_refuses_on_its_own() -> Outcome {
     let clouds: Vec<Cloud> = refusals.iter().map(|(c, _)| *c).collect();
     assert_eq!(clouds, Cloud::ALL);
     assert_every!(&refusals[..3], |(_, why): &&(Cloud, Option<String>)| why.is_none());
-    // A Windows machine: Google Cloud only.
+    // A Windows machine: AWS, Azure and Google Cloud, the clouds with Windows images.
     let windows = env("windows-hello")?;
     let on_windows = CloudVmBackend.refusals(&windows);
-    assert_eq!(
-        on_windows[2].1.as_deref(),
-        Some("machine `web01`: Isoloom generates no Windows VM on Google Cloud")
-    );
+    assert_every!(&on_windows[..3], |(_, why): &&(Cloud, Option<String>)| why.is_none());
     let files = CloudVmBackend.render(&windows)?;
     assert!(files.iter().any(|f| f.path.ends_with("cloud-vm/azure/main.tf")));
-    assert!(!files.iter().any(|f| f.path.ends_with("cloud-vm/gcp/main.tf")));
+    let gcp = file(&files, "cloud-vm/gcp/main.tf")?;
+    assert!(gcp.contains("windows-cloud/windows-") && gcp.contains("windows-startup-script-ps1"), "{gcp}");
     Ok(())
 }
 
@@ -153,18 +151,18 @@ fn a_refusal_matches_rendering_and_drops_only_that_cloud() -> Outcome {
 
 #[test]
 fn an_os_without_an_image_is_refused() -> Outcome {
-    let spec = spec("version: 1\nname: r\nnetworks:\n  lab: { cidr: 10.9.0.0/24 }\nmachines:\n  w:\n    networks: { lab: 10 }\n    os: rocky@9\n")?;
+    let spec = spec("version: 1\nname: r\nnetworks:\n  lab: { cidr: 10.9.0.0/24 }\nmachines:\n  w:\n    networks: { lab: 10 }\n    os: fedora@42\n")?;
     let e = planned(&spec, Target::CloudVm)?;
     let linode = CloudVmModule::new(Cloud::Linode).refusal(&e);
     assert_eq!(
         linode.as_deref(),
-        Some("machine `w`: no Linode image for `rocky-9` (Debian 12/13, Ubuntu 22.04/24.04)")
+        Some("machine `w`: no Linode image for `fedora-42` (Debian 11/12/13, Ubuntu 20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Kali)")
     );
     // Oracle Cloud runs Debian on Ubuntu, but no other OS: it would no longer be the spec's.
     let oci = CloudVmModule::new(Cloud::Oci).refusal(&e);
     assert_eq!(
         oci.as_deref(),
-        Some("machine `w`: no Oracle Cloud image for `rocky-9` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)")
+        Some("machine `w`: no Oracle Cloud image for `fedora-42` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)")
     );
     assert_eq!(CloudVmBackend.refusal(&e).map(|r| r.starts_with("no cloud can run it (")), Some(true));
     Ok(())
@@ -203,17 +201,27 @@ fn a_tpm_is_given_on_the_clouds_that_have_one_and_refused_where_none_is() -> Out
         digitalocean.contains("asks for a virtual TPM (`hardware.tpm: required`): DigitalOcean gives none"),
         "{digitalocean}"
     );
-    // Windows with a TPM: AWS refuses it, which drops only its module; Azure's trusted launch is
-    // written.
+    // Windows with a TPM: on AWS, Amazon's NitroTPM image of its OS (the plan checks it has
+    // NitroTPM); Azure's trusted launch.
     let windows = planned(
         &one_vm("os: windows-server@2022, app: { steps: [{ run: a.ps1 }] }, hardware: { tpm: required }")?,
         Target::CloudVm,
     )?;
-    let on_aws = CloudVmModule::new(Cloud::Aws).refusal(&windows).ok_or("AWS gives Windows a TPM")?;
-    assert!(on_aws.contains("NitroTPM"), "{on_aws}");
-    assert_eq!(CloudVmBackend.refusal(&windows), None);
+    assert_eq!(CloudVmModule::new(Cloud::Aws).refusal(&windows), None);
     let rendered = CloudVmBackend.render(&windows)?;
-    assert!(!rendered.iter().any(|f| f.path.contains("cloud-vm/aws/")));
+    let aws_main = file(&rendered, "cloud-vm/aws/main.tf")?;
+    assert!(aws_main.contains("TPM-Windows_Server-2022-English-Full-Base-*"), "{aws_main}");
+    let aws_windows = hcl_resource(aws_main, "aws_instance", "w");
+    assert_eq!(hcl_text(&aws_windows, "ami"), "data.aws_ami.tpm_windows_server_2022.id");
+    let windows_preconditions: Vec<String> = hcl_nested(&aws_windows, "lifecycle")
+        .iter()
+        .flat_map(|l| hcl_nested(l.body(), "precondition"))
+        .map(|p| hcl_text(p.body(), "condition"))
+        .collect();
+    assert!(
+        windows_preconditions.iter().any(|c| c.contains("tpm_windows_server_2022.tpm_support")),
+        "{windows_preconditions:?}"
+    );
     let azure = hcl_resource(file(&rendered, "cloud-vm/azure/main.tf")?, "azurerm_windows_virtual_machine", "w");
     assert_eq!(hcl_values(&azure, "vtpm_enabled"), ["true"]);
     // Windows 11 merely expects one: the clouds leave it out instead of refusing.

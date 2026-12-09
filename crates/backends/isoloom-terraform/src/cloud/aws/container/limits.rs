@@ -1,12 +1,13 @@
 //! What Fargate can't give, refused with the reason, and the task size a machine gets.
 
+use isoloom_plan::Environment;
 use isoloom_plan::checks::Position;
-use isoloom_plan::{Environment, VolumeKind};
 use isoloom_spec::model::Protocol;
 use isoloom_spec::net::Cidr;
 
 use super::published;
 use crate::cloud::container::Container;
+use crate::cloud::container::files::{at_root, shared_volume};
 
 /// A Fargate task size: its CPU units (1024 a vCPU) and its memory, in MB.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -104,20 +105,13 @@ fn machine(env: &Environment, c: &Container) -> Option<String> {
     if c.spec.dns.is_some() {
         return no("sets its own resolver (`dns`)", "a Fargate task resolves through its VPC's");
     }
-    if let Some(v) = c.plan.volumes.iter().find(|v| matches!(v.kind, VolumeKind::Shared { .. })) {
+    if let Some(v) = shared_volume(c) {
         return no(
-            &format!("shares volume `{}` with another machine", v.name),
+            &format!("shares volume `{v}` with another machine"),
             "two Fargate tasks share nothing but a network file system, which Isoloom doesn't write",
         );
     }
-    if let Some(f) = c
-        .plan
-        .files
-        .iter()
-        .map(|f| f.path.as_str())
-        .chain(c.plan.secrets.iter().map(|s| s.path.as_str()))
-        .find(|p| folder(p) == "/")
-    {
+    if let Some(f) = at_root(c) {
         return no(
             &format!("gets file `{f}` at the root"),
             "a Fargate task gets a file through a volume mounted on its folder, and `/` can't be one. Place it in a folder",
@@ -151,14 +145,6 @@ fn published_ports(env: &Environment, c: &Container) -> Option<String> {
     })
 }
 
-/// The folder a file at `path` is in (`/` for one at the root).
-pub(super) fn folder(path: &str) -> &str {
-    match path.trim_end_matches('/').rsplit_once('/') {
-        Some(("", _)) | None => "/",
-        Some((dir, _)) => dir,
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -179,12 +165,5 @@ mod tests {
         assert_eq!(size(Some(16), 33000), Some((16384, 40960)));
         assert_eq!(size(Some(17), 1024), None);
         assert_eq!(size(None, 122_881), None);
-    }
-
-    #[test]
-    fn a_files_folder_is_its_parent() {
-        assert_eq!(folder("/run/lab/token"), "/run/lab");
-        assert_eq!(folder("/etc/app/"), "/etc");
-        assert_eq!(folder("/flag.txt"), "/");
     }
 }

@@ -330,7 +330,7 @@ volumes:
       "cloud-vm"
     ],
     "refused": {
-      "cloud-container": "no cloud can run it (aws: machine `web` has no published image: a cloud's container service pulls its images and builds none. Publish the image and name it with `app.image` (beside `app.build` when the project builds it))"
+      "cloud-container": "no cloud can run it (aws, azure, gcp: machine `web` has no published image: a cloud's container service pulls its images and builds none. Publish the image and name it with `app.image` (beside `app.build` when the project builds it))"
     },
     "not_possible": {
       "external": "overrides.external.machines.web: the external target reaches machines that exist already, and `web` names no host"

@@ -1358,7 +1358,7 @@ volumes:
       "cloud-vm"
     ],
     "refused": {
-      "cloud-container": "no cloud can run it (aws: machine `web` has no published image: a cloud's container service pulls its images and builds none. Publish the image and name it with `app.image` (beside `app.build` when the project builds it))",
+      "cloud-container": "no cloud can run it (aws, azure, gcp: machine `web` has no published image: a cloud's container service pulls its images and builds none. Publish the image and name it with `app.image` (beside `app.build` when the project builds it))",
       "xcp-ng": "machine `api`: no XCP-ng image for `ubuntu-24.04` (Debian 12 and 13, from Debian's cloud images)"
     },
     "not_possible": {

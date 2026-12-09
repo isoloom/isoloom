@@ -138,14 +138,12 @@ pub(crate) fn listed<'a>(oses: impl IntoIterator<Item = &'a str>) -> String {
             Some((f, v)) if v.starts_with(|c: char| c.is_ascii_digit()) => (f, Some(v)),
             _ => (os, None),
         };
-        let name = family
-            .split('-')
-            .map(|w| {
-                let mut c = w.chars();
-                c.next().map(|f| f.to_uppercase().chain(c).collect::<String>()).unwrap_or_default()
-            })
-            .collect::<Vec<_>>()
-            .join(" ");
+        let name = match family {
+            // The names their projects write.
+            "almalinux" => "AlmaLinux".to_owned(),
+            "centos" => "CentOS".to_owned(),
+            _ => capitalized(family),
+        };
         match families.iter_mut().find(|(n, _)| *n == name) {
             Some((_, versions)) => versions.extend(version),
             None => families.push((name, version.into_iter().collect())),
@@ -162,6 +160,18 @@ pub(crate) fn listed<'a>(oses: impl IntoIterator<Item = &'a str>) -> String {
         })
         .collect::<Vec<_>>()
         .join(", ")
+}
+
+/// An OS family's plan name with each word capitalized (`kali`: `Kali`).
+fn capitalized(family: &str) -> String {
+    family
+        .split('-')
+        .map(|w| {
+            let mut c = w.chars();
+            c.next().map(|f| f.to_uppercase().chain(c).collect::<String>()).unwrap_or_default()
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 /// What a cloud takes.

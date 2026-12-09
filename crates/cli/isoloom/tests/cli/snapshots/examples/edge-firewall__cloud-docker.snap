@@ -287,7 +287,7 @@ terraform {
   required_version = ">= 1.6.0"
   backend "local" {}
   required_providers {
-    azurerm = { source = "hashicorp/azurerm", version = "~> 5.8.0" }
+    azurerm = { source = "hashicorp/azurerm", version = "~> 5.16.0" }
     local   = { source = "hashicorp/local", version = "~> 2.9.1" }
   }
 }
@@ -424,6 +424,7 @@ resource "azurerm_linux_virtual_machine" "env" {
   location              = var.region
   tags                  = local.tags
   size                  = var.size
+  disk_controller_type  = "NVMe"
   custom_data           = base64encode("#!/bin/sh\n# Isoloom: this machine sets itself up. Its progress is in /var/lib/isoloom/ready (isoloom-ready/1), its output in /var/log/isoloom-setup.log. The project comes over SSH from Terraform.\nmkdir -p /var/lib/isoloom\nrm -f /var/lib/isoloom/setup.sh.new\n(umask 077 && cat > /var/lib/isoloom/setup.sh.new) <<'ISOLOOM_SETUP'\n#!/bin/sh\numask 022\ne=${var.expires_at}; if [ -n \"$e\" ]; then m=$(( (e - $(date +%s)) / 60 )); [ \"$m\" -ge 1 ] || m=1; shutdown -h \"+$m\" >/dev/null 2>&1 || true; fi\nstate=$(head -n1 /var/lib/isoloom/ready 2>/dev/null)\npart=$(cat /var/lib/isoloom/part 2>/dev/null || echo 1)\ncase \"$state\" in ready|\"failed: \"*) exit 0 ;; esac\nif [ \"$part\" = 1 ]; then\necho 'running: waiting for the project (Terraform brings it in over SSH)' > /var/lib/isoloom/ready; { i=0; until [ -f /var/lib/isoloom/project-delivered ]; do [ \"$i\" -gt 0 ] || echo 'waiting for the project, which Terraform brings in over SSH during its apply'; i=$((i+5)); if [ \"$i\" -gt 2400 ]; then echo 'the project never came: Terraform brings it in over SSH during its apply (its terraform_data.isoloom_ready_<machine>), with ssh_private_key_file' >&2; exit 1; fi; sleep 5; done; } || { echo 'failed: waiting for the project (Terraform brings it in over SSH)' > /var/lib/isoloom/ready; exit 1; }\necho 'running: Docker' > /var/lib/isoloom/ready; { sh -c 'set -e\ncloud-init status --wait >/dev/null 2>&1 || true\ncommand -v docker >/dev/null || if command -v apt-get >/dev/null; then (\n  set -e\n  export DEBIAN_FRONTEND=noninteractive\n  apt-get update -qq\n  apt-get install -y -qq ca-certificates curl\n  install -m 0755 -d /etc/apt/keyrings\n  k=$(mktemp)\n  # shellcheck disable=SC1091,SC2154 # /etc/os-release is on the guest, not here.\n  _id=$(. /etc/os-release && printf %s \"$ID\")\n  # shellcheck disable=SC1091,SC2154\n  _cn=$(. /etc/os-release && printf %s \"$VERSION_CODENAME\")\n  curl -fsSL \"https://download.docker.com/linux/$_id/gpg\" -o \"$k\"\n  echo \"1500c1f56fa9e26b9b8f42452a553675796ade0807cdce11975eb98170b3a570  $k\" | sha256sum -c -\n  install -m 0644 \"$k\" /etc/apt/keyrings/docker.asc\n  rm -f \"$k\"\n  echo \"deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/$_id $_cn stable\" > /etc/apt/sources.list.d/docker.list\n  apt-get update -qq\n  v=$(apt-cache madison docker-ce | awk '\\''$3 ~ /(^|:)29[.]9[.]0/ { print $3; exit }'\\'')\n  [ -n \"$v\" ] || { echo \"docker-ce 29.9.0 is not in Docker'\\''s apt repository\" >&2; exit 1; }\n  apt-get install -y -qq --allow-downgrades \"docker-ce=$v\" \"docker-ce-cli=$v\" containerd.io docker-buildx-plugin \"docker-compose-plugin=5.6.0-*\"\n  # A container pinned to x86 (its spec'\\''s hardware.arch, or an image published for x86 only): on\n  # another CPU (an Apple Silicon Mac'\\''s VM, an Arm cloud VM) the engine runs it through QEMU'\\''s\n  # user-mode emulation, which Debian registers with binfmt for every container (Docker Desktop\n  # does the same on its own).\n  [ \"$(dpkg --print-architecture)\" = amd64 ] || apt-get install -y -qq qemu-user-static binfmt-support\n)\nelse\n  curl -fsSL https://get.docker.com | VERSION=29.9.0 sh\nfi\ncat > /etc/systemd/system/isoloom-published.service <<'\\''UNIT'\\''\n[Unit]\nDescription=Isoloom: published ports reach containers of networks without a default route\nAfter=docker.service\nWants=docker.service\n\n[Service]\nType=oneshot\nRemainAfterExit=yes\nExecStart=/bin/sh -c '\\''iptables -t nat -C POSTROUTING -m conntrack --ctstate DNAT -o br-+ -j MASQUERADE 2>/dev/null || iptables -t nat -I POSTROUTING -m conntrack --ctstate DNAT -o br-+ -j MASQUERADE'\\''\n\n[Install]\nWantedBy=multi-user.target\nUNIT\nsystemctl daemon-reload\nsystemctl enable --now isoloom-published.service\n'; } || { echo 'failed: Docker' > /var/lib/isoloom/ready; exit 1; }\necho 'running: the containers (1)' > /var/lib/isoloom/ready; { sh -c 'cd /opt/isoloom && env ISOLOOM_PUBLISH_ADDRESS=0.0.0.0 ISOLOOM_PUBLISH_FIXED=1 docker compose --project-name edge-firewall --file .isoloom/docker/compose.yml up --detach --build --pull missing --remove-orphans --wait --wait-timeout 600'; } || { echo 'failed: the containers (1)' > /var/lib/isoloom/ready; exit 1; }\nfi\necho ready > /var/lib/isoloom/ready\nrm -f /var/lib/isoloom/part\nexit 0\nISOLOOM_SETUP\nmv -f /var/lib/isoloom/setup.sh.new /var/lib/isoloom/setup.sh\nif command -v systemctl >/dev/null; then\ncat > /etc/systemd/system/isoloom-setup.service <<'ISOLOOM_UNIT'\n[Unit]\nDescription=Isoloom: the machine's set-up\nWants=network-online.target\nAfter=network-online.target cloud-final.service google-startup-scripts.service\n\n[Service]\nType=oneshot\nExecStart=/bin/sh /var/lib/isoloom/setup.sh\nStandardOutput=append:/var/log/isoloom-setup.log\nStandardError=append:/var/log/isoloom-setup.log\nTimeoutStartSec=0\n\n[Install]\nWantedBy=multi-user.target\nISOLOOM_UNIT\nsystemctl daemon-reload\nsystemctl enable isoloom-setup.service >/dev/null 2>&1\nsystemctl start --no-block isoloom-setup.service\nelse\nnohup sh /var/lib/isoloom/setup.sh >> /var/log/isoloom-setup.log 2>&1 &\nfi\n")
   admin_username        = "isoloom"
   network_interface_ids = [azurerm_network_interface.env.id]
@@ -793,6 +794,12 @@ resource "google_project_service" "compute" {
   disable_on_destroy = false
 }
 
+data "google_compute_zones" "available" {
+  project = local.project
+  region  = var.region
+  status  = "UP"
+}
+
 resource "terraform_data" "id" {
   input = substr(replace(uuid(), "-", ""), 0, 8)
   lifecycle {
@@ -804,7 +811,7 @@ locals {
   name    = "isoloom-edge-firewall-${terraform_data.id.output}"
   root    = abspath("${path.module}/../../..")
   project = var.project != "" ? var.project : google_project_service.compute[0].project
-  zone    = "${var.region}-a"
+  zone    = data.google_compute_zones.available.names[0]
 }
 
 resource "google_compute_network" "env" {

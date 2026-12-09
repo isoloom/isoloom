@@ -18,6 +18,17 @@ fn on_docker(env: &Environment) -> Result<Environment, RenderError> {
         .map_err(|e| RenderError::internal(env.target, "the containers couldn't be planned for Docker", e))
 }
 
+/// `backend`'s check of `env`, then the `docker` target's files for it.
+fn compose_files(backend: &dyn Backend, env: &Environment) -> Result<Files, RenderError> {
+    backend::check(backend.target(), env, &backend.capabilities())?;
+    docker_files(env)
+}
+
+/// Why `backend` can't run `env` by its capabilities, if it can't.
+fn capability_refusal(backend: &dyn Backend, env: &Environment) -> Option<String> {
+    isoloom_plan::refusal(&env.requirements, &backend.capabilities()).map(|r| r.to_string())
+}
+
 /// The `docker` target's files for `env`: what a Docker host runs. A refusal or failure is
 /// `env`'s target's.
 fn docker_files(env: &Environment) -> Result<Files, RenderError> {
@@ -74,17 +85,14 @@ impl Backend for CloudDockerBackend {
     /// whose host gets those files with the project and starts the Compose file from its user
     /// data.
     fn render(&self, env: &Environment) -> Result<Files, RenderError> {
-        backend::check(Target::CloudDocker, env, &self.capabilities())?;
-        let mut files = docker_files(env)?;
+        let mut files = compose_files(self, env)?;
         let host = host(env, &files)?;
         files.extend(isoloom_terraform::cloud_docker_modules(env, &host)?);
         Ok(files)
     }
 
     fn refusal(&self, env: &Environment) -> Option<String> {
-        isoloom_plan::refusal(&env.requirements, &self.capabilities())
-            .map(|r| r.to_string())
-            .or_else(|| isoloom_terraform::cloud_docker_refusal(env))
+        capability_refusal(self, env).or_else(|| isoloom_terraform::cloud_docker_refusal(env))
     }
 }
 
@@ -107,8 +115,7 @@ impl Backend for VagrantDockerBackend {
     /// The `docker` target's Compose file (and the files it mounts), then the Docker host's
     /// Vagrantfile, whose VM gets those files with the project and starts the Compose file.
     fn render(&self, env: &Environment) -> Result<Files, RenderError> {
-        backend::check(Target::VagrantDocker, env, &self.capabilities())?;
-        let mut files = docker_files(env)?;
+        let mut files = compose_files(self, env)?;
         let InVm { outputs, start, values } = in_vm(env, &files)?;
         let host = isoloom_vagrant::DockerHost { outputs, start, values };
         files.extend(isoloom_vagrant::docker_host(env, &host)?);
@@ -116,6 +123,6 @@ impl Backend for VagrantDockerBackend {
     }
 
     fn refusal(&self, env: &Environment) -> Option<String> {
-        isoloom_plan::refusal(&env.requirements, &self.capabilities()).map(|r| r.to_string())
+        capability_refusal(self, env)
     }
 }

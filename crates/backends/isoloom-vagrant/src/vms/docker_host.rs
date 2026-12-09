@@ -29,7 +29,7 @@ use super::providers::{self, Size};
 use super::qemu::{self, Link};
 use super::transport::shell;
 use super::{esxi_port_groups, hyperv, settings, utm};
-use crate::boxes::{ARM_HOST, MainBox};
+use crate::boxes::MainBox;
 use crate::error::{Error, Result};
 use crate::ruby::{Provision, Ruby, Start, Value};
 use crate::vagrantfile;
@@ -112,12 +112,7 @@ fn preamble(r: &mut Ruby, host: &DockerHost, published: bool) {
     r.text(&header("#"));
     r.comment(&usage(host));
     r.blank();
-    r.assign("ROOT", Value::raw("File.expand_path(\"../..\", __dir__)"));
-    r.comment("This host's CPU as QEMU names it: a machine built for another one runs emulated there.");
-    r.assign(
-        "HOST_ARCH",
-        Value::raw(format!("{ARM_HOST} ? {} : {}", Value::str("aarch64"), Value::str("x86_64"))),
-    );
+    super::root_and_host_arch(r);
     let outputs: Vec<&str> = host.outputs.iter().map(String::as_str).collect();
     r.text(&super::project_rb_reading(&outputs));
     r.text(&hyperv::hyperv_rb());

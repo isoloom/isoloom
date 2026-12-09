@@ -1,8 +1,8 @@
 //! The checks of the `cloud-container` target, the part every cloud shares: a runner script per
 //! position under `.isoloom/cloud-container/checks/` (`<position>.sh`; a position's `exec`
 //! checks in a runner of their own, `isoloom-exec-<position>.sh`, which runs inside that
-//! machine), the machines reached by their names in the environment's domain. Each cloud's
-//! module says where a runner stands and how to run it.
+//! machine), the machines reached by their bare names, which resolve on every cloud's service.
+//! Each cloud's module says where a runner stands and how to run it.
 
 use isoloom_plan::Environment;
 use isoloom_plan::checks::{Host, Position, Probe, Resolved};
@@ -11,6 +11,8 @@ use isoloom_render::checks::{Render, script, script_command};
 use isoloom_render::container::exec_runner;
 use isoloom_spec::contract::OUTPUT_DIR;
 use isoloom_spec::model::Target;
+
+use crate::hcl_builder::{Expression, Template, call, reference};
 
 /// One position's runners.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -31,6 +33,23 @@ impl Stand {
     pub(crate) fn on(&self, name: &str) -> bool {
         matches!(&self.position, Position::Machine(m) if m == name)
     }
+}
+
+/// A runner (a path from the project folder) read where the module runs, base64.
+pub(crate) fn read(runner: &str) -> Expression {
+    let file = runner.rsplit('/').next().unwrap_or_default();
+    let path = Template::new().with_expr(reference("path.module")).with_text(format!("/../checks/{file}"));
+    call("filebase64", [path.into_expression()])
+}
+
+/// The stand on machine `name`, if checks stand there.
+pub(crate) fn on<'a>(stands: &'a [Stand], name: &str) -> Option<&'a Stand> {
+    stands.iter().find(|s| s.on(name))
+}
+
+/// The stand on the networks themselves, with a runner.
+pub(crate) fn own(stands: &[Stand]) -> Option<&Stand> {
+    stands.iter().find(|s| s.position == Position::Networks && s.runner.is_some())
 }
 
 /// A runner's path from the project folder.
@@ -60,13 +79,13 @@ pub(crate) fn stands(env: &Environment) -> Vec<Stand> {
 }
 
 /// The runner scripts. A managed service picks each machine's address, so a check reaches a
-/// machine by its name in the environment's domain; a script check runs from the project copy
-/// at `/opt/isoloom`.
+/// machine by its name: the bare name, the one every cloud's service resolves (AWS through its
+/// VPC's search domain, Azure's Container Apps by the app's name); a script check runs from the
+/// project copy at `/opt/isoloom`.
 pub(crate) fn runners(env: &Environment) -> Vec<GeneratedFile> {
-    let domain = super::domain(env);
     let host = |h: &Host, _: &Position| match h {
         Host::Literal(l) => l.clone(),
-        Host::Machine { name, .. } => format!("{name}.{domain}"),
+        Host::Machine { name, .. } => name.clone(),
     };
     let render = Render {
         host: &host,

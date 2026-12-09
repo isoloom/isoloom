@@ -32,22 +32,7 @@ const RUNNER: &str = "/tmp/isoloom-run.sh";
 /// The file of a machine's `exec` runner, in Isoloom's busybox volume.
 pub(super) const EXEC_FILE: &str = "isoloom-exec.sh";
 
-/// A runner (a path from the project folder) read where the module runs, base64.
-pub(super) fn read(runner: &str) -> Expression {
-    let file = runner.rsplit('/').next().unwrap_or_default();
-    let path = Template::new().with_expr(reference("path.module")).with_text(format!("/../checks/{file}"));
-    call("filebase64", [path.into_expression()])
-}
-
-/// The stand on machine `name`, if checks stand there.
-pub(super) fn on<'a>(stands: &'a [Stand], name: &str) -> Option<&'a Stand> {
-    stands.iter().find(|s| s.on(name))
-}
-
-/// The stand on the networks themselves, with a runner.
-fn own(stands: &[Stand]) -> Option<&Stand> {
-    stands.iter().find(|s| s.position == Position::Networks && s.runner.is_some())
-}
+pub(super) use crate::cloud::container::checks::{on, own, read};
 
 /// Whether the environment's tasks are reached through ECS Exec: it has checks.
 pub(super) fn any(stands: &[Stand]) -> bool {
