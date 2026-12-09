@@ -63,6 +63,12 @@ pub(crate) const ESXI: Provider = Provider {
     source: "josenk/esxi",
     version: "~> 1.10.3",
 };
+/// XCP-ng hosts, through their API (XAPI).
+pub(crate) const XENSERVER: Provider = Provider {
+    name: "xenserver",
+    source: "xenserver/xenserver",
+    version: "~> 0.4.0",
+};
 /// Keys: the controller's.
 pub(crate) const TLS: Provider = Provider {
     name: "tls",

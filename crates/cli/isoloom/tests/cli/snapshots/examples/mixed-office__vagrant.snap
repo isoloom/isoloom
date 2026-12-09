@@ -175,6 +175,7 @@ crash.*.log
       "vagrant",
       "proxmox",
       "esxi",
+      "xcp-ng",
       "cloud-vm"
     ],
     "generated": [
@@ -183,7 +184,8 @@ crash.*.log
       "cloud-vm"
     ],
     "refused": {
-      "esxi": "machine `files01` asks for a virtual TPM (`hardware.tpm: required`), which this target doesn't give (`isoloom matrix` lists the targets that do)"
+      "esxi": "machine `files01` asks for a virtual TPM (`hardware.tpm: required`), which this target doesn't give (`isoloom matrix` lists the targets that do)",
+      "xcp-ng": "machine `files01` asks for a virtual TPM (`hardware.tpm: required`), which this target doesn't give (`isoloom matrix` lists the targets that do)"
     },
     "not_possible": {
       "docker": "machines.files01.os: Windows has no container form",

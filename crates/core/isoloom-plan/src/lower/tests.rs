@@ -165,7 +165,10 @@ fn a_lab_lists_the_targets_its_machines_have_forms_for() {
     let refused = lab.refusal(Target::Vagrant).unwrap();
     assert_eq!((refused.path.as_str(), refused.span.map(|s| s.line)), ("machines.web.app.build", Some(21)));
     let forest = crate::Lab::new(example("forest-mini"));
-    assert_eq!(forest.possible(), [Target::Vagrant, Target::Proxmox, Target::Esxi, Target::CloudVm]);
+    assert_eq!(
+        forest.possible(),
+        [Target::Vagrant, Target::Proxmox, Target::Esxi, Target::XcpNg, Target::CloudVm]
+    );
 }
 
 #[test]

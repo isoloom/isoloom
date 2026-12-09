@@ -230,7 +230,7 @@ fn networks(top: &Mapping, out: &mut Vec<Problem>) {
             out.push(removed(at.key("docker"), "a network's Docker block is a fact of the Docker targets").fix(fix));
         }
         if let Some(name) = net.get("external").and_then(Value::as_str) {
-            let fix = format!("`overrides: {{ <target>: {{ networks: {{ {n}: {{ external: {name} }} }} }} }}`, for `docker`, `proxmox` or `esxi`");
+            let fix = format!("`overrides: {{ <target>: {{ networks: {{ {n}: {{ external: {name} }} }} }} }}`, for `docker`, `proxmox`, `esxi` or `xcp-ng`");
             out.push(removed(at.key("external"), "an existing network has a name on one target").fix(fix));
         }
     }

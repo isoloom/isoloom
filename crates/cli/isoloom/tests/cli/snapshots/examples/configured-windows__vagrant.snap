@@ -423,6 +423,7 @@ function Enable-IsoloomFirewallPort {
       "vagrant",
       "proxmox",
       "esxi",
+      "xcp-ng",
       "cloud-vm"
     ],
     "generated": [
@@ -431,7 +432,9 @@ function Enable-IsoloomFirewallPort {
       "esxi",
       "cloud-vm"
     ],
-    "refused": {},
+    "refused": {
+      "xcp-ng": "machine `iis` runs Windows, and the xcp-ng target sets up Linux VMs only"
+    },
     "not_possible": {
       "docker": "machines.iis.os: Windows has no container form",
       "hosted": "machines.iis.os: Windows has no container form",

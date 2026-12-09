@@ -1,0 +1,8 @@
+---
+source: crates/cli/isoloom/tests/cli/examples.rs
+---
+# isoloom targets
+✗ xcp-ng (machine `web` has data disks (`disks`), which this target can't attach)
+
+# isoloom generate --target xcp-ng (exit 1)
+· xcp-ng: machine `web` has data disks (`disks`), which this target can't attach

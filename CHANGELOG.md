@@ -12,6 +12,18 @@ stable spec format.
 
 ### Added
 
+- **`xcp-ng`: one VM per machine on an XCP-ng host, with no Xen Orchestra.** A new target beside
+  `proxmox` and `esxi`: a Terraform module (`.isoloom/xcp-ng/main.tf`, provider
+  `xenserver/xenserver`) that makes the VMs and their disks through the host's API (XAPI). What
+  the provider has no resource for, the module does on the host over SSH with `xe`: a private
+  network of the host per network, each OS's cloud image downloaded once and checked against its
+  SHA-512 (Debian 12's by default, pinned), each VM's disk written from it with a NoCloud
+  cloud-init seed on a second disk, and each VM started. A router VM joins the networks to the
+  host's own (`uplink_network`), forwards with the `reach` rules and the published ports, and
+  seals the `internet: false` networks once the machines are set up; Terraform sets each machine
+  up over SSH through it. Linux on x86-64 only: Windows machines, data disks and arm64 are
+  refused. [XCP-ng](docs/guide/targets/xcp-ng.md).
+
 - **`vagrant-docker`: the containers on one VM Vagrant builds.** A new target beside
   `cloud-docker`: the `docker` target's Compose file, run by Docker on one Debian 12 VM,
   `docker-host`, in `.isoloom/vagrant-docker/Vagrantfile`. It runs on every Vagrant provider,

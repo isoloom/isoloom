@@ -158,6 +158,7 @@ crash.*.log
       "vagrant",
       "proxmox",
       "esxi",
+      "xcp-ng",
       "cloud-vm",
       "external"
     ],
@@ -165,6 +166,7 @@ crash.*.log
       "vagrant",
       "proxmox",
       "esxi",
+      "xcp-ng",
       "cloud-vm",
       "external"
     ],

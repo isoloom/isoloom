@@ -127,6 +127,7 @@ crash.*.log
       "vagrant",
       "proxmox",
       "esxi",
+      "xcp-ng",
       "cloud-vm"
     ],
     "generated": [
@@ -135,7 +136,9 @@ crash.*.log
       "esxi",
       "cloud-vm"
     ],
-    "refused": {},
+    "refused": {
+      "xcp-ng": "machine `web01` runs Windows, and the xcp-ng target sets up Linux VMs only"
+    },
     "not_possible": {
       "docker": "machines.web01.os: Windows has no container form",
       "hosted": "machines.web01.os: Windows has no container form",

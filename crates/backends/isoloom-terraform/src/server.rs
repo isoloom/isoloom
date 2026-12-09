@@ -1,5 +1,5 @@
 //! The targets on a server of your own: a Proxmox server
-//! ([`proxmox`]) and a standalone ESXi host ([`esxi`]). Both put the environment behind a router
+//! ([`proxmox`]), a standalone ESXi host ([`esxi`]) and an XCP-ng host ([`xcpng`]). Both put the environment behind a router
 //! VM of their own ([`router`]), boot a machine's disk through the hypervisor's firmware
 //! ([`boot`]), name what they create after the environment's `slot` on the server
 //! ([`slotted`]), and seal their `internet: false` networks at the router once the machines are
@@ -9,6 +9,7 @@ pub(crate) mod boot;
 pub(crate) mod esxi;
 pub(crate) mod proxmox;
 pub(crate) mod router;
+pub(crate) mod xcpng;
 
 use crate::hcl_builder::{Block, Expression, Module, Template, object, reference, string};
 use isoloom_plan::{Capabilities, Environment, Feature, MachinePlan};

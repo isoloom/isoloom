@@ -16,6 +16,7 @@ is the prose around it.
 | `vagrant-docker` | The same Compose file, on one VM Vagrant builds: on this computer, or on a standalone ESXi host |
 | `proxmox` | A Terraform module for Proxmox VE: one VM (or LXC) per machine, with SDN, router and firewall |
 | `esxi` | A Terraform module for a standalone ESXi host |
+| `xcp-ng` | A Terraform module for an XCP-ng host, through its own API, with no Xen Orchestra |
 | `cloud-vm` | A Terraform module: one cloud VM per machine |
 | `cloud-docker` | A Terraform module: the containers on one cloud VM |
 | `cloud-container` | A Terraform module: each container on the cloud's managed container service, with no VM |
@@ -68,6 +69,7 @@ mocked and every run a plan (`cargo xtask tf-test`).
 | `vagrant-docker` | the `docker` target's Compose file, and a Vagrantfile for its Docker host, every provider's block in it | `docker compose config`, `vagrant validate` |
 | `proxmox` | a Terraform module for Proxmox VE | `terraform validate`, `tflint`, `terraform test` |
 | `esxi` | a Terraform module for a standalone ESXi host | `terraform validate`, `tflint`, `terraform test` |
+| `xcp-ng` | a Terraform module for an XCP-ng host, through its API | `terraform validate`, `tflint` |
 | `cloud-vm` | a Terraform module per cloud | `terraform validate`, `tflint`, `terraform test` |
 | `external` | an Ansible inventory and playbook for hosts that exist | `ansible-lint` |
 
@@ -81,4 +83,4 @@ mocked and every run a plan (`cargo xtask tf-test`).
 - The guide of each target: [Docker](../guide/targets/docker.md),
   [Kubernetes](../guide/targets/kubernetes.md), [Vagrant](../guide/targets/vagrant.md),
   [Proxmox](../guide/targets/proxmox.md), [ESXi](../guide/targets/esxi.md),
-  [clouds](../guide/targets/cloud.md), [existing hosts](../guide/targets/external.md).
+  [XCP-ng](../guide/targets/xcp-ng.md), [clouds](../guide/targets/cloud.md), [existing hosts](../guide/targets/external.md).
