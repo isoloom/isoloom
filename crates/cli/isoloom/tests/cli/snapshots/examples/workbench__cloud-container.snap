@@ -43,11 +43,6 @@ variable "region" {
   default = "eu-west-3"
 }
 
-variable "allowed_cidr" {
-  type        = string
-  description = "Who may reach the published ports, e.g. your IP/32"
-}
-
 variable "expires_at" {
   type        = string
   default     = ""
@@ -75,7 +70,6 @@ resource "terraform_data" "id" {
 
 locals {
   name = "isoloom-workbench-${terraform_data.id.output}"
-  root = abspath("${path.module}/../../..")
 }
 
 data "aws_availability_zones" "available" {
@@ -453,11 +447,6 @@ variable "region" {
   default = "swedencentral"
 }
 
-variable "allowed_cidr" {
-  type        = string
-  description = "Who may reach the published ports, e.g. your IP/32"
-}
-
 variable "expires_at" {
   type        = string
   default     = ""
@@ -478,7 +467,6 @@ resource "terraform_data" "id" {
 
 locals {
   name = "isoloom-workbench-${terraform_data.id.output}"
-  root = abspath("${path.module}/../../..")
   tags = {
     isoloom-environment = "workbench"
     managed-by          = "isoloom"

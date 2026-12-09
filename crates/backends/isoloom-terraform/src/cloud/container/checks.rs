@@ -12,6 +12,8 @@ use isoloom_render::container::exec_runner;
 use isoloom_spec::contract::OUTPUT_DIR;
 use isoloom_spec::model::Target;
 
+use crate::hcl_builder::{Expression, Template, call, reference};
+
 /// One position's runners.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Stand {
@@ -31,6 +33,23 @@ impl Stand {
     pub(crate) fn on(&self, name: &str) -> bool {
         matches!(&self.position, Position::Machine(m) if m == name)
     }
+}
+
+/// A runner (a path from the project folder) read where the module runs, base64.
+pub(crate) fn read(runner: &str) -> Expression {
+    let file = runner.rsplit('/').next().unwrap_or_default();
+    let path = Template::new().with_expr(reference("path.module")).with_text(format!("/../checks/{file}"));
+    call("filebase64", [path.into_expression()])
+}
+
+/// The stand on machine `name`, if checks stand there.
+pub(crate) fn on<'a>(stands: &'a [Stand], name: &str) -> Option<&'a Stand> {
+    stands.iter().find(|s| s.on(name))
+}
+
+/// The stand on the networks themselves, with a runner.
+pub(crate) fn own(stands: &[Stand]) -> Option<&Stand> {
+    stands.iter().find(|s| s.position == Position::Networks && s.runner.is_some())
 }
 
 /// A runner's path from the project folder.

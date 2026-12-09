@@ -181,7 +181,7 @@ fn mtu(n: &NetworkPlan) -> u16 {
 /// Its `cloud-vm` driver: its module takes the billing account its project goes on.
 pub(crate) const DRIVER: VmDriver = VmDriver {
     base: super::BASE,
-    requires: (&[providers::GOOGLE], &[]),
+    requires: (&[providers::GOOGLE], &[providers::RANDOM, providers::TIME]),
     refusal,
     write,
 };
