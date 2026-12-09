@@ -1,13 +1,13 @@
 //! What Fargate can't give, refused with the reason, and the task size a machine gets.
 
+use isoloom_plan::Environment;
 use isoloom_plan::checks::Position;
-use isoloom_plan::{Environment, VolumeKind};
 use isoloom_spec::model::Protocol;
 use isoloom_spec::net::Cidr;
 
 use super::published;
 use crate::cloud::container::Container;
-use crate::cloud::container::files::at_root;
+use crate::cloud::container::files::{at_root, shared_volume};
 
 /// A Fargate task size: its CPU units (1024 a vCPU) and its memory, in MB.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -105,9 +105,9 @@ fn machine(env: &Environment, c: &Container) -> Option<String> {
     if c.spec.dns.is_some() {
         return no("sets its own resolver (`dns`)", "a Fargate task resolves through its VPC's");
     }
-    if let Some(v) = c.plan.volumes.iter().find(|v| matches!(v.kind, VolumeKind::Shared { .. })) {
+    if let Some(v) = shared_volume(c) {
         return no(
-            &format!("shares volume `{}` with another machine", v.name),
+            &format!("shares volume `{v}` with another machine"),
             "two Fargate tasks share nothing but a network file system, which Isoloom doesn't write",
         );
     }

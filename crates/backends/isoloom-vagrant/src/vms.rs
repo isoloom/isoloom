@@ -196,6 +196,16 @@ fn render_in(env: &Environment, layout: &Layout) -> Result<Files> {
     Ok(files)
 }
 
+/// `ROOT`, the project's folder, and `HOST_ARCH`, this host's CPU as QEMU names it.
+pub(super) fn root_and_host_arch(r: &mut Ruby) {
+    r.assign("ROOT", Value::raw("File.expand_path(\"../..\", __dir__)"));
+    r.comment("This host's CPU as QEMU names it: a machine built for another one runs emulated there.");
+    r.assign(
+        "HOST_ARCH",
+        Value::raw(format!("{ARM_HOST} ? {} : {}", Value::str("aarch64"), Value::str("x86_64"))),
+    );
+}
+
 /// Before `Vagrant.configure`: how to run it, the constants and helpers the VMs use.
 fn preamble(r: &mut Ruby, env: &Environment, dir: &str, checks: &checks::Checks<'_>) {
     r.text(&header("#"));
@@ -206,12 +216,7 @@ fn preamble(r: &mut Ruby, env: &Environment, dir: &str, checks: &checks::Checks<
     // listens on a network's link is up before the one that connects.
     r.comment("One machine at a time, in order (QEMU and libvirt would boot them all at once).");
     r.assign("ENV[\"VAGRANT_NO_PARALLEL\"]", Value::str("1"));
-    r.assign("ROOT", Value::raw("File.expand_path(\"../..\", __dir__)"));
-    r.comment("This host's CPU as QEMU names it: a machine built for another one runs emulated there.");
-    r.assign(
-        "HOST_ARCH",
-        Value::raw(format!("{ARM_HOST} ? {} : {}", Value::str("aarch64"), Value::str("x86_64"))),
-    );
+    root_and_host_arch(r);
     r.text(&project_rb());
     r.text(&hyperv::hyperv_rb());
     r.text(utm::UTM_RB);

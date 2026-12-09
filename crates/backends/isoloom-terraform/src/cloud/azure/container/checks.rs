@@ -12,13 +12,12 @@
 //!   check container's with its `#!/bin/sh`, the machine's with Isoloom's busybox as its
 //!   interpreter.
 
-use isoloom_plan::checks::Position;
 use isoloom_render::container::{CHECK_IMAGE, PROBE_DIR};
 
 use super::{app, limits};
 use crate::cloud::container::Container;
 use crate::cloud::container::checks::Stand;
-use crate::hcl_builder::{Block, Expression, Template, call, list, object, reference, string};
+use crate::hcl_builder::{Block, Expression, Template, list, object, reference, string};
 use crate::module::output;
 
 /// The container a position's runner runs in.
@@ -30,22 +29,7 @@ const RUNNER: &str = "/tmp/isoloom-run";
 /// The runner of a machine's `exec` checks, a program in Isoloom's busybox volume.
 pub(super) const EXEC_FILE: &str = "isoloom-exec";
 
-/// A runner (a path from the project folder) read where the module runs, base64.
-pub(super) fn read(runner: &str) -> Expression {
-    let file = runner.rsplit('/').next().unwrap_or_default();
-    let path = Template::new().with_expr(reference("path.module")).with_text(format!("/../checks/{file}"));
-    call("filebase64", [path.into_expression()])
-}
-
-/// The stand on machine `name`, if checks stand there.
-pub(super) fn on<'a>(stands: &'a [Stand], name: &str) -> Option<&'a Stand> {
-    stands.iter().find(|s| s.on(name))
-}
-
-/// The stand on the network itself, with a runner.
-pub(super) fn own(stands: &[Stand]) -> Option<&Stand> {
-    stands.iter().find(|s| s.position == Position::Networks && s.runner.is_some())
-}
+pub(super) use crate::cloud::container::checks::{on, own, read};
 
 /// The check container of `stand`'s runner: the check image kept idle, its runner written as a
 /// program at its start.

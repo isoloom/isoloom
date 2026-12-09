@@ -118,6 +118,20 @@ stable spec format.
   snippet, and Proxmox replaced each VM and ran its set-up again. A set-up that can run only once
   (a one-time token, say) then failed. A Proxmox VM now ignores later changes to its snippet
   (`ignore_changes` on `initialization[0].user_data_file_id`), as the clouds' machines already do.
+- **A Windows machine on Google Cloud has its providers' versions.** Its module uses `random` (the
+  password) and `time` (the wait for its restart) but didn't list them in `required_providers`, so
+  Terraform took any version.
+- **A container module declares only what it uses.** On AWS and Azure, `allowed_cidr` is declared
+  when a container publishes a port, and `local.root` when a container reads a project file; an
+  environment with neither had both unused. The runner gives `allowed_cidr` as `TF_VAR_`, which
+  Terraform ignores where it isn't declared.
+
+### Security
+
+- **serde_json 1.0.157.** 1.0.154 had three advisories (RUSTSEC-2026-0649, -0650 and -0659):
+  a `RawValue` read from a map holding more than one JSON value, a nesting limit a `RawValue`
+  went around, and undefined behaviour reading a map with `bool` keys. The zip advisories'
+  ignores are gone with zip 9.
 
 ### Added
 

@@ -118,6 +118,16 @@ pub(crate) fn at_root<'a>(c: &Container<'a>) -> Option<&'a str> {
         .find(|p| folder(p) == "/")
 }
 
+/// The first volume machine `c` shares with another machine, by name: a cloud's container
+/// service shares one only through a network file system, which Isoloom doesn't write.
+pub(crate) fn shared_volume<'a>(c: &Container<'a>) -> Option<&'a str> {
+    c.plan
+        .volumes
+        .iter()
+        .find(|v| matches!(v.kind, VolumeKind::Shared { .. }))
+        .map(|v| v.name.as_str())
+}
+
 #[cfg(test)]
 mod tests {
     use super::folder;

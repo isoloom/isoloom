@@ -1,11 +1,11 @@
 //! What Container Apps can't give, refused with the reason, and the size an app gets.
 
+use isoloom_plan::Environment;
 use isoloom_plan::checks::Position;
-use isoloom_plan::{Environment, VolumeKind};
 use isoloom_spec::model::{Arch, Port, Protocol};
 
 use crate::cloud::container::Container;
-use crate::cloud::container::files::at_root;
+use crate::cloud::container::files::{at_root, shared_volume};
 
 /// The most an app of the Consumption profile has: 4 vCPUs and 8 GB, in quarters of a vCPU
 /// with twice as many GB (<https://learn.microsoft.com/azure/container-apps/containers#allocations>).
@@ -137,9 +137,9 @@ fn machine(env: &Environment, c: &Container) -> Option<String> {
             "they run with the project's files, which Isoloom doesn't bring to Container Apps",
         );
     }
-    if let Some(v) = c.plan.volumes.iter().find(|v| matches!(v.kind, VolumeKind::Shared { .. })) {
+    if let Some(v) = shared_volume(c) {
         return no(
-            &format!("shares volume `{}` with another machine", v.name),
+            &format!("shares volume `{v}` with another machine"),
             "two apps share nothing but a network file share, which Isoloom doesn't write",
         );
     }

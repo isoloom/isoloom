@@ -134,11 +134,11 @@ pub(crate) fn unpublished(env: &Environment) -> Option<String> {
 }
 
 /// The module's variables after the cloud's own: who may reach the published ports (`allowed`:
-/// when the cloud filters them by address), the run's expiry (a tag: no machine shuts itself
+/// when the cloud filters them by address, and a container publishes one), the run's expiry (a tag: no machine shuts itself
 /// down), then the values the containers read.
 fn variables(env: &Environment, base: &Base, allowed: bool) -> Vec<Variable> {
     let mut out = base.variables(env);
-    if allowed {
+    if allowed && Container::all(env).iter().any(|c| !c.plan.ports.is_empty()) {
         out.push(Variable::new("allowed_cidr", "string").describe("Who may reach the published ports, e.g. your IP/32"));
     }
     out.push(
@@ -216,12 +216,21 @@ impl CloudContainerModule {
         };
         let mut m = module::start(&(driver.usage)(&folder));
         m.block(providers::terraform(driver.requires));
-        // The module reads the project's files it places in the containers, from `local.root`.
+        // The module reads the project's files it places in the containers, from `local.root`,
+        // which it declares only when the cloud's blocks read one.
         let copy = ProjectCopy::Files;
         m.blocks(variables(env, &driver.base, driver.allowed_cidr).into_iter().map(Variable::block));
         let locals = (driver.base.provider)(env, &mut m);
-        m.blocks(instance::id_and_locals(env, locals, copy));
-        (driver.write)(env, &mut m);
+        let mut body = Module::new("");
+        (driver.write)(env, &mut body);
+        let failed = |source| crate::Error::Module {
+            target: Target::CloudContainer,
+            folder: folder.clone(),
+            source,
+        };
+        let reads = body.render().map_err(failed)?.contains("local.root");
+        m.blocks(instance::id_and_locals(env, locals, if reads { copy } else { ProjectCopy::Runner }));
+        m.append(body);
         module::file(Target::CloudContainer, &folder, m, copy)
     }
 }

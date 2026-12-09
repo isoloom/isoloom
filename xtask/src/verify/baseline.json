@@ -305,7 +305,19 @@
       "cause": "shellcheck-embedded/SC2015"
     },
     {
+      "file": "mixed-office/.isoloom/cloud-vm/aws/main.tf",
+      "validator": "shellcheck-embedded",
+      "rule": "SC1003",
+      "cause": "shellcheck-embedded/SC1003"
+    },
+    {
       "file": "mixed-office/.isoloom/cloud-vm/azure/main.tf",
+      "validator": "shellcheck-embedded",
+      "rule": "SC1003",
+      "cause": "shellcheck-embedded/SC1003"
+    },
+    {
+      "file": "mixed-office/.isoloom/cloud-vm/gcp/main.tf",
       "validator": "shellcheck-embedded",
       "rule": "SC1003",
       "cause": "shellcheck-embedded/SC1003"

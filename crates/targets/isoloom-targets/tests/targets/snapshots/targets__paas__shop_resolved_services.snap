@@ -1,6 +1,6 @@
 ---
 source: crates/targets/isoloom-targets/tests/targets/paas.rs
-expression: "serde_json::to_string_pretty(&resolved[\"services\"]).unwrap()"
+expression: "serde_json::to_string_pretty(&resolved[\"services\"])?"
 ---
 {
   "db": {
@@ -16,8 +16,10 @@ expression: "serde_json::to_string_pretty(&resolved[\"services\"]).unwrap()"
       "docker": "machine",
       "hosted": "machine",
       "cloud-docker": "machine",
+      "cloud-container": "machine",
       "kubernetes": "machine",
       "vagrant": "machine",
+      "vagrant-docker": "machine",
       "proxmox": "machine",
       "esxi": "machine",
       "cloud-vm": "managed",
@@ -58,8 +60,10 @@ expression: "serde_json::to_string_pretty(&resolved[\"services\"]).unwrap()"
       "docker": "machine",
       "hosted": "machine",
       "cloud-docker": "machine",
+      "cloud-container": "machine",
       "kubernetes": "machine",
       "vagrant": "machine",
+      "vagrant-docker": "machine",
       "proxmox": "machine",
       "esxi": "machine",
       "cloud-vm": "managed",
@@ -131,8 +135,10 @@ expression: "serde_json::to_string_pretty(&resolved[\"services\"]).unwrap()"
       "docker": "machine",
       "hosted": "machine",
       "cloud-docker": "machine",
+      "cloud-container": "machine",
       "kubernetes": "machine",
       "vagrant": "machine",
+      "vagrant-docker": "machine",
       "proxmox": "machine",
       "esxi": "machine",
       "cloud-vm": "managed",

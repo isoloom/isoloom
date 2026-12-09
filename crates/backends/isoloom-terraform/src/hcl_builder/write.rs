@@ -69,6 +69,11 @@ impl Module {
         })
     }
 
+    /// Adds `other`'s blocks and fragments after its own, leaving out `other`'s preamble.
+    pub(crate) fn append(&mut self, other: Module) {
+        self.sections.extend(other.sections);
+    }
+
     /// Adds a fixed fragment of HCL, written as it is: the project's lists a module reads
     /// (`isoloom_render::project::lists`), which the rendering layer writes as HCL text.
     pub(crate) fn fragment(&mut self, hcl: &str) {
