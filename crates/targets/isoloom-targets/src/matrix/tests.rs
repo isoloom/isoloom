@@ -132,7 +132,8 @@ fn a_refused_cell_says_which_step_refused_and_why() {
     };
     assert_eq!((lowering.code, lowering.field.as_deref()), (Code::Lowering, Some("machines.box.app.image")));
     assert!(
-        m.text().contains("✗ vagrant/*, proxmox, esxi, cloud-vm/*: lowering: an image's filesystem"),
+        m.text()
+            .contains("✗ vagrant/*, proxmox, esxi, xcp-ng, cloud-vm/*: lowering: an image's filesystem"),
         "a target's every column named once"
     );
 }
@@ -151,7 +152,7 @@ enum Sealed {
 /// can't go unexplained.
 fn sealed_by(target: Target) -> Sealed {
     match target {
-        Target::Proxmox | Target::Esxi | Target::CloudVm | Target::CloudContainer => Sealed::ByTheModule,
+        Target::Proxmox | Target::Esxi | Target::XcpNg | Target::CloudVm | Target::CloudContainer => Sealed::ByTheModule,
         Target::Docker | Target::Hosted | Target::CloudDocker | Target::VagrantDocker => {
             Sealed::AsMade("an internal Compose network: the containers have no route out")
         }
@@ -214,7 +215,7 @@ fn every_target_the_matrix_says_takes_an_offline_network_seals_it() {
     }
     assert_eq!(
         by_the_module,
-        BTreeSet::from([Target::Proxmox, Target::Esxi, Target::CloudVm, Target::CloudContainer])
+        BTreeSet::from([Target::Proxmox, Target::Esxi, Target::XcpNg, Target::CloudVm, Target::CloudContainer])
     );
 }
 
@@ -371,12 +372,18 @@ const NO_FILE_CHANGE: &[(&str, &str, &str)] = &[
     ),
     (
         "machines.*.app.steps",
+        "xcp-ng",
+        "the base's VM form already runs the steps; the patch only removes an image it doesn't use",
+    ),
+    (
+        "machines.*.app.steps",
         "cloud-vm",
         "the base's VM form already runs the steps; the patch only removes an image it doesn't use",
     ),
     ("machines.*.privileged", "vagrant", "a VM has kernel-level access already"),
     ("machines.*.privileged", "proxmox", "a VM has kernel-level access already"),
     ("machines.*.privileged", "esxi", "a VM has kernel-level access already"),
+    ("machines.*.privileged", "xcp-ng", "a VM has kernel-level access already"),
     ("machines.*.privileged", "cloud-vm", "a VM has kernel-level access already"),
     (
         "networks.*.ipv6",
@@ -410,6 +417,11 @@ const NO_FILE_CHANGE: &[(&str, &str, &str)] = &[
     ),
     (
         "machines.*.command",
+        "xcp-ng",
+        "the row without a command only drops the base's image, which the VM form doesn't use",
+    ),
+    (
+        "machines.*.command",
         "cloud-vm",
         "the row without a command only drops the base's image, which the VM form doesn't use",
     ),
@@ -426,6 +438,11 @@ const NO_FILE_CHANGE: &[(&str, &str, &str)] = &[
     (
         "machines.*.ports.*.protocol = udp",
         "esxi",
+        "a VM's port that isn't published needs nothing written: the machine listens on its network as it runs",
+    ),
+    (
+        "machines.*.ports.*.protocol = udp",
+        "xcp-ng",
         "a VM's port that isn't published needs nothing written: the machine listens on its network as it runs",
     ),
     (

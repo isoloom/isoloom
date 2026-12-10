@@ -55,6 +55,10 @@ pub fn of(target: Target) -> Validated {
         ),
         Target::Proxmox => ("a Terraform module for Proxmox VE", &TERRAFORM),
         Target::Esxi => ("a Terraform module for a standalone ESXi host", &TERRAFORM),
+        // No `terraform test`: the host's storage repository and networks are looked up through the
+        // provider's `data_items`, a nested list Terraform's mocks can't fill, so no mocked plan
+        // gets past them.
+        Target::XcpNg => ("a Terraform module for an XCP-ng host, through its API", &TERRAFORM[..2]),
         Target::CloudVm => ("a Terraform module per cloud", &TERRAFORM),
         Target::External => ("an Ansible inventory and playbook for hosts that exist", &["ansible-lint"]),
     };
@@ -87,7 +91,9 @@ pub fn variants(target: Target) -> Vec<&'static str> {
         Target::Vagrant => VAGRANT_PROVIDERS.to_vec(),
         Target::CloudVm | Target::CloudDocker => isoloom_terraform::Cloud::ALL.iter().map(|c| c.id()).collect(),
         Target::CloudContainer => isoloom_terraform::CLOUD_CONTAINER_CLOUDS.iter().map(|c| c.id()).collect(),
-        Target::Docker | Target::Hosted | Target::VagrantDocker | Target::Kubernetes | Target::Proxmox | Target::Esxi | Target::External => Vec::new(),
+        Target::Docker | Target::Hosted | Target::VagrantDocker | Target::Kubernetes | Target::Proxmox | Target::Esxi | Target::XcpNg | Target::External => {
+            Vec::new()
+        }
     }
 }
 

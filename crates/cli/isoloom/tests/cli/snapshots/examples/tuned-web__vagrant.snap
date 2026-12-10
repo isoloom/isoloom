@@ -116,6 +116,7 @@ crash.*.log
       "vagrant",
       "proxmox",
       "esxi",
+      "xcp-ng",
       "cloud-vm"
     ],
     "generated": [
@@ -124,7 +125,8 @@ crash.*.log
       "cloud-vm"
     ],
     "refused": {
-      "esxi": "machine `web` asks for a virtual TPM (`hardware.tpm: required`), which this target doesn't give (`isoloom matrix` lists the targets that do)"
+      "esxi": "machine `web` asks for a virtual TPM (`hardware.tpm: required`), which this target doesn't give (`isoloom matrix` lists the targets that do)",
+      "xcp-ng": "machine `web` has data disks (`disks`), which this target can't attach"
     },
     "not_possible": {
       "docker": "machines.web.hardware.tpm: only a VM gives it: a container has no kernel or firmware of its own",

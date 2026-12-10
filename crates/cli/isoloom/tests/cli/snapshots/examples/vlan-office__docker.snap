@@ -1158,6 +1158,7 @@ volumes:
       "vagrant-docker",
       "proxmox",
       "esxi",
+      "xcp-ng",
       "cloud-vm"
     ],
     "generated": [
@@ -1169,6 +1170,7 @@ volumes:
       "vagrant-docker",
       "proxmox",
       "esxi",
+      "xcp-ng",
       "cloud-vm"
     ],
     "refused": {

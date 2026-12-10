@@ -5,7 +5,7 @@
 
 use crate::testing::{example, example_names, ids};
 
-const ALL: [&str; 10] = [
+const ALL: [&str; 11] = [
     "docker",
     "hosted",
     "cloud-docker",
@@ -15,6 +15,7 @@ const ALL: [&str; 10] = [
     "vagrant-docker",
     "proxmox",
     "esxi",
+    "xcp-ng",
     "cloud-vm",
 ];
 
@@ -45,7 +46,7 @@ fn a_lab_with_both_forms_on_every_machine_runs_everywhere() {
 fn a_windows_domain_is_vm_only_even_with_one_container_ready_machine() {
     let lab = example("corp-ad-basics").unwrap();
     // web01 could be a container, but dc01 and ws01 can't: VMs.
-    assert_eq!(ids(lab.possible()), ["vagrant", "proxmox", "esxi", "cloud-vm"]);
+    assert_eq!(ids(lab.possible()), ["vagrant", "proxmox", "esxi", "xcp-ng", "cloud-vm"]);
     let t = isoloom_spec::totals(&lab.spec());
     // dc01 and the two workstations (`count: 2`) at 4 GB, web01 and the access machine at 1 GB.
     assert_eq!((t.machines, t.memory_mb), (5, 4096 * 3 + 1024 * 2));

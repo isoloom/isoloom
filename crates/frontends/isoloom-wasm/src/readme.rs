@@ -31,6 +31,7 @@ fn what(target: Target) -> &'static str {
         Target::VagrantDocker => "Docker on one VM Vagrant builds: on this computer, or on an ESXi host",
         Target::Proxmox => "one VM per machine on a Proxmox server (Terraform)",
         Target::Esxi => "one VM per machine on an ESXi host (Terraform)",
+        Target::XcpNg => "one VM per machine on an XCP-ng host (Terraform)",
         Target::CloudVm => "one cloud VM per machine (Terraform), a folder per cloud",
         Target::External => "machines that already exist, set up over SSH (Ansible)",
     }

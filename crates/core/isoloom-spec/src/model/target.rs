@@ -26,6 +26,9 @@ pub enum Target {
     Proxmox,
     /// One VM per machine on the user's standalone ESXi host (Terraform, no vCenter).
     Esxi,
+    /// One VM per machine on the user's XCP-ng host, reached through its own API (XAPI), with
+    /// no Xen Orchestra.
+    XcpNg,
     /// One cloud VM per machine.
     CloudVm,
     /// Machines that already exist, reached over SSH at the addresses the spec gives
@@ -35,7 +38,7 @@ pub enum Target {
 
 impl Target {
     /// Every target, in the order they are listed (`isoloom targets`, the snapshot).
-    pub const ALL: [Target; 11] = [
+    pub const ALL: [Target; 12] = [
         Target::Docker,
         Target::Hosted,
         Target::CloudDocker,
@@ -45,6 +48,7 @@ impl Target {
         Target::VagrantDocker,
         Target::Proxmox,
         Target::Esxi,
+        Target::XcpNg,
         Target::CloudVm,
         Target::External,
     ];
@@ -54,7 +58,7 @@ impl Target {
     pub fn needs(self) -> Shape {
         match self {
             Target::Docker | Target::Hosted | Target::CloudDocker | Target::VagrantDocker | Target::CloudContainer | Target::Kubernetes => Shape::Docker,
-            Target::Vagrant | Target::Esxi | Target::CloudVm => Shape::Vm,
+            Target::Vagrant | Target::Esxi | Target::XcpNg | Target::CloudVm => Shape::Vm,
             Target::Proxmox => Shape::VmOrLxc,
             Target::External => Shape::External,
         }
@@ -73,6 +77,7 @@ impl Target {
             Target::VagrantDocker => "vagrant-docker",
             Target::Proxmox => "proxmox",
             Target::Esxi => "esxi",
+            Target::XcpNg => "xcp-ng",
             Target::CloudVm => "cloud-vm",
             Target::External => "external",
         }

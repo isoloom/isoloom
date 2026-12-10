@@ -1902,7 +1902,7 @@ Networks by name: an existing bridge.
 
 ### `overrides.proxmox.networks.*.external`
 
-Its name on the target (a Proxmox bridge, an ESXi port group): the machines join it, and Isoloom never creates or removes it.
+Its name on the target (a Proxmox bridge, an ESXi port group, an XCP-ng network's name label): the machines join it, and Isoloom never creates or removes it.
 
 - **Type:** string
 
@@ -1920,7 +1920,25 @@ Networks by name: an existing port group.
 
 ### `overrides.esxi.networks.*.external`
 
-Its name on the target (a Proxmox bridge, an ESXi port group): the machines join it, and Isoloom never creates or removes it.
+Its name on the target (a Proxmox bridge, an ESXi port group, an XCP-ng network's name label): the machines join it, and Isoloom never creates or removes it.
+
+- **Type:** string
+
+### `overrides.xcp-ng`
+
+The `xcp-ng` target.
+
+- **Type:** mapping
+
+### `overrides.xcp-ng.networks`
+
+Networks by name: an existing network of the host (its name label).
+
+- **Type:** map of name to mapping
+
+### `overrides.xcp-ng.networks.*.external`
+
+Its name on the target (a Proxmox bridge, an ESXi port group, an XCP-ng network's name label): the machines join it, and Isoloom never creates or removes it.
 
 - **Type:** string
 

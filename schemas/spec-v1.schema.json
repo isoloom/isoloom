@@ -3541,6 +3541,10 @@
           "description": "The `esxi` target.",
           "$ref": "#/$defs/EsxiOverrides"
         },
+        "xcp-ng": {
+          "description": "The `xcp-ng` target.",
+          "$ref": "#/$defs/XcpNgOverrides"
+        },
         "aws": {
           "description": "`cloud-vm` on AWS.",
           "$ref": "#/$defs/CloudOverrides"
@@ -3856,7 +3860,7 @@
       "properties": {
         "external": {
           "type": "string",
-          "description": "Its name on the target (a Proxmox bridge, an ESXi port group): the machines join it, and\nIsoloom never creates or removes it."
+          "description": "Its name on the target (a Proxmox bridge, an ESXi port group, an XCP-ng network's name\nlabel): the machines join it, and Isoloom never creates or removes it."
         }
       },
       "required": [
@@ -3877,6 +3881,20 @@
         }
       },
       "description": "On ESXi."
+    },
+    "XcpNgOverrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "networks": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ExternalNetwork"
+          },
+          "description": "Networks by name: an existing network of the host (its name label)."
+        }
+      },
+      "description": "On XCP-ng."
     },
     "CloudOverrides": {
       "type": "object",
@@ -4041,6 +4059,11 @@
           "type": "string",
           "const": "esxi",
           "description": "One VM per machine on the user's standalone ESXi host (Terraform, no vCenter)."
+        },
+        {
+          "type": "string",
+          "const": "xcp-ng",
+          "description": "One VM per machine on the user's XCP-ng host, reached through its own API (XAPI), with\nno Xen Orchestra."
         },
         {
           "type": "string",
