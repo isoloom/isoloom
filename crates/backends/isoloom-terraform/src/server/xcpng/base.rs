@@ -69,7 +69,7 @@ pub(super) fn variables(env: &Environment) -> Vec<Variable> {
             .describe("The key the host lets root in with over SSH (a path, ~ allowed), for the networks, images and seeds its control domain makes: empty, ssh_private_key_file"),
         s("sr_name").default(string("Local storage")).describe("The storage repository the VMs' disks go to, by its name label"),
         s("uplink_network")
-            .default(string("Pool-wide network associated with eth0"))
+            .default(string("Pool-wide network 0"))
             .describe("The host's network the router reaches the internet through (DHCP), by its name label"),
         server::slot_variable(
             MAX_SLOT,

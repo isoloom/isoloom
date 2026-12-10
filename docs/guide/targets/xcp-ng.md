@@ -17,8 +17,9 @@ waits for every machine's set-up and seals the `internet: false` networks.
   `xcpng_ssh_private_key_file` names.
 - Terraform 1.6 or later and an OpenSSH client on the machine that runs Terraform.
 - A storage repository for the disks (`sr_name`, default `Local storage`) and a host network with
-  DHCP and the internet for the router's uplink (`uplink_network`, default
-  `Pool-wide network associated with eth0`).
+  DHCP and the internet for the router's uplink (`uplink_network`, default `Pool-wide network 0`,
+  the network an XCP-ng 8.3 install makes on its first interface). `xe network-list` lists the
+  host's names.
 - The host reaches the images' URLs. Debian 12's cloud image is the default, pinned to a dated
   build; any other OS needs an entry in `images`: a `.tar.xz` holding `disk.raw`, with
   cloud-init, and its SHA-512.
