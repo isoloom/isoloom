@@ -258,7 +258,7 @@ variable "sr_name" {
 
 variable "uplink_network" {
   type        = string
-  default     = "Pool-wide network associated with eth0"
+  default     = "Pool-wide network 0"
   description = "The host's network the router reaches the internet through (DHCP), by its name label"
 }
 
