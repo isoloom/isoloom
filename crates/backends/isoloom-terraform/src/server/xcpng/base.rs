@@ -13,7 +13,7 @@ use super::{SERVICE_OS, default_image};
 use crate::machine::credentials;
 use crate::module::providers;
 use crate::module::variable::{self, Variable};
-use crate::server::{self, user};
+use crate::server;
 
 /// The highest slot: it names the environment's networks, disks and VMs on the host, and is the
 /// fourth byte of the VMs' MACs.
@@ -44,11 +44,7 @@ pub(super) fn blocks(env: &Environment, module: &mut Module) {
 
 /// The OSes the module deploys, the router's and the controller's among them, sorted.
 pub(super) fn oses(env: &Environment) -> Vec<&str> {
-    let mut all: Vec<&str> = env.vms().map(|vm| vm.os).collect();
-    all.push(SERVICE_OS);
-    all.sort_unstable();
-    all.dedup();
-    all
+    server::oses(env, SERVICE_OS)
 }
 
 /// The module's variables, the values a runner passes at launch among them.
@@ -154,7 +150,6 @@ fn uuid_of(source: &str) -> Expression {
 /// key (the controller adds its own when the machine is set up), the storage repository and
 /// uplink network found, and the key the host lets root in with.
 fn locals() -> Block {
-    let user = user(list([reference("var.ssh_public_key")]));
     let host_key = call(
         "pathexpand",
         [conditional(
@@ -163,15 +158,7 @@ fn locals() -> Block {
             reference("var.xcpng_ssh_private_key_file"),
         )],
     );
-    Block::builder("locals")
-        .add_attribute((
-            "root",
-            call(
-                "abspath",
-                [Template::new().with_expr(reference("path.module")).with_text("/../..").into_expression()],
-            ),
-        ))
-        .add_attribute(("users", list([user])))
+    server::host_locals()
         .add_attribute(("sr", uuid_of("data.xenserver_sr.isoloom")))
         .add_attribute(("uplink", uuid_of("data.xenserver_network.uplink")))
         .add_attribute(("host_key", host_key))

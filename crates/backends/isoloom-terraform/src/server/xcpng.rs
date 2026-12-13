@@ -45,14 +45,12 @@ mod networks;
 mod router;
 
 use isoloom_plan::{Capabilities, Environment, Feature, Vm};
-use isoloom_render::Error as RenderError;
-use isoloom_render::backend::{Backend, Files};
 use isoloom_spec::images::is_windows;
 use isoloom_spec::model::Target;
 
 use super::Parts;
 use crate::limits::Limits;
-use crate::module::{ProjectCopy, Usage};
+use crate::module::Usage;
 use crate::server::PinnedImage;
 
 /// The OS of the router and the controller.
@@ -106,65 +104,35 @@ fn refusal(env: &Environment) -> Option<String> {
                 .map(|(name, os)| format!("machine `{name}`: no XCP-ng image for `{os}` (Debian 12 and 13, from Debian's cloud images)"))
         })
         .or_else(|| boot::refusal(env))
-        .or_else(|| interfaces(env))
+        .or_else(|| super::interfaces_refusal(env, "an XCP-ng VM", MAX_NICS))
         .or_else(|| super::secrets_refusal(env))
-}
-
-/// Why a VM would have more interfaces than XCP-ng gives it, if one would: the router needs one
-/// per network and its uplink, a machine one per network it joins, outside ones included.
-fn interfaces(env: &Environment) -> Option<String> {
-    if env.networks.len() >= MAX_NICS {
-        return Some(format!(
-            "{} networks: an XCP-ng VM has at most {MAX_NICS} network interfaces, and the router needs one per network and its uplink",
-            env.networks.len()
-        ));
-    }
-    env.vms()
-        .find(|Vm { plan: mp, .. }| mp.addresses.len() + mp.outside.len() > MAX_NICS)
-        .map(|Vm { name, .. }| format!("machine `{name}`: an XCP-ng VM has at most {MAX_NICS} network interfaces"))
 }
 
 /// The `xcp-ng` backend.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub struct XcpNgBackend;
 
-impl Backend for XcpNgBackend {
-    fn target(&self) -> Target {
-        Target::XcpNg
-    }
-
-    /// What a server target gives (`crate::server::features`), but a bridged network and data
-    /// disks: an outside network is an existing one of the host, and a VM's disks are its own
-    /// and its seed's. The rest (own images, TPM, GPUs, nesting, rate limits) is refused.
-    fn capabilities(&self) -> Capabilities {
-        Capabilities::of(super::features().filter(|f| !matches!(f, Feature::BridgedNetworks | Feature::DataDisks | Feature::RawDisks)))
-    }
-
-    fn render(&self, env: &Environment) -> std::result::Result<Files, RenderError> {
-        PARTS.render(&self.capabilities(), env)
-    }
-
-    fn refusal(&self, env: &Environment) -> Option<String> {
-        PARTS.refusal(&self.capabilities(), env)
-    }
+/// What a server target gives (`crate::server::features`), but a bridged network and data
+/// disks: an outside network is an existing one of the host, and a VM's disks are its own
+/// and its seed's. The rest (own images, TPM, GPUs, nesting, rate limits) is refused.
+fn capabilities() -> Capabilities {
+    Capabilities::of(super::features().filter(|f| !matches!(f, Feature::BridgedNetworks | Feature::DataDisks | Feature::RawDisks)))
 }
+
+super::backend!(XcpNgBackend, PARTS, capabilities);
 
 /// The module: its base (settings, networks, images), the router, the machines, the controller,
 /// the outputs.
-const PARTS: Parts = Parts {
-    target: Target::XcpNg,
+const PARTS: Parts = Parts::archived(
+    Target::XcpNg,
     refusal,
-    usage: |folder| Usage {
+    |folder| Usage {
         before: "# Needs:  the XCP-ng host lets ssh_public_key in as root over SSH (its control domain sets up the networks, images and seeds)\n# Auth:   export TF_VAR_xcpng_password=<password> (from the environment: never on a command line)\n",
         apply: " -var xcpng_host=<host>",
         ..Usage::with_key(folder, "")
     },
-    copy: ProjectCopy::Archive,
-    base: base::blocks,
-    router: router::blocks,
-    guests: machines::guests,
-    outputs: router::outputs,
-};
+    [base::blocks, router::blocks, machines::guests, router::outputs],
+);
 
 #[cfg(test)]
 mod tests;
