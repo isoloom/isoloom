@@ -5,65 +5,19 @@
 //! service on Windows: the metadata holds the VM's name and its network configuration (each
 //! interface found by its MAC), the user data its set-up.
 
-use crate::hcl_builder::{Block, Expression, boolean, call, entry, list, number, object, reference, string};
+use crate::hcl_builder::{Block, Expression, call, entry, list, number, object, reference, string};
 
 use crate::module::resource;
+use crate::server::guest::Guest as Vm;
 use crate::server::slotted;
 
-/// One network interface.
-#[derive(Debug, Clone)]
-pub(super) struct Nic {
-    /// The port group's name.
-    pub(super) port_group: Expression,
-    /// Its addresses with their prefix length (`10.0.0.10/24`), or DHCP when there is none.
-    pub(super) addresses: Vec<String>,
-    /// The default route through this interface.
-    pub(super) gateway: Option<String>,
-    /// The network's MTU, when it sets one.
-    pub(super) mtu: Option<u16>,
-    /// With DHCP: whether the LAN's routes are taken (its default route among them).
-    pub(super) dhcp_routes: bool,
-}
-
-impl Nic {
-    /// An interface on `port_group` at `address` (DHCP when `None`), with no route of its own
-    /// and the default MTU.
-    pub(super) fn at(port_group: Expression, address: Option<String>) -> Nic {
-        Nic {
-            port_group,
-            addresses: address.into_iter().collect(),
-            gateway: None,
-            mtu: None,
-            dhcp_routes: true,
-        }
-    }
-}
-
-/// A VM, as the module writes it.
+/// A VM, as the module writes it: its OVA the key of its OS in `images`, VMware Tools reporting
+/// the address the provider waits for, its firmware (`bios` or `efi`) its OVA's unless the
+/// machine sets it.
 #[derive(Debug, Clone)]
 pub(super) struct Guest {
-    /// Its resource name.
-    pub(super) id: String,
-    /// Its name on the host, after `iso<slot>-`, and its host name.
-    pub(super) name: String,
-    /// Its position among the environment's VMs: the fifth byte of its MACs.
-    pub(super) index: u64,
-    /// Its OS (the key of its OVA in `images`).
-    pub(super) os: String,
-    /// Its CPUs, memory and disk.
-    pub(super) size: isoloom_spec::MachineSize,
-    /// Its interfaces, in order.
-    pub(super) nics: Vec<Nic>,
-    /// Its resolvers and search domain, on its first interface.
-    pub(super) dns: GuestDns,
-    /// Its user data: a `#cloud-config` document, or a cloudbase-init script on Windows.
-    pub(super) user_data: Expression,
-    /// How long the provider waits for VMware Tools to report an address, when it should.
-    pub(super) wait_for_address: Option<u64>,
-    /// What it waits for.
-    pub(super) depends_on: Vec<Expression>,
-    /// Its firmware (`bios` or `efi`), when the machine sets it; else its OVA's.
-    pub(super) firmware: Option<&'static str>,
+    /// What every VM of a host has.
+    pub(super) vm: Vm,
     /// Its guest OS type, when its OVA's isn't kept (Windows).
     pub(super) guestos: Option<&'static str>,
     /// Its data disks' `esxi_virtual_disk` ids, attached in order from slot 0:1.
@@ -88,15 +42,6 @@ fn mac(index: u64, nic: u64) -> Expression {
     call("format", [string("00:50:56:%02x:%02x:%02x"), reference("var.slot"), number(index), number(nic)])
 }
 
-/// A guest's resolvers and search domain, on its first interface.
-#[derive(Debug, Clone, Default)]
-pub(super) struct GuestDns {
-    /// The resolvers it asks.
-    pub(super) servers: Vec<String>,
-    /// Its search domain, when it has one.
-    pub(super) search: Option<String>,
-}
-
 impl Guest {
     /// The `esxi_guest` block.
     pub(super) fn block(self, env_name: &str) -> Block {
@@ -104,37 +49,37 @@ impl Guest {
             cpus,
             memory_mb: memory,
             disk_gb: disk,
-        } = self.size;
+        } = self.vm.size;
         let encoded = |e: Expression| call("base64encode", [e]);
         let guestinfo = object([
             ("metadata", encoded(call("yamlencode", [self.metadata()]))),
             ("metadata.encoding", string("base64")),
-            ("userdata", encoded(self.user_data.clone())),
+            ("userdata", encoded(self.vm.user_data.clone())),
             ("userdata.encoding", string("base64")),
         ]);
-        let mut b = resource("esxi_guest", &self.id)
-            .add_attribute(("guest_name", slotted(&format!("-{}", self.name))))
+        let mut b = resource("esxi_guest", &self.vm.id)
+            .add_attribute(("guest_name", slotted(&format!("-{}", self.vm.name))))
             .add_attribute(("notes", string(format!("isoloom: {env_name}"))))
             .add_attribute(("disk_store", reference("var.disk_store")))
-            .add_attribute(("ovf_source", entry(reference("var.images"), self.os.as_str())))
+            .add_attribute(("ovf_source", entry(reference("var.images"), self.vm.os.as_str())))
             .add_attribute(("numvcpus", string(cpus.to_string())))
             .add_attribute(("memsize", string(memory.to_string())))
             .add_attribute(("boot_disk_size", string(disk.to_string())))
             .add_attribute(("power", string("on")));
-        if let Some(f) = self.firmware {
+        if let Some(f) = self.vm.firmware {
             b = b.add_attribute(("boot_firmware", string(f)));
         }
         if let Some(g) = self.guestos {
             b = b.add_attribute(("guestos", string(g)));
         }
-        if let Some(secs) = self.wait_for_address {
+        if let Some(secs) = self.vm.wait_for_address {
             b = b.add_attribute(("guest_startup_timeout", number(secs)));
         }
-        for (i, nic) in (0..).zip(&self.nics) {
+        for (i, nic) in (0..).zip(&self.vm.nics) {
             b = b.add_block(
                 Block::builder("network_interfaces")
-                    .add_attribute(("virtual_network", nic.port_group.clone()))
-                    .add_attribute(("mac_address", mac(self.index, i)))
+                    .add_attribute(("virtual_network", nic.network.clone()))
+                    .add_attribute(("mac_address", mac(self.vm.index, i)))
                     .add_attribute(("nic_type", string("vmxnet3")))
                     .build(),
             );
@@ -151,50 +96,18 @@ impl Guest {
         if let Some(lifecycle) = self.lifecycle {
             b = b.add_block(lifecycle);
         }
-        b.add_attribute(("depends_on", list(self.depends_on))).build()
+        b.add_attribute(("depends_on", list(self.vm.depends_on))).build()
     }
 
     /// The metadata: its instance id and host name, and its network configuration (version 2),
     /// each interface matched by its MAC.
     fn metadata(&self) -> Expression {
-        let ethernets = (0..).zip(&self.nics).map(|(i, nic)| (format!("nic{i}"), self.ethernet(i, nic)));
-        let network = object([("version", number(2)), ("ethernets", object(ethernets))]);
+        let vm = &self.vm;
+        let network = vm.network(|i, nic| vm.ethernet(i, nic, vec![("match", object([("macaddress", mac(vm.index, i))]))], self.windows));
         object([
-            ("instance-id", slotted(&format!("-{}", self.name))),
-            ("local-hostname", string(self.name.as_str())),
+            ("instance-id", slotted(&format!("-{}", vm.name))),
+            ("local-hostname", string(vm.name.as_str())),
             ("network", network),
         ])
-    }
-
-    /// Interface `i`'s network configuration: its addresses (or DHCP), its default route (as
-    /// `gateway4` on Windows, the form cloudbase-init reads), its MTU, and the resolvers on the
-    /// first.
-    fn ethernet(&self, i: u64, nic: &Nic) -> Expression {
-        let mut items = vec![("match", object([("macaddress", mac(self.index, i))]))];
-        if nic.addresses.is_empty() {
-            items.push(("dhcp4", boolean(true)));
-            if !nic.dhcp_routes {
-                items.push(("dhcp4-overrides", object([("use-routes", boolean(false))])));
-            }
-        } else {
-            items.push(("addresses", list(nic.addresses.iter().map(|a| string(a.as_str())))));
-        }
-        match (&nic.gateway, self.windows) {
-            (Some(g), true) => items.push(("gateway4", string(g.as_str()))),
-            (Some(g), false) => {
-                let route = object([("to", string("0.0.0.0/0")), ("via", string(g.as_str()))]);
-                items.push(("routes", list([route])));
-            }
-            (None, _) => {}
-        }
-        if let Some(mtu) = nic.mtu {
-            items.push(("mtu", number(mtu.into())));
-        }
-        if i == 0 && !self.dns.servers.is_empty() {
-            let mut ns = vec![("addresses", list(self.dns.servers.iter().map(|s| string(s.as_str()))))];
-            ns.extend(self.dns.search.as_ref().map(|d| ("search", list([string(d.as_str())]))));
-            items.push(("nameservers", object(ns)));
-        }
-        object(items)
     }
 }

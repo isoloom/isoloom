@@ -10,73 +10,8 @@ use crate::hcl_builder::{Block, Expression, Module, boolean, call, list, number,
 
 use super::host;
 use crate::module::resource;
+use crate::server::guest::Guest;
 use crate::server::slotted;
-
-/// One network interface.
-#[derive(Debug, Clone)]
-pub(super) struct Nic {
-    /// The network's UUID.
-    pub(super) network: Expression,
-    /// Its addresses with their prefix length (`10.0.0.10/24`), or DHCP when there is none.
-    pub(super) addresses: Vec<String>,
-    /// The default route through this interface.
-    pub(super) gateway: Option<String>,
-    /// The network's MTU, when it sets one.
-    pub(super) mtu: Option<u16>,
-    /// With DHCP: whether the LAN's routes are taken (its default route among them).
-    pub(super) dhcp_routes: bool,
-}
-
-impl Nic {
-    /// An interface on `network` at `address` (DHCP when `None`), with no route of its own and
-    /// the default MTU.
-    pub(super) fn at(network: Expression, address: Option<String>) -> Nic {
-        Nic {
-            network,
-            addresses: address.into_iter().collect(),
-            gateway: None,
-            mtu: None,
-            dhcp_routes: true,
-        }
-    }
-}
-
-/// A guest's resolvers and search domain, on its first interface.
-#[derive(Debug, Clone, Default)]
-pub(super) struct GuestDns {
-    /// The resolvers it asks.
-    pub(super) servers: Vec<String>,
-    /// Its search domain, when it has one.
-    pub(super) search: Option<String>,
-}
-
-/// A VM, as the module writes it.
-#[derive(Debug, Clone)]
-pub(super) struct Guest {
-    /// Its resource name.
-    pub(super) id: String,
-    /// Its name on the host, after `iso<slot>-`, and its host name.
-    pub(super) name: String,
-    /// Its position among the environment's VMs: the fifth byte of its MACs.
-    pub(super) index: u64,
-    /// Its OS (the key of its image in `images`).
-    pub(super) os: String,
-    /// Its CPUs, memory and disk.
-    pub(super) size: isoloom_spec::MachineSize,
-    /// Its interfaces, in order.
-    pub(super) nics: Vec<Nic>,
-    /// Its resolvers and search domain, on its first interface.
-    pub(super) dns: GuestDns,
-    /// Its user data: a `#cloud-config` document.
-    pub(super) user_data: Expression,
-    /// How long the provider waits for the address it reports (the router's), when it should:
-    /// the provider starts it then. Else the host starts it.
-    pub(super) wait_for_address: Option<u64>,
-    /// What it waits for.
-    pub(super) depends_on: Vec<Expression>,
-    /// Its firmware (`bios` or `uefi`), when the machine sets it.
-    pub(super) firmware: Option<&'static str>,
-}
 
 /// A MiB, in bytes.
 const MIB: u64 = 1024 * 1024;
@@ -149,40 +84,15 @@ impl Guest {
             ("instance-id", slotted(&format!("-{}", self.name))),
             ("local-hostname", string(self.name.as_str())),
         ]);
-        let ethernets = (0..).zip(&self.nics).map(|(i, nic)| (format!("nic{i}"), self.ethernet(i, nic)));
-        let network = object([("version", number(2)), ("ethernets", object(ethernets))]);
+        let network = self.network(|i, nic| {
+            let found = vec![("match", object([("macaddress", mac(self.index, i))])), ("set-name", string(format!("eth{i}")))];
+            self.ethernet(i, nic, found, false)
+        });
         vec![
             ("meta-data", call("yamlencode", [meta])),
             ("network-config", call("yamlencode", [network])),
             ("user-data", self.user_data.clone()),
         ]
-    }
-
-    /// Interface `i`'s network configuration: its addresses (or DHCP), its default route, its MTU,
-    /// and the resolvers on the first.
-    fn ethernet(&self, i: u64, nic: &Nic) -> Expression {
-        let mut items = vec![("match", object([("macaddress", mac(self.index, i))])), ("set-name", string(format!("eth{i}")))];
-        if nic.addresses.is_empty() {
-            items.push(("dhcp4", boolean(true)));
-            if !nic.dhcp_routes {
-                items.push(("dhcp4-overrides", object([("use-routes", boolean(false))])));
-            }
-        } else {
-            items.push(("addresses", list(nic.addresses.iter().map(|a| string(a.as_str())))));
-        }
-        if let Some(g) = &nic.gateway {
-            let route = object([("to", string("0.0.0.0/0")), ("via", string(g.as_str()))]);
-            items.push(("routes", list([route])));
-        }
-        if let Some(mtu) = nic.mtu {
-            items.push(("mtu", number(mtu.into())));
-        }
-        if i == 0 && !self.dns.servers.is_empty() {
-            let mut ns = vec![("addresses", list(self.dns.servers.iter().map(|s| string(s.as_str()))))];
-            ns.extend(self.dns.search.as_ref().map(|d| ("search", list([string(d.as_str())]))));
-            items.push(("nameservers", object(ns)));
-        }
-        object(items)
     }
 }
 

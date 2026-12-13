@@ -1,8 +1,9 @@
-//! A machine's own boot (`vm.boot`) on a server: Proxmox and ESXi boot the VM's disk through
+//! A machine's own boot (`vm.boot`) on a server: Proxmox, ESXi and XCP-ng boot the VM's disk through
 //! their own firmware, so the fields that boot it from files of the host are refused on both,
 //! and each refuses what else it has no setting for (`proxmox::boot`, `esxi::boot`).
 
-use isoloom_spec::model::{Boot, BootDevice};
+use isoloom_plan::{Environment, MachinePlan, Vm};
+use isoloom_spec::model::{Boot, BootDevice, Firmware};
 
 /// A field of `vm.boot` a server may have no setting for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -65,4 +66,26 @@ impl Field {
 /// The first of `fields` the machine's boot sets, by its name.
 pub(crate) fn first_set(b: &Boot, fields: impl IntoIterator<Item = Field>) -> Option<&'static str> {
     fields.into_iter().find(|f| f.is_set(b)).map(Field::name)
+}
+
+/// Why `host`, which boots a VM's disk through its own firmware and nothing else (its setting:
+/// `setting`), can't boot a machine its own way, if it can't: the first field it has no setting
+/// for.
+pub(crate) fn firmware_only(env: &Environment, host: &str, setting: &str) -> Option<String> {
+    env.vms().find_map(|Vm { name, plan: mp, .. }| {
+        let b = mp.boot.as_ref()?;
+        let field = first_set(b, HOST_FILES.into_iter().chain([Field::FirmwareFormat, Field::Order, Field::Network]))?;
+        Some(format!(
+            "machine `{name}` sets `hardware.boot.{field}`: {host} boots the VM's disk through its own firmware (`firmware` applies, as `{setting}`); Vagrant's libvirt provider boots it"
+        ))
+    })
+}
+
+/// The VM's firmware setting, when the machine sets its firmware: `bios`, or `uefi` (the host's
+/// word for UEFI).
+pub(crate) fn firmware(mp: &MachinePlan, uefi: &'static str) -> Option<&'static str> {
+    Some(match mp.boot.as_ref()?.firmware? {
+        Firmware::Bios => "bios",
+        Firmware::Uefi => uefi,
+    })
 }

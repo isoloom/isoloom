@@ -94,6 +94,7 @@ fn a_spec_of_services_alone_runs_and_publishes_them() {
             "vagrant-docker",
             "proxmox",
             "esxi",
+            "xcp-ng",
             "cloud-vm",
             "external"
         ]

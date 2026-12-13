@@ -11,16 +11,12 @@
 use crate::hcl_builder::{BinaryOperator, Block, Module, Template, binary, reference, string};
 use isoloom_plan::Environment;
 use isoloom_spec::model::Target;
-use isoloom_spec::net::IPV6_PREFIX;
 
 use super::SERVICE_OS;
-use super::guest::{Guest, GuestDns, Nic};
-use super::machines;
+use super::networks::uuid;
 use crate::machine::cloud_init::file;
-use crate::server::router::{NAME, Platform};
-
-/// The router's place among the VMs (the controller is next, then the machines).
-pub(super) const INDEX: u64 = 0;
+use crate::server::guest::{Guest, router_nics};
+use crate::server::router::Platform;
 
 /// How long the provider waits for the router's uplink address: its first boot installs
 /// xenstore's tools before it reports it.
@@ -35,7 +31,7 @@ const REPORT: &str = "/usr/local/sbin/isoloom-report-address";
 const REPORT_SCRIPT: &str = r#"#!/bin/sh
 # Each interface's address, as a Xen guest agent reports it: XAPI reads it from xenstore.
 address() { ip -4 -o addr show dev "$1" scope global | awk '{print $4}' | cut -d/ -f1 | head -n 1; }
-for i in $(seq 1 60); do
+for _ in $(seq 1 60); do
   [ -n "$(address eth0)" ] && break
   sleep 2
 done
@@ -69,31 +65,8 @@ pub(super) fn blocks(env: &Environment, module: &mut Module) {
         ..Platform::default()
     };
     let config = crate::server::router::cloud_config(env, platform);
-    let mut nics = vec![Nic::at(reference("local.uplink"), None)];
-    nics.extend(env.networks.iter().map(|(net, plan)| {
-        let len = plan.cidr.prefix();
-        let mut nic = machines::nic(env, net, format!("{}/{len}", env.block(net).router()), false);
-        // An IPv6 network's router address too: the machines' IPv6 routes go through it.
-        nic.addresses.extend(env.router6_on(net).map(|a| format!("{a}/{IPV6_PREFIX}")));
-        nic
-    }));
-    let guest = Guest {
-        id: "isoloom_router".to_owned(),
-        name: NAME.to_owned(),
-        index: INDEX,
-        os: SERVICE_OS.to_owned(),
-        size: isoloom_spec::MachineSize {
-            cpus: 1,
-            memory_mb: 512,
-            disk_gb: 10,
-        },
-        nics,
-        dns: GuestDns::default(),
-        user_data: config.document(),
-        wait_for_address: Some(ADDRESS_WAIT_SECS),
-        depends_on: Vec::new(),
-        firmware: None,
-    };
+    let nics = router_nics(env, reference("local.uplink"), uuid);
+    let guest = Guest::router(SERVICE_OS, nics, config.document(), ADDRESS_WAIT_SECS, Vec::new());
     let sealed = if crate::seal::any(env) {
         " The module's seal (isoloom_seal) closes the internet to the internet: false networks once the machines are set up."
     } else {

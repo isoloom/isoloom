@@ -2,7 +2,7 @@
 //! connection to the host, the locals every VM shares, the generated credentials, and the
 //! networks (`networks`, `outside`).
 
-use crate::hcl_builder::{Block, Module, Template, call, for_list, list, object, reference, string};
+use crate::hcl_builder::{Block, Module, call, for_list, list, object, reference, string};
 use isoloom_plan::Environment;
 
 use super::{SERVICE_OS, default_image};
@@ -10,8 +10,8 @@ use crate::machine::credentials;
 use crate::machine::windows;
 use crate::module::providers;
 use crate::module::variable::{self, Variable};
+use crate::server;
 use crate::server::PinnedImage;
-use crate::server::{self, user};
 
 /// The highest slot: it is the fourth byte of the VMs' MACs, which VMware keeps under 0x40 for
 /// addresses set by hand.
@@ -24,15 +24,6 @@ pub(super) fn blocks(env: &Environment, module: &mut Module) {
     credentials(env, module);
     super::networks::blocks(env, module);
     super::outside::blocks(env, module);
-}
-
-/// The OSes the module deploys, the router's and the controller's among them, sorted.
-fn oses(env: &Environment) -> Vec<&str> {
-    let mut all: Vec<&str> = env.vms().map(|vm| vm.os).collect();
-    all.push(SERVICE_OS);
-    all.sort_unstable();
-    all.dedup();
-    all
 }
 
 /// The module's variables, the values a runner passes at launch among them.
@@ -70,7 +61,7 @@ pub(super) fn variables(env: &Environment) -> Vec<Variable> {
 /// description gives (the provider checks none); every other OS the environment runs must be
 /// given, which the validation says.
 fn images(env: &Environment) -> Variable {
-    let oses = oses(env);
+    let oses = server::oses(env, SERVICE_OS);
     let pinned: Vec<(&str, PinnedImage)> = oses.iter().filter_map(|o| default_image(o).map(|p| (*o, p))).collect();
     let defaults = pinned.iter().map(|(o, p)| (*o, string(p.url)));
     let needed = list(oses.iter().map(|o| string(*o)));
@@ -109,15 +100,5 @@ fn provider() -> Block {
 /// The project's root (the module is `.isoloom/esxi/`), and the `isoloom` user with the
 /// operator's key (the controller adds its own when the machine is set up).
 fn locals() -> Block {
-    let user = user(list([reference("var.ssh_public_key")]));
-    Block::builder("locals")
-        .add_attribute((
-            "root",
-            call(
-                "abspath",
-                [Template::new().with_expr(reference("path.module")).with_text("/../..").into_expression()],
-            ),
-        ))
-        .add_attribute(("users", list([user])))
-        .build()
+    server::host_locals().build()
 }

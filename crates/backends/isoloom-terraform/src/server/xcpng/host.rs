@@ -98,7 +98,7 @@ pub(super) fn network(id: &str, name: Expression, mtu: Option<u16>) -> Block {
         &[("name", reference("self.input.name"))],
     );
     let destroy = script(
-        "for u in $(xe network-list name-label='{name}' --minimal | tr , ' '); do xe network-destroy uuid=$u; done",
+        "for u in $(xe network-list name-label='{name}' --minimal | tr , ' '); do xe network-destroy uuid=\"$u\"; done",
         &[("name", reference("self.input.name"))],
     );
     step(id, vec![("name", name)], Vec::new(), vec![create], vec![destroy])

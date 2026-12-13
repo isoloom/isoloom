@@ -6,10 +6,11 @@
 //! them, as on Proxmox.
 
 use crate::hcl_builder::{Block, Expression, Module, number, reference, string};
-use isoloom_plan::{Environment, Join, MachinePlan, OutsideAddress};
+use isoloom_plan::{Environment, Join, MachinePlan};
 
-use super::guest::Nic;
+use super::machines::port_group;
 use crate::module::ident;
+use crate::server::guest::{Nic, outside_address};
 use crate::server::slotted;
 
 /// Whether a bridged network rides the host's own vSwitch (it names no interface): the module
@@ -65,15 +66,11 @@ pub(super) fn nics(env: &Environment, mp: &MachinePlan) -> Vec<Nic> {
         .iter()
         .filter_map(|(net, address)| {
             let n = env.outside.get(net)?;
-            let (port_group, routes): (Expression, bool) = match &n.join {
+            let (network, routes): (Expression, bool) = match &n.join {
                 Join::Existing(group) => (string(group.as_str()), false),
-                Join::Bridged(b) => (reference(&format!("esxi_portgroup.{}.name", ident(net))), b.default_route),
+                Join::Bridged(b) => (port_group(net), b.default_route),
             };
-            let address = match address {
-                OutsideAddress::Fixed(ip) => Some(format!("{ip}/{}", n.cidr.prefix())),
-                OutsideAddress::Dhcp => None,
-            };
-            let mut nic = Nic::at(port_group, address);
+            let mut nic = Nic::at(network, outside_address(n, *address));
             nic.dhcp_routes = routes;
             Some(nic)
         })
