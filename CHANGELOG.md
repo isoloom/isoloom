@@ -10,6 +10,8 @@ stable spec format.
 
 ## [Unreleased]
 
+## [4.0.0] — 2026-12-13
+
 ### Added
 
 - **`xcp-ng`: one VM per machine on an XCP-ng host, with no Xen Orchestra.** A new target beside
@@ -103,6 +105,36 @@ stable spec format.
   names on every cloud (`web`, not `web.<environment>.internal`), which Container Apps resolves
   and AWS's VPC searches.
 
+- **Kali runs on Proxmox.** Kali publishes its cloud image only as a `.tar.xz` holding a raw disk,
+  which Proxmox's download API can't unpack, so a Kali machine was refused there ("no Proxmox
+  image for `kali`"). The Proxmox module now downloads Kali's pinned release as `vztmpl` content,
+  checks its SHA-256, unpacks and converts it to qcow2 on the node over the SSH it already signs
+  in with for its snippets, and boots the VM from it. The converted image is deleted from the node
+  when the environment is destroyed. `image_datastore` must hold `vztmpl` content (`local` does).
+
+### Changed
+
+- **Breaking: `isoloom_spec::model::Target` gains `CloudContainer`, `VagrantDocker` and
+  `XcpNg`,** and `Target::ALL` is a `[Target; 12]`. A `match` on `Target` needs an arm for each
+  new target. Specs don't change: every spec 3.0.0 took validates and means the same.
+
+- **A drawing's unwired machines get a network.** `isoloom-topology` puts a machine drawn on no
+  LAN and with no cable (a switch's own machine aside) on a LAN of its own, `lan` (`lan-2`... when
+  the drawing has one of that name), the first `10.10.<n>.0/24` no other network's block
+  overlaps, reaching the internet. A project of one container compiles to a spec Isoloom accepts
+  instead of failing with "declare at least one network".
+
+- **The editor's downloads are a project to unzip and run.** `isoloom-wasm`'s `bundle` and
+  `bundle_target` zips hold `README.md` (what each folder is, with its target's start and stop
+  commands), `isoloom.yml`, the project's own files, and each target's files in a visible folder
+  (`docker/`, `kubernetes/`, `vagrant/`, `cloud-docker/aws/`...) instead of the hidden
+  `.isoloom/`, without `resolved.json` and `.isoloom/.gitignore`. The files name each other where
+  they are: every `.isoloom/` goes, a climb to the project loses the step the folder lost, and a
+  copy of the project into a machine leaves each folder out as it left `.isoloom/` out. One
+  target's zip holds the folders its files use (Kubernetes the Dockerfiles it builds, a cloud's
+  Docker VM the Compose project it runs). The plan's files keep Isoloom's paths, and the CLI
+  writes `.isoloom/` as before.
+
 ### Fixed
 
 - **An Azure container lab's destroy ends.** azurerm 5.8 read the empty answer that ends a
@@ -138,24 +170,6 @@ stable spec format.
   environment with neither had both unused. The runner gives `allowed_cidr` as `TF_VAR_`, which
   Terraform ignores where it isn't declared.
 
-### Security
-
-- **serde_json 1.0.157.** 1.0.154 had three advisories (RUSTSEC-2026-0649, -0650 and -0659):
-  a `RawValue` read from a map holding more than one JSON value, a nesting limit a `RawValue`
-  went around, and undefined behaviour reading a map with `bool` keys. The zip advisories'
-  ignores are gone with zip 9.
-
-### Added
-
-- **Kali runs on Proxmox.** Kali publishes its cloud image only as a `.tar.xz` holding a raw disk,
-  which Proxmox's download API can't unpack, so a Kali machine was refused there ("no Proxmox
-  image for `kali`"). The Proxmox module now downloads Kali's pinned release as `vztmpl` content,
-  checks its SHA-256, unpacks and converts it to qcow2 on the node over the SSH it already signs
-  in with for its snippets, and boots the VM from it. The converted image is deleted from the node
-  when the environment is destroyed. `image_datastore` must hold `vztmpl` content (`local` does).
-
-### Fixed
-
 - **A Hyper-V step's failure is one sentence.** The Vagrantfile's Hyper-V PowerShell failed with
   PowerShell's whole error record (where it stopped, its category, its id) after the reason: it
   says the reason alone. A declined UAC prompt for the port relay always says "Hyper-V: the
@@ -169,24 +183,12 @@ stable spec format.
   UAC prompt, only when they aren't already as wanted (a restart at the same address asks
   nothing, nor a deletion whose relays are gone), and a failure says netsh's reason.
 
-### Changed
+### Security
 
-- **A drawing's unwired machines get a network.** `isoloom-topology` puts a machine drawn on no
-  LAN and with no cable (a switch's own machine aside) on a LAN of its own, `lan` (`lan-2`... when
-  the drawing has one of that name), the first `10.10.<n>.0/24` no other network's block
-  overlaps, reaching the internet. A project of one container compiles to a spec Isoloom accepts
-  instead of failing with "declare at least one network".
-
-- **The editor's downloads are a project to unzip and run.** `isoloom-wasm`'s `bundle` and
-  `bundle_target` zips hold `README.md` (what each folder is, with its target's start and stop
-  commands), `isoloom.yml`, the project's own files, and each target's files in a visible folder
-  (`docker/`, `kubernetes/`, `vagrant/`, `cloud-docker/aws/`...) instead of the hidden
-  `.isoloom/`, without `resolved.json` and `.isoloom/.gitignore`. The files name each other where
-  they are: every `.isoloom/` goes, a climb to the project loses the step the folder lost, and a
-  copy of the project into a machine leaves each folder out as it left `.isoloom/` out. One
-  target's zip holds the folders its files use (Kubernetes the Dockerfiles it builds, a cloud's
-  Docker VM the Compose project it runs). The plan's files keep Isoloom's paths, and the CLI
-  writes `.isoloom/` as before.
+- **serde_json 1.0.157.** 1.0.154 had three advisories (RUSTSEC-2026-0649, -0650 and -0659):
+  a `RawValue` read from a map holding more than one JSON value, a nesting limit a `RawValue`
+  went around, and undefined behaviour reading a map with `bool` keys. The zip advisories'
+  ignores are gone with zip 9.
 
 ## [3.0.0] — 2026-11-23
 

@@ -57,7 +57,7 @@ from 2.0.0, with checksums, a Sigstore signature, build provenance and an SBOM
 curl -fsSL https://raw.githubusercontent.com/isoloom/isoloom/main/packaging/install.sh | sh
 # a given release, elsewhere
 curl -fsSL https://raw.githubusercontent.com/isoloom/isoloom/main/packaging/install.sh \
-  | ISOLOOM_VERSION=v2.1.9 ISOLOOM_INSTALL_DIR=/usr/local/bin sh
+  | ISOLOOM_VERSION=v4.0.0 ISOLOOM_INSTALL_DIR=/usr/local/bin sh
 ```
 
 On Windows, download `isoloom-x86_64-pc-windows-msvc.zip` from the
@@ -74,9 +74,9 @@ cargo install --locked isoloom
 In GitHub Actions, pinned to a commit ([CI guide](docs/guide/ci.md#pinning)):
 
 ```yaml
-- uses: isoloom/isoloom@<commit sha>   # v2.1.9
+- uses: isoloom/isoloom@<commit sha>   # v4.0.0
   with:
-    version: v2.1.9
+    version: v4.0.0
 ```
 
 ## Quickstart
@@ -255,6 +255,6 @@ parsing a spec rather than writing struct literals: a new spec key is then not a
   [CONTRIBUTING.md](.github/CONTRIBUTING.md), under the [code of conduct](.github/CODE_OF_CONDUCT.md)
   and the project's [governance](.github/GOVERNANCE.md).
 - Vulnerabilities: report them privately as [SECURITY.md](.github/SECURITY.md) says. Supported
-  releases: the latest 2.x, and 1.0.9 for security fixes for three months after 2.0.0.
+  releases: the latest 4.x, and 1.0.9 for security fixes for three months after 2.0.0.
 - Isoloom is licensed under the [Apache License, Version 2.0](LICENSE). Contributions are accepted
   under the same licence.

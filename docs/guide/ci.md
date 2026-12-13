@@ -11,15 +11,15 @@ The repository is a GitHub Action that installs a release binary, checks it agai
 ```yaml
 steps:
   - uses: actions/checkout@<commit sha>  # v7
-  - uses: isoloom/isoloom@<commit sha>   # v2.1.8
+  - uses: isoloom/isoloom@<commit sha>   # v4.0.0
     with:
-      version: v2.1.8
+      version: v4.0.0
   - run: isoloom check
 ```
 
 | Input | Default | Meaning |
 |---|---|---|
-| `version` | `latest` | The release to install (`v2.1.8`), or `latest` |
+| `version` | `latest` | The release to install (`v4.0.0`), or `latest` |
 | `targets` | none | The targets to generate after installing (`docker vagrant`); see below |
 | `project` | `.` | The project folder holding `isoloom.yml`, for `targets` |
 
@@ -28,12 +28,12 @@ steps:
 - **To a commit SHA** (recommended, and what most security policies require): the Action's code
   can't change under you. Pin `version` too, so the binary it installs doesn't change either.
   Dependabot's `github-actions` updates keep both current when the comment names the version.
-- **To a major tag** (`isoloom/isoloom@v2`): you get every 2.x fix of the Action without
+- **To a major tag** (`isoloom/isoloom@v4`): you get every 4.x fix of the Action without
   editing the workflow, at the price of trusting the tag. With `version: latest` you also get
   every new release of the binary.
 - Never pin to `main`.
 
-Without the Action: `curl -fsSL https://raw.githubusercontent.com/isoloom/isoloom/<ref>/packaging/install.sh | ISOLOOM_VERSION=v2.1.8 sh`,
+Without the Action: `curl -fsSL https://raw.githubusercontent.com/isoloom/isoloom/<ref>/packaging/install.sh | ISOLOOM_VERSION=v4.0.0 sh`,
 or `cargo install --locked isoloom`.
 
 ## Generate every target a lab runs on
@@ -45,9 +45,9 @@ problem, on a target that refuses the spec (a Dockerfile with no VM form, say) o
 failure:
 
 ```yaml
-  - uses: isoloom/isoloom@<commit sha>   # v2.1.8
+  - uses: isoloom/isoloom@<commit sha>   # v4.0.0
     with:
-      version: v2.1.8
+      version: v4.0.0
       targets: docker vagrant
 ```
 
