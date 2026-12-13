@@ -39,7 +39,7 @@ ones marked **Breaking**.
 
 | Release | Fixes |
 |---|---|
-| The latest 2.x | Bug and security fixes, as new patch or minor releases |
+| The latest 4.x | Bug and security fixes, as new patch or minor releases |
 | The last 1.x (1.0.9) | Security fixes for three months after 2.0.0 is released |
 | Anything older | None: upgrade |
 

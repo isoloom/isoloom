@@ -671,7 +671,7 @@ checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
 
 [[package]]
 name = "isoloom"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "clap",
  "insta",
@@ -689,7 +689,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-ansible"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "insta",
  "isoloom-catalogue",
@@ -705,7 +705,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-catalogue"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "indexmap",
  "insta",
@@ -722,7 +722,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-compose"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "indexmap",
  "insta",
@@ -738,7 +738,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-import"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "hcl-rs",
  "indexmap",
@@ -754,7 +754,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-kubernetes"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "indexmap",
  "insta",
@@ -771,7 +771,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-plan"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "indexmap",
  "insta",
@@ -788,7 +788,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-render"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "flate2",
  "indexmap",
@@ -806,7 +806,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-spec"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "indexmap",
  "insta",
@@ -825,7 +825,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-targets"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "criterion",
  "insta",
@@ -850,7 +850,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-terraform"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "hcl-rs",
  "indexmap",
@@ -867,7 +867,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-test-support"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "flate2",
  "hcl-rs",
@@ -878,7 +878,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-topology"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "indexmap",
  "insta",
@@ -896,7 +896,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-vagrant"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "indexmap",
  "insta",
@@ -911,7 +911,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-wasm"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "indexmap",
  "isoloom-import",
@@ -2020,7 +2020,7 @@ checksum = "f17a85883d4e6d00e8a97c586de764dabcc06133f7f1d55dce5cdc070ad7fe59"
 
 [[package]]
 name = "xtask"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "clap",
  "flate2",
@@ -2044,7 +2044,7 @@ dependencies = [
 
 [[package]]
 name = "xtask-quality"
-version = "3.0.0"
+version = "4.0.0"
 dependencies = [
  "clap",
  "serde",
