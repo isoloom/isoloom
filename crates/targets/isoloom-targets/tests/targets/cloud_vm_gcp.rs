@@ -102,13 +102,11 @@ fn gcp_puts_a_machine_on_several_networks_with_an_interface_in_each_vpc() -> Out
 }
 
 #[test]
-fn gcp_declines_windows() -> Outcome {
-    // windows-hello is Windows-only: AWS builds it, the GCP driver declines it.
+fn gcp_builds_windows_as_aws_does() -> Outcome {
+    // windows-hello is Windows-only: AWS and Google Cloud both build it.
     let files = generate(&example("windows-hello")?, Target::CloudVm)?;
-    assert!(files.iter().any(|f| f.path.ends_with("cloud-vm/aws/main.tf")));
-    assert!(
-        !files.iter().any(|f| f.path.ends_with("cloud-vm/gcp/main.tf")),
-        "Isoloom generates no Windows VM on Google Cloud, so no gcp file"
-    );
+    for cloud in ["aws", "gcp"] {
+        assert!(files.iter().any(|f| f.path.ends_with(&format!("cloud-vm/{cloud}/main.tf"))), "{cloud}");
+    }
     Ok(())
 }

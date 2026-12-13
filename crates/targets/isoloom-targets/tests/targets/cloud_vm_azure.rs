@@ -33,7 +33,7 @@ fn azure_uses_azurerm_with_static_addresses() -> Outcome {
         required_azurerm,
         [
             ("source".to_owned(), "hashicorp/azurerm".to_owned()),
-            ("version".to_owned(), "~> 5.8.0".to_owned())
+            ("version".to_owned(), "~> 5.16.0".to_owned())
         ]
     );
     assert!(hcl_names(&body, "resource", "azurerm_linux_virtual_machine").contains(&"web".to_owned()));

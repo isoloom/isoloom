@@ -1,0 +1,8 @@
+---
+source: crates/cli/isoloom/tests/cli/examples.rs
+---
+# isoloom targets
+✗ cloud-container (network `front` is IPv6 (`ipv6`), which this target's networks don't carry)
+
+# isoloom generate --target cloud-container (exit 1)
+· cloud-container: network `front` is IPv6 (`ipv6`), which this target's networks don't carry

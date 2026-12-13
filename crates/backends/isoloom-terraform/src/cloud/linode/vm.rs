@@ -72,10 +72,16 @@ fn refusal(env: &Environment) -> Option<String> {
 
 /// The Linode image of each OS.
 const IMAGES: OsImages<&str> = OsImages(&[
+    // Debian 11 and Ubuntu 20.04: deprecated by Linode past their end of life, still offered.
+    ("debian-11", "linode/debian11"),
     ("debian-12", "linode/debian12"),
     ("debian-13", "linode/debian13"),
+    ("ubuntu-20.04", "linode/ubuntu20.04"),
     ("ubuntu-22.04", "linode/ubuntu22.04"),
     ("ubuntu-24.04", "linode/ubuntu24.04"),
+    ("rocky-9", "linode/rocky9"),
+    ("almalinux-9", "linode/almalinux9"),
+    ("kali", "linode/kali"),
 ]);
 
 /// An OS's image, when there is one.

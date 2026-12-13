@@ -77,14 +77,15 @@ pub fn refusal_on(lab: &Lab, target: Target, provider: Option<&str>) -> Result<O
 ///
 /// As [`refusal`].
 pub fn cloud_refusals(lab: &Lab, target: Target) -> Result<Option<Clouds>, GenerateError> {
-    if !matches!(target, Target::CloudVm | Target::CloudDocker) || !lab.possible().contains(&target) || refusal(lab, target)?.is_some() {
+    if !matches!(target, Target::CloudVm | Target::CloudDocker | Target::CloudContainer) || !lab.possible().contains(&target) || refusal(lab, target)?.is_some()
+    {
         return Ok(None);
     }
     let env = planned(lab, &lab.for_target(target), target, None)?;
-    let each = if target == Target::CloudVm {
-        isoloom_terraform::CloudVmBackend.refusals(&env)
-    } else {
-        isoloom_terraform::cloud_docker_refusals(&env)
+    let each = match target {
+        Target::CloudVm => isoloom_terraform::CloudVmBackend.refusals(&env),
+        Target::CloudContainer => isoloom_terraform::CloudContainerBackend.refusals(&env),
+        _ => isoloom_terraform::cloud_docker_refusals(&env),
     };
     let mut clouds = Clouds::default();
     for (cloud, why) in each {

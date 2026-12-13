@@ -1138,10 +1138,13 @@ volumes:
       "docker",
       "hosted",
       "cloud-docker",
+      "cloud-container",
       "kubernetes",
       "vagrant",
+      "vagrant-docker",
       "proxmox",
       "esxi",
+      "xcp-ng",
       "cloud-vm"
     ],
     "generated": [
@@ -1149,12 +1152,15 @@ volumes:
       "hosted",
       "cloud-docker",
       "vagrant",
+      "vagrant-docker",
       "cloud-vm"
     ],
     "refused": {
+      "cloud-container": "machine `aliases` (dotted DNS names) aren't Kubernetes Service names",
       "kubernetes": "machine `aliases` (dotted DNS names) aren't Kubernetes Service names",
       "proxmox": "Isoloom routes no network through a `gateway` machine on Proxmox",
-      "esxi": "Isoloom routes no network through a `gateway` machine on ESXi"
+      "esxi": "Isoloom routes no network through a `gateway` machine on ESXi",
+      "xcp-ng": "Isoloom routes no network through a `gateway` machine on XCP-ng"
     },
     "not_possible": {
       "external": "overrides.external.machines.fw: the external target reaches machines that exist already, and `fw` names no host"

@@ -1,0 +1,8 @@
+---
+source: crates/cli/isoloom/tests/cli/examples.rs
+---
+# isoloom targets
+✗ xcp-ng (machines.web.app.image: an image's filesystem can't be reproduced on a fresh VM)
+
+# isoloom generate --target xcp-ng (exit 1)
+· xcp-ng: machines.web.app.image: an image's filesystem can't be reproduced on a fresh VM

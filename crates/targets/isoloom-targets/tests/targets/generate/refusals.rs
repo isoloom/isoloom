@@ -29,7 +29,10 @@ fn refusal_reports_what_a_generator_would_refuse() -> Outcome {
     assert!(why.contains("no AWS image for `windows-11`"), "{why}");
     // The images listed are the ones AWS has, Kali among them.
     assert!(
-        why.contains("(Debian 12/13, Ubuntu 22.04/24.04, Windows Server 2016/2019/2022/2025, Kali)"),
+        why.contains(
+            "(Debian 11/12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, CentOS 7, Windows \
+             Server 2016/2019/2022/2025, Kali)"
+        ),
         "{why}"
     );
     // A Windows lab of PowerShell steps clones a template on Proxmox.

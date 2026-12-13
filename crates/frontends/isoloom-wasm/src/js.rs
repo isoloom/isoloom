@@ -5,10 +5,11 @@
 
 use wasm_bindgen::prelude::*;
 
-use crate::{bundle_bytes, bundle_target_bytes, choices, own_files, plan};
+use crate::{bundle_bytes, bundle_target_bytes, choices, import_compose, own_files, plan};
 
-/// One target's zip: `isoloom.yml` and only that target's folder (`docker`, `vagrant`,
-/// `cloud-docker/aws`...), with every one of the project's own files.
+/// One target's zip (`target_dir`: `docker`, `vagrant`, `cloud-docker/aws`..., a folder of the
+/// plan's files under `.isoloom/`): `README.md`, `isoloom.yml`, every one of the project's own
+/// files, and that target's files in its visible folder (`docker/`), with the folders they use.
 ///
 /// # Errors
 ///
@@ -19,8 +20,9 @@ pub fn bundle_target(topology_json: &str, target_dir: &str) -> Result<Vec<u8>, J
     bundle_target_bytes(topology_json, target_dir).map_err(|e| JsError::new(&e.to_string()))
 }
 
-/// The download: a zip with `isoloom.yml` at the root, the project's own files where it points,
-/// and each generated file at its path.
+/// The download: a zip with `README.md` and `isoloom.yml` at the root, the project's own files
+/// where it points, and each target's files in a visible folder of its own (`docker/`,
+/// `kubernetes/`, `vagrant/`, `cloud-docker/aws/`...).
 ///
 /// # Errors
 ///
@@ -65,6 +67,18 @@ pub fn plan_json(topology_json: &str) -> Result<String, JsError> {
 #[wasm_bindgen]
 pub fn choices_json() -> Result<String, JsError> {
     json(&choices())
+}
+
+/// JSON for the caller: a Compose file as something to draw ([`Imported`](crate::Imported)): its
+/// networks and machines, the drafted `isoloom.yml`, and the notes on what the file said that the
+/// draft doesn't carry; one that says why when the file can't be read.
+///
+/// # Errors
+///
+/// A JavaScript `Error` if the JSON couldn't be written, which its values never cause.
+#[wasm_bindgen]
+pub fn import_compose_json(compose_yaml: &str, name: &str, source: &str) -> Result<String, JsError> {
+    json(&import_compose(compose_yaml, name, source))
 }
 
 /// `value` as JSON. Every value handed out is strings, booleans, nulls, lists and maps of them

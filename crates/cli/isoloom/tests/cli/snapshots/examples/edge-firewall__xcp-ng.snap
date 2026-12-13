@@ -1,0 +1,8 @@
+---
+source: crates/cli/isoloom/tests/cli/examples.rs
+---
+# isoloom targets
+✗ xcp-ng (Isoloom routes no network through a `gateway` machine on XCP-ng)
+
+# isoloom generate --target xcp-ng (exit 1)
+· xcp-ng: Isoloom routes no network through a `gateway` machine on XCP-ng

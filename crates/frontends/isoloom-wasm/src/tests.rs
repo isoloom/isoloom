@@ -15,6 +15,9 @@ const PAIR: &str = include_str!("../tests/fixtures/pair.json");
 /// Where a download puts the spec.
 const SPEC_PATH: &str = "isoloom.yml";
 
+/// Where a download puts its README.
+const README_PATH: &str = "README.md";
+
 /// The plan of `topology`, which must compile with no problem, and its spec's text.
 fn clean_plan(topology: &str) -> Outcome<(Plan, String)> {
     let plan = plan(topology);
@@ -159,33 +162,41 @@ fn a_block_that_doesnt_read_is_the_compilers_error() {
 
 #[test]
 fn an_invalid_spec_is_reported_not_generated() {
-    // A machine without a cable has no network: Isoloom's generators would panic on it.
-    let t = r#"{"name":"project","nodes":{
-        "a":{"kind":{"container":{"image":"alpine:3.20"}}},
-        "b":{"kind":{"container":{"image":"alpine:3.20"}}},
-        "lonely":{"kind":{"vm":{"os":"debian@12"}}}},
-        "links":[{"a":{"node":"a","port":"eth0"},"b":{"node":"b","port":"eth0"}}]}"#;
+    // A rate with no unit: Isoloom's generators assume a valid spec.
+    let t = r#"{"name":"project","networks":{"lan":{"cidr":"10.10.1.0/24","tc":{"rate":"10"}}},"nodes":{
+        "a":{"kind":{"container":{"image":"alpine:3.20"}},"networks":{"lan":null}}}}"#;
     let invalid = plan(t);
     assert!(invalid.ok);
-    let problem = "error[invalid-value] machines.lonely.networks  (isoloom.yml:18:3)\n  attach the machine to at least one network";
+    let problem = "error[invalid-value] networks.lan.tc.rate  (isoloom.yml:7:7)\n  `10` isn't a rate like 10mbit or 512kbit";
     assert_eq!(invalid.problems, [problem]);
     assert_eq!(invalid.files, []);
     assert_eq!(bundle_bytes(t).unwrap_err().to_string(), format!("fix the spec first: {problem}"));
 }
 
+/// One container drawn alone, no LAN, no cable: the compiler puts it on a LAN of its own, so
+/// the spec is valid and every download has its files.
 #[test]
-fn a_target_bundle_holds_only_that_target() -> Outcome {
-    // A target this project does produce: the folder of its first generated file.
-    let (plan, _) = clean_plan(PAIR)?;
-    let first = plan.files.first().ok_or("files")?.path.clone();
-    let target = first.trim_start_matches(".isoloom/").split('/').next().ok_or("a target folder")?.to_owned();
-    let names = names(bundle_target_bytes(PAIR, &target)?)?;
-    assert!(names.contains(&SPEC_PATH.to_owned()));
-    let prefix = format!(".isoloom/{target}/");
+fn a_single_unwired_container_is_planned_and_downloads() -> Outcome {
+    let t = r#"{"name":"single","nodes":{"box1":{"kind":{"container":{"image":"alpine:3.20","idle":true}}}}}"#;
+    let (plan, _) = clean_plan(t)?;
+    assert_eq!(plan.addresses["box1"], vec![("lan".to_owned(), "10.10.0.10".to_owned())]);
+    assert!(names(bundle_target_bytes(t, "docker")?)?.contains(&"docker/compose.yml".to_owned()));
+    Ok(())
+}
+
+/// Whether `name` is a download's own (the README, the spec) or one of the project's own files.
+fn top_or_own(name: &str, own: &[String]) -> bool {
+    name == README_PATH || name == SPEC_PATH || own.iter().any(|o| o == name)
+}
+
+#[test]
+fn a_target_bundle_holds_that_target_in_its_visible_folder() -> Outcome {
     let own: Vec<String> = own_files(PAIR)?.into_iter().map(|f| f.path).collect();
-    assert!(names.len() > 1, "{names:?}");
-    for name in &names {
-        assert!(name == SPEC_PATH || name.starts_with(&prefix) || own.contains(name), "{name} in {names:?}");
+    let docker = names(bundle_target_bytes(PAIR, "docker")?)?;
+    assert_eq!(docker[..2], [README_PATH, SPEC_PATH], "the README and the spec first");
+    assert!(docker.contains(&"docker/compose.yml".to_owned()), "the real Compose file: {docker:?}");
+    for name in &docker {
+        assert!(top_or_own(name, &own) || name.starts_with("docker/"), "{name} in {docker:?}");
     }
     assert_eq!(
         bundle_target_bytes(PAIR, "no-such-target").unwrap_err().to_string(),
@@ -194,12 +205,29 @@ fn a_target_bundle_holds_only_that_target() -> Outcome {
     Ok(())
 }
 
+/// A cloud's download is its folder, and the folders its module sends the VM: the Docker form it
+/// runs there. No other cloud's.
 #[test]
-fn the_bundle_holds_the_spec_and_the_generated_files() -> Outcome {
-    let names = names(bundle_bytes(PAIR)?)?;
-    assert_eq!(names.first().map(String::as_str), Some(SPEC_PATH), "the spec first");
-    assert!(names.contains(&"provision/client.sh".to_owned()), "{names:?}");
-    assert!(names.iter().any(|n| n.starts_with(".isoloom/docker/")), "{names:?}");
+fn a_clouds_bundle_holds_its_module_and_the_compose_project_it_runs() -> Outcome {
+    let aws = names(bundle_target_bytes(PAIR, "cloud-docker/aws")?)?;
+    assert!(aws.contains(&"cloud-docker/aws/main.tf".to_owned()), "{aws:?}");
+    assert!(aws.contains(&"docker/compose.yml".to_owned()), "the module sends docker/ to the VM: {aws:?}");
+    assert!(!aws.iter().any(|n| n.starts_with("cloud-docker/gcp/")), "{aws:?}");
+    Ok(())
+}
+
+/// Kubernetes builds its images from the Docker form's Dockerfiles: its download has them.
+#[test]
+fn the_kubernetes_bundle_holds_the_dockerfiles_it_builds() -> Outcome {
+    let k8s = names(bundle_target_bytes(PAIR, "kubernetes")?)?;
+    let (plan, _) = clean_plan(PAIR)?;
+    let built = file(&plan, "kubernetes/environment.yaml")?;
+    for dockerfile in plan.files.iter().filter(|f| f.path.ends_with("/Dockerfile")) {
+        let visible = dockerfile.path.trim_start_matches(".isoloom/");
+        if built.contains(&dockerfile.path) {
+            assert!(k8s.contains(&visible.to_owned()), "{visible} in {k8s:?}");
+        }
+    }
     Ok(())
 }
 
@@ -366,4 +394,26 @@ fn a_drawing_no_target_runs_is_refused_in_the_plan_naming_its_machines() {
     assert_eq!(refused.problems, [problem]);
     assert_eq!(refused.files, []);
     assert_eq!(bundle_bytes(t).unwrap_err().to_string(), format!("fix the spec first: {problem}"));
+}
+
+/// The targets Isoloom 3.0 removed (`docker-vm`, `hybrid`, `cloud-services`) are in no plan and
+/// no download, a VM drawing's included.
+#[test]
+fn the_removed_targets_are_gone() -> Outcome {
+    let vms = r#"{"name":"vms","networks":{"lan":{"cidr":"10.10.1.0/24"}},"nodes":{
+        "db":{"kind":{"vm":{"os":"debian@12"}},"networks":{"lan":null}},
+        "web":{"kind":{"container":{"image":"nginx:1.27-alpine"}},"networks":{"lan":null}}}}"#;
+    for topology in [PAIR, vms] {
+        let (plan, _) = clean_plan(topology)?;
+        let all = names(bundle_bytes(topology)?)?;
+        for removed in ["docker-vm", "hybrid", "cloud-services"] {
+            assert!(!plan.files.iter().any(|f| f.path.contains(&format!("/{removed}/"))), "{removed}");
+            assert!(!all.iter().any(|n| n.starts_with(&format!("{removed}/"))), "{removed}");
+            assert_eq!(
+                bundle_target_bytes(topology, removed).unwrap_err().to_string(),
+                format!("this project has no files for `{removed}`")
+            );
+        }
+    }
+    Ok(())
 }

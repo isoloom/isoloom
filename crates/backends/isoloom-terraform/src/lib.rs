@@ -1,8 +1,9 @@
 //! The Terraform backends of Isoloom: an environment's plan ([`isoloom_plan::Environment`])
 //! rendered as Terraform modules, with the crate's own HCL builder.
 //!
-//! - **Server targets**: `proxmox` ([`ProxmoxBackend`]) and a standalone ESXi host
-//!   ([`EsxiBackend`]), each environment behind a router VM of its own.
+//! - **Server targets**: `proxmox` ([`ProxmoxBackend`]), a standalone ESXi host
+//!   ([`EsxiBackend`]) and an XCP-ng host ([`XcpNgBackend`]), each environment behind a router
+//!   VM of its own.
 //! - **Cloud targets**: `cloud-vm` ([`CloudVmBackend`]), one cloud VM per machine and a module
 //!   per [`Cloud`] ([`CloudVmModule`] renders one).
 //! - **The Terraform halves of the composite targets** `isoloom-targets` puts together: the
@@ -55,11 +56,13 @@ mod target;
 mod testing;
 
 pub use cloud::Cloud;
+pub use cloud::container::{CLOUDS as CLOUD_CONTAINER_CLOUDS, CloudContainerBackend, CloudContainerModule};
 pub use cloud::docker::{Host as CloudDockerHost, modules as cloud_docker_modules, refusal as cloud_docker_refusal, refusals as cloud_docker_refusals};
 pub use cloud::vm::{CloudVmBackend, CloudVmModule};
 pub use error::{Error, Result};
 pub use server::esxi::EsxiBackend;
 pub use server::proxmox::ProxmoxBackend;
+pub use server::xcpng::XcpNgBackend;
 
 /// The HCL string literal the modules hold for `text` (`"..."`: quotes, backslashes and line
 /// breaks escaped, `${` and `%{` made literal), as Vagrant's `ruby_quote` is for Ruby: what the

@@ -229,6 +229,7 @@ pub(crate) fn module(cloud: Cloud, env: &Environment, host: &Host) -> Result<Gen
                 socks: false,
             },
             replace_on: crate::hcl_builder::reference(&format!("{}.env.id", driver.instance)),
+            after: Vec::new(),
             as_root: AsRoot::of(user),
             log: crate::machine::user_data::SETUP_LOG,
             within_s: crate::ready::SETUP_S,

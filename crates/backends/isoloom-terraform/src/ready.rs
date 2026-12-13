@@ -48,6 +48,9 @@ pub(crate) struct Wait {
     pub(crate) connection: Connection,
     /// What makes the wait again when it changes: the machine's id.
     pub(crate) replace_on: Expression,
+    /// What it comes after, beside its machine (the machines' ids, for the controller): made
+    /// again with them too.
+    pub(crate) after: Vec<Expression>,
     /// How a command run as the login user gets root.
     pub(crate) as_root: AsRoot,
     /// The file the set-up writes its output to, whose end a failed wait prints.
@@ -92,7 +95,10 @@ impl Wait {
         let mut b = Block::builder("resource")
             .add_label("terraform_data")
             .add_label(name(&self.machine).as_str())
-            .add_attribute(("triggers_replace", list([self.replace_on.clone()])))
+            .add_attribute((
+                "triggers_replace",
+                list(std::iter::once(self.replace_on.clone()).chain(self.after.iter().cloned())),
+            ))
             .add_block(provisioner::connection(&self.connection));
         if self.project {
             let upload = Upload::Project {
@@ -217,6 +223,7 @@ mod tests {
                 socks: false,
             },
             replace_on: reference("aws_instance.web.id"),
+            after: Vec::new(),
             as_root: AsRoot::Sudo,
             log: "/var/log/isoloom-setup.log",
             within_s: 2400,

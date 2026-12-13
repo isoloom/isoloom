@@ -7,6 +7,13 @@ mock_provider "google" {
   override_during = plan
 }
 
+# The zones the region offers, which a mocked provider returns empty: the machines go in the first.
+override_data {
+  target          = data.google_compute_zones.available
+  override_during = plan
+  values          = { names = ["europe-west9-a", "europe-west9-b", "europe-west9-c"] }
+}
+
 override_resource {
   target          = terraform_data.id
   override_during = plan

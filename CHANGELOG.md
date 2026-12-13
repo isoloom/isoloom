@@ -10,6 +10,186 @@ stable spec format.
 
 ## [Unreleased]
 
+## [4.0.0] — 2026-12-13
+
+### Added
+
+- **`xcp-ng`: one VM per machine on an XCP-ng host, with no Xen Orchestra.** A new target beside
+  `proxmox` and `esxi`: a Terraform module (`.isoloom/xcp-ng/main.tf`, provider
+  `xenserver/xenserver`) that makes the VMs and their disks through the host's API (XAPI). What
+  the provider has no resource for, the module does on the host over SSH with `xe`: a private
+  network of the host per network, each OS's cloud image downloaded once and checked against its
+  SHA-512 (Debian 12's by default, pinned), each VM's disk written from it with a NoCloud
+  cloud-init seed on a second disk, and each VM started. A router VM joins the networks to the
+  host's own (`uplink_network`), forwards with the `reach` rules and the published ports, and
+  seals the `internet: false` networks once the machines are set up; Terraform sets each machine
+  up over SSH through it. Linux on x86-64 only: Windows machines, data disks and arm64 are
+  refused. [XCP-ng](docs/guide/targets/xcp-ng.md).
+
+- **`vagrant-docker`: the containers on one VM Vagrant builds.** A new target beside
+  `cloud-docker`: the `docker` target's Compose file, run by Docker on one Debian 12 VM,
+  `docker-host`, in `.isoloom/vagrant-docker/Vagrantfile`. It runs on every Vagrant provider,
+  a standalone ESXi host among them (vagrant-vmware-esxi), so a container lab runs on a computer
+  with Vagrant and no Docker, or on an ESXi server, as one VM rather than one per machine:
+  - the VM is sized for every container at once, as the cloud Docker host is, and is on none of
+    the spec's networks (they are Docker's, inside it); on ESXi, on the management port group;
+  - the project goes in with the Compose file's folder; Docker is installed from Docker's
+    repository, then the Compose file starts with the inputs and secrets the containers read,
+    from the host's environment, in base64;
+  - each published port is forwarded from this computer's loopback at the runner's host port,
+    and answers on the VM's own address.
+
+  `Target` gains a variant: a breaking change for code that matches on it.
+
+- **`cloud-vm`: more OSes on the clouds, Windows on Google Cloud, a TPM for Windows on AWS.**
+  Each image was checked against the cloud's own catalogue:
+  - AWS: Debian 11, Ubuntu 16.04, 18.04 and 20.04 (16.04's and 18.04's AMIs are deprecated, and
+    the lookup asks for them), Rocky Linux 9, AlmaLinux 9 and CentOS 7 (deprecated), each from
+    its project's own account.
+  - Azure: Ubuntu 18.04 and 20.04, AlmaLinux 9 and CentOS 7.9. Rocky Linux's image carries a
+    Marketplace plan whose terms an account must accept, and Debian 11's is gone from Azure, so
+    both are still refused there, as Ubuntu 16.04 and Windows Server 2016 are (no image of theirs
+    boots from NVMe: see below).
+  - Google Cloud: Rocky Linux 9, AlmaLinux 9, and Ubuntu 18.04 and 20.04 as Ubuntu Pro (the only
+    images Google still supports for them, billed a little more per hour), and Windows Server
+    2016 to 2025: an `isoloom` administrator and WinRM (NTLM) from the startup script, then the
+    same WinRM set-up as on AWS and Azure. The controller's Ansible now signs in to Windows with
+    NTLM there too.
+  - Linode: Debian 11 and Ubuntu 20.04 (deprecated by Linode, still offered), Rocky Linux 9,
+    AlmaLinux 9 and Kali.
+  - A Windows machine with a TPM on AWS runs on Amazon's NitroTPM image of its OS
+    (`TPM-Windows_Server-*`), which the plan checks has NitroTPM before starting it.
+
+  Refusals now write AlmaLinux and CentOS as their projects do.
+
+- **`cloud-container`: the containers on a cloud's managed container service, with no VM.** A new
+  target beside `cloud-docker`, one Terraform module per cloud under
+  `.isoloom/cloud-container/<cloud>/`, written feature by feature from what each cloud's service
+  can run: what it can't is refused with the reason, and [the matrix](docs/matrix.md) has a
+  column per cloud. AWS is the first, on ECS Fargate:
+  - one service of one task per machine, in a VPC whose subnets are the spec's networks; machines
+    find each other by name through a private namespace (Fargate picks the addresses);
+  - `reach` as security groups, published ports on one Network Load Balancer open to
+    `allowed_cidr`, `internet: false` networks sealed by a network ACL once every service is
+    steady;
+  - files, secrets and own volumes in the task, `setup` scripts run in the machine's task with the
+    project's files (from a bucket of the environment);
+  - checks through ECS Exec, their commands in the `checks` output, with a private endpoint when
+    they stand on a sealed network.
+
+  Every machine names a published image (`app.image`): nothing is built in the cloud, so a
+  machine with only `app.build` is refused there. The module passes `terraform validate`, `tflint`
+  and its `terraform test` suite, and the `air-gapped` example was applied on AWS: both
+  machines reached each other by name, and neither reached the internet once sealed. The
+  cluster keeps no log of ECS Exec sessions, which would hang on a sealed network otherwise.
+
+  Azure and Google Cloud follow, each refusing with the reason what its service can't give:
+  - **Azure, on Container Apps**: one app of one replica per machine in an environment of the
+    Consumption profile, on one network (a subnet of its exact range, a /27 at least). The apps
+    reach each other by name through the environment's ingress, on the one port each declares
+    (HTTP on 80, TCP on its own number); published ports answer on the environment's address
+    from `allowed_cidr`; `internet: false` is sealed by a network security group once every app
+    is made; files, secrets and own volumes are placed by an init container; checks run through
+    `az containerapp exec`, each runner written as a program of its own (it takes no
+    arguments). Several networks, UDP, several ports on a machine, `setup` scripts and script
+    checks are refused.
+  - **Google Cloud, on Cloud Run**, narrow: a service takes HTTP at its own URL and has no exec,
+    so the module runs one machine serving plain HTTP on one port, with no checks of the spec's
+    own. Published, it answers over HTTPS to callers allowed to invoke it; `internet: false`
+    sends its traffic into a subnet with no way out. It has no column in the matrix, whose
+    probe machine (a Redis server with no port) it refuses; its rules are in its docs. The
+    matrix's probe machines are now `box` and `peer`: an Azure app's name is two characters at
+    least.
+
+  Both modules pass `terraform validate`. The check runners reach the machines by their bare
+  names on every cloud (`web`, not `web.<environment>.internal`), which Container Apps resolves
+  and AWS's VPC searches.
+
+- **Kali runs on Proxmox.** Kali publishes its cloud image only as a `.tar.xz` holding a raw disk,
+  which Proxmox's download API can't unpack, so a Kali machine was refused there ("no Proxmox
+  image for `kali`"). The Proxmox module now downloads Kali's pinned release as `vztmpl` content,
+  checks its SHA-256, unpacks and converts it to qcow2 on the node over the SSH it already signs
+  in with for its snippets, and boots the VM from it. The converted image is deleted from the node
+  when the environment is destroyed. `image_datastore` must hold `vztmpl` content (`local` does).
+
+### Changed
+
+- **Breaking: `isoloom_spec::model::Target` gains `CloudContainer`, `VagrantDocker` and
+  `XcpNg`,** and `Target::ALL` is a `[Target; 12]`. A `match` on `Target` needs an arm for each
+  new target. Specs don't change: every spec 3.0.0 took validates and means the same.
+
+- **A drawing's unwired machines get a network.** `isoloom-topology` puts a machine drawn on no
+  LAN and with no cable (a switch's own machine aside) on a LAN of its own, `lan` (`lan-2`... when
+  the drawing has one of that name), the first `10.10.<n>.0/24` no other network's block
+  overlaps, reaching the internet. A project of one container compiles to a spec Isoloom accepts
+  instead of failing with "declare at least one network".
+
+- **The editor's downloads are a project to unzip and run.** `isoloom-wasm`'s `bundle` and
+  `bundle_target` zips hold `README.md` (what each folder is, with its target's start and stop
+  commands), `isoloom.yml`, the project's own files, and each target's files in a visible folder
+  (`docker/`, `kubernetes/`, `vagrant/`, `cloud-docker/aws/`...) instead of the hidden
+  `.isoloom/`, without `resolved.json` and `.isoloom/.gitignore`. The files name each other where
+  they are: every `.isoloom/` goes, a climb to the project loses the step the folder lost, and a
+  copy of the project into a machine leaves each folder out as it left `.isoloom/` out. One
+  target's zip holds the folders its files use (Kubernetes the Dockerfiles it builds, a cloud's
+  Docker VM the Compose project it runs). The plan's files keep Isoloom's paths, and the CLI
+  writes `.isoloom/` as before.
+
+### Fixed
+
+- **An Azure container lab's destroy ends.** azurerm 5.8 read the empty answer that ends a
+  Container App's or its environment's delete as JSON and failed, though the delete succeeded
+  (hashicorp/terraform-provider-azurerm#33433). The modules now pin azurerm `~> 5.16.0`; checked
+  live, the app's destroy completes.
+
+- **Azure VMs deploy on a new subscription, with no quota request.** A new subscription (a
+  student's, a pay-as-you-go one) gets no Bsv2 quota, and B-series v1 is capacity-restricted
+  there, so no Azure machine could be made. Isoloom now picks the Dalsv6 and Dasv6 sizes
+  (`Standard_D2als_v6` and up), which such a subscription deploys by default. They boot from NVMe
+  only: every VM and the `cloud-docker` host set `disk_controller_type = "NVMe"`, Ubuntu 24.04
+  moves to Canonical's image that supports it, and Ubuntu 16.04 and Windows Server 2016, whose
+  images don't, are refused on Azure.
+- **A Google Cloud machine goes in a zone the project may use.** The module put every machine in
+  its region's `-a` zone, which a project isn't always allowed (`europe-west1-a` refused one); it
+  now takes the region's first zone that is up.
+- **A machine that fails to be made fails the apply at once.** The controller's readiness wait was
+  already running when a machine failed (Google Cloud's free trial refusing a Windows VM), and it
+  waited for that machine until its own wait gave up, half an hour on. It now comes after every
+  machine's instance, so Terraform never starts it when one fails.
+
+- **A Proxmox VM keeps its first set-up when the environment grows.** Each VM's cloud-init snippet
+  names every machine in its hosts file, so adding a machine to a running environment changed every
+  snippet, and Proxmox replaced each VM and ran its set-up again. A set-up that can run only once
+  (a one-time token, say) then failed. A Proxmox VM now ignores later changes to its snippet
+  (`ignore_changes` on `initialization[0].user_data_file_id`), as the clouds' machines already do.
+- **A Windows machine on Google Cloud has its providers' versions.** Its module uses `random` (the
+  password) and `time` (the wait for its restart) but didn't list them in `required_providers`, so
+  Terraform took any version.
+- **A container module declares only what it uses.** On AWS and Azure, `allowed_cidr` is declared
+  when a container publishes a port, and `local.root` when a container reads a project file; an
+  environment with neither had both unused. The runner gives `allowed_cidr` as `TF_VAR_`, which
+  Terraform ignores where it isn't declared.
+
+- **A Hyper-V step's failure is one sentence.** The Vagrantfile's Hyper-V PowerShell failed with
+  PowerShell's whole error record (where it stopped, its category, its id) after the reason: it
+  says the reason alone. A declined UAC prompt for the port relay always says "Hyper-V: the
+  administrator prompt to relay the published ports was declined", so whatever runs Vagrant can
+  tell it from another failure.
+
+- **A Hyper-V lab's published ports relay for a member of Hyper-V Administrators.** Such an
+  account manages Hyper-V unelevated, but Windows' port proxy takes only an elevated
+  administrator, so `vagrant up` failed with "netsh interface portproxy add failed" (netsh's own
+  reason thrown away). Unelevated, the Vagrantfile now sets and removes the relays through one
+  UAC prompt, only when they aren't already as wanted (a restart at the same address asks
+  nothing, nor a deletion whose relays are gone), and a failure says netsh's reason.
+
+### Security
+
+- **serde_json 1.0.157.** 1.0.154 had three advisories (RUSTSEC-2026-0649, -0650 and -0659):
+  a `RawValue` read from a map holding more than one JSON value, a nesting limit a `RawValue`
+  went around, and undefined behaviour reading a map with `bool` keys. The zip advisories'
+  ignores are gone with zip 9.
+
 ## [3.0.0] — 2026-11-23
 
 ### Added

@@ -82,6 +82,9 @@ pub(crate) struct Guest<'a> {
     /// The box ESXi boots instead of the main one, if any: the controller's Alpine box reports no
     /// address through its VMware Tools there, so `vagrant up` would wait for one forever.
     pub(crate) esxi_box: Option<&'a str>,
+    /// Whether ESXi boots it on its box's own disk, whatever its size: the box's disk is one
+    /// vagrant-vmware-esxi can't grow (not on the SCSI controller), and big enough already.
+    pub(crate) esxi_box_disk: bool,
     /// Whether it runs VMs of its own (`nested_virtualization`).
     pub(crate) nested: bool,
     /// Its data disks, `(name, GB)`, in order.

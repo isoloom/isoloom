@@ -1,0 +1,8 @@
+---
+source: crates/cli/isoloom/tests/cli/examples.rs
+---
+# isoloom targets
+✗ xcp-ng (machines.sw1.app.appliance: an appliance's packaging exists only as a container)
+
+# isoloom generate --target xcp-ng (exit 1)
+· xcp-ng: machines.sw1.app.appliance: an appliance's packaging exists only as a container

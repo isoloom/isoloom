@@ -679,10 +679,13 @@ secrets:
       "docker",
       "hosted",
       "cloud-docker",
+      "cloud-container",
       "kubernetes",
       "vagrant",
+      "vagrant-docker",
       "proxmox",
       "esxi",
+      "xcp-ng",
       "cloud-vm"
     ],
     "generated": [
@@ -691,11 +694,15 @@ secrets:
       "cloud-docker",
       "kubernetes",
       "vagrant",
+      "vagrant-docker",
       "proxmox",
       "esxi",
+      "xcp-ng",
       "cloud-vm"
     ],
-    "refused": {},
+    "refused": {
+      "cloud-container": "no cloud can run it (aws, azure, gcp: machine `database` has no published image: a cloud's container service pulls its images and builds none. Publish the image and name it with `app.image` (beside `app.build` when the project builds it))"
+    },
     "not_possible": {
       "external": "overrides.external.machines.database: the external target reaches machines that exist already, and `database` names no host"
     },

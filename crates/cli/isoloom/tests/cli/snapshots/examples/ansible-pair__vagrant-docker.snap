@@ -1,0 +1,8 @@
+---
+source: crates/cli/isoloom/tests/cli/examples.rs
+---
+# isoloom targets
+✗ vagrant-docker (environment-level provisioning (`provision:`) runs on the VM targets only)
+
+# isoloom generate --target vagrant-docker (exit 1)
+· vagrant-docker: environment-level provisioning (`provision:`) runs on the VM targets only

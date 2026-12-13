@@ -41,6 +41,13 @@ const plan = JSON.parse(plan_json(topology)); // { ok, problems, files, addresse
 const zip = bundle(topology);                  // Uint8Array: the project as a zip
 ```
 
+A plan's `files` are at Isoloom's own paths (`.isoloom/docker/compose.yml`). A download is the
+project as a person unzips it: `README.md` (what each folder is, and its target's start and stop
+commands), `isoloom.yml`, the project's own files, and each target's files in a visible folder
+(`docker/`, `kubernetes/`, `vagrant/`, `cloud-docker/aws/`...), rewritten to name each other
+there. `bundle_target(topology, dir)` takes the folder of a plan's files under `.isoloom/`
+(`docker`, `cloud-docker/aws`) and zips that target with the folders its files use.
+
 `plan_json` reports a topology's problems in its plan (`ok`, `error`, `problems`); the other exports throw
 a JavaScript `Error` saying why when they can't do their work: `own_files_json`, `bundle` and
 `bundle_target` for a topology that is malformed or doesn't compile; `bundle` and `bundle_target`

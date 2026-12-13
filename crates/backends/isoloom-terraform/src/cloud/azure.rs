@@ -2,6 +2,7 @@
 //! share: the subscription and the region, and the provider with the tags every resource
 //! carries.
 
+pub(crate) mod container;
 pub(crate) mod docker;
 pub(crate) mod vm;
 

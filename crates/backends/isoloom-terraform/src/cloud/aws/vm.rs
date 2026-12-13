@@ -25,10 +25,9 @@ mod private_dns;
 mod resources;
 mod routing;
 
-use crate::hcl_builder::{Block, BlockBuilder, Module, string};
+use crate::hcl_builder::{Block, BlockBuilder, Module, boolean, string};
 use isoloom_plan::{Environment, MachinePlan, Vm};
 use isoloom_spec::net::Cidr;
-use isoloom_spec::windows::Tpm;
 
 use super::{INSTANCE_TYPES, ami, ami_filter, zones};
 use crate::cloud::Cloud;
@@ -85,6 +84,7 @@ const MACHINES: vm::Machines = vm::Machines {
     windows: Some(machines::windows),
     controller: machines::controller,
     instance: "aws_instance",
+    windows_instance: "aws_instance",
 };
 
 /// The instance types whose CPUs nest (8th-generation Intel), smallest first, as
@@ -133,6 +133,9 @@ struct Image {
     /// The smallest root disk the image takes, in GB (its snapshot's size), when it is more than
     /// the default.
     min_disk_gb: Option<u32>,
+    /// Whether its publisher deprecated its AMIs (an OS past its end of life): a lookup then has to
+    /// ask for deprecated AMIs, which AWS leaves out of it otherwise.
+    deprecated: bool,
 }
 
 impl Image {
@@ -144,14 +147,35 @@ impl Image {
             user,
             product_code: None,
             min_disk_gb: None,
+            deprecated: false,
         }
+    }
+
+    /// An image whose AMIs its publisher deprecated, past the OS's end of life.
+    const fn deprecated(self) -> Image {
+        Image { deprecated: true, ..self }
     }
 }
 
 /// The OSes AWS has images for.
 const IMAGES: OsImages<Image> = OsImages(&[
+    ("debian-11", Image::new("136693071363", "debian-11-amd64-*", "admin")),
     ("debian-12", Image::new("136693071363", "debian-12-amd64-*", "admin")),
     ("debian-13", Image::new("136693071363", "debian-13-amd64-*", "admin")),
+    // Canonical's images of the releases past their end of standard support: 16.04's and 18.04's
+    // AMIs are deprecated (their last builds, 2021 and 2023), 20.04's are not yet.
+    (
+        "ubuntu-16.04",
+        Image::new("099720109477", "ubuntu/images/hvm-ssd*/ubuntu-xenial-16.04-amd64-server-*", "ubuntu").deprecated(),
+    ),
+    (
+        "ubuntu-18.04",
+        Image::new("099720109477", "ubuntu/images/hvm-ssd*/ubuntu-bionic-18.04-amd64-server-*", "ubuntu").deprecated(),
+    ),
+    (
+        "ubuntu-20.04",
+        Image::new("099720109477", "ubuntu/images/hvm-ssd*/ubuntu-focal-20.04-amd64-server-*", "ubuntu"),
+    ),
     (
         "ubuntu-22.04",
         Image::new("099720109477", "ubuntu/images/hvm-ssd*/ubuntu-jammy-22.04-amd64-server-*", "ubuntu"),
@@ -160,6 +184,18 @@ const IMAGES: OsImages<Image> = OsImages(&[
         "ubuntu-24.04",
         Image::new("099720109477", "ubuntu/images/hvm-ssd*/ubuntu-noble-24.04-amd64-server-*", "ubuntu"),
     ),
+    // The Rocky Enterprise Software Foundation's own images; their snapshot is 10 GB.
+    (
+        "rocky-9",
+        Image {
+            min_disk_gb: Some(10),
+            ..Image::new("792107900819", "Rocky-9-EC2-Base-9.*x86_64", "rocky")
+        },
+    ),
+    // The AlmaLinux OS Foundation's own images.
+    ("almalinux-9", Image::new("764336703387", "AlmaLinux OS 9*x86_64", "ec2-user")),
+    // The CentOS project's last image (2022), deprecated since CentOS 7's end of life.
+    ("centos-7", Image::new("125523088429", "CentOS Linux 7 x86_64*", "centos").deprecated()),
     // Amazon's Windows Server images (license included, billed per hour).
     (
         "windows-server-2016",
@@ -232,11 +268,6 @@ fn machines_refusal(env: &Environment) -> Option<String> {
         RULES
             .image(vm)
             .or_else(|| windows::refusal(env, vm))
-            .or_else(|| {
-                (vm.plan.is_windows() && vm.plan.tpm == Some(Tpm::Required)).then(|| {
-                    format!("machine `{name}`: a TPM on a Windows VM on AWS needs Amazon's NitroTPM images (TPM-Windows_Server-*), which Isoloom doesn't use")
-                })
-            })
             .or_else(|| addresses::refusal(name, vm.plan))
             .or_else(|| RULES.kept(env, vm))
     })
@@ -263,19 +294,47 @@ fn write(env: &Environment, module: &mut Module) -> crate::Result<()> {
     Ok(())
 }
 
-/// An AMI lookup per OS (the controller's among them).
+/// An AMI lookup per OS (the controller's among them), and one of Amazon's NitroTPM image per
+/// Windows OS a machine with a TPM runs.
 fn amis(env: &Environment) -> Vec<Block> {
-    let mut oses: Vec<&str> = env
-        .vms()
-        .filter(|vm| own_image::of(vm.plan, own_image::aws).is_none())
-        .map(|vm| vm.os)
-        .collect();
+    let looked_up = || env.vms().filter(|vm| own_image::of(vm.plan, own_image::aws).is_none());
+    let mut oses: Vec<&str> = looked_up().filter(|vm| !with_tpm_image(vm.plan)).map(|vm| vm.os).collect();
     if controller::needed(env) {
         oses.push(controller::OS);
     }
     oses.sort_unstable();
     oses.dedup();
-    oses.into_iter().filter_map(ami_lookup).collect()
+    let mut tpm: Vec<&str> = looked_up().filter(|vm| with_tpm_image(vm.plan)).map(|vm| vm.os).collect();
+    tpm.sort_unstable();
+    tpm.dedup();
+    oses.into_iter()
+        .filter_map(ami_lookup)
+        .chain(tpm.into_iter().filter_map(tpm_ami_lookup))
+        .collect()
+}
+
+/// Whether a machine runs on Amazon's NitroTPM image of its OS: a Windows machine with a TPM
+/// (Amazon's other Windows images have none; a Linux image says for itself).
+pub(super) fn with_tpm_image(mp: &MachinePlan) -> bool {
+    mp.is_windows() && mp.tpm.is_some()
+}
+
+/// The data source name of an OS's AMI, its NitroTPM image's for a machine on one
+/// ([`with_tpm_image`]).
+pub(super) fn ami_name(os: &str, mp: &MachinePlan) -> String {
+    if with_tpm_image(mp) { format!("tpm_{}", ident(os)) } else { ident(os) }
+}
+
+/// The lookup of Amazon's NitroTPM image of a Windows OS (`data.aws_ami.tpm_<os>`): its image's
+/// name with Amazon's `TPM-` before it, which boots through UEFI with NitroTPM on.
+fn tpm_ami_lookup(os: &str) -> Option<Block> {
+    let i = image(os)?;
+    let filter = format!("TPM-{}", i.filter);
+    Some(
+        ami(&format!("tpm_{}", ident(os)), i.owner, &filter)
+            .add_block(ami_filter("architecture", "x86_64"))
+            .build(),
+    )
 }
 
 /// The AMI lookup of an OS from the image table (`data.aws_ami.<os>`), when AWS has an image of
@@ -283,6 +342,11 @@ fn amis(env: &Environment) -> Vec<Block> {
 pub(super) fn ami_lookup(os: &str) -> Option<Block> {
     let i = image(os)?;
     let lookup = ami(&ident(os), i.owner, i.filter).add_block(ami_filter("architecture", "x86_64"));
+    let lookup = if i.deprecated {
+        lookup.add_attribute(("include_deprecated", boolean(true)))
+    } else {
+        lookup
+    };
     Some(match i.product_code {
         Some(code) => lookup.add_block(ami_filter("product-code", code)).build(),
         None => lookup.build(),

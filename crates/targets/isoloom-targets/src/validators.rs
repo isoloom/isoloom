@@ -46,10 +46,19 @@ pub fn of(target: Target) -> Validated {
             "the `docker` target's Compose file, and a Terraform module per cloud for its Docker host",
             &[COMPOSE, TERRAFORM[0], TERRAFORM[1], TERRAFORM[2]],
         ),
+        Target::CloudContainer => ("a Terraform module per cloud with a managed container service", &TERRAFORM),
         Target::Kubernetes => ("Kubernetes manifests with a Kustomize overlay, and a Helm chart", &["kubeconform", "helm lint"]),
         Target::Vagrant => ("a Vagrantfile, every provider's block in it", &["vagrant validate"]),
+        Target::VagrantDocker => (
+            "the `docker` target's Compose file, and a Vagrantfile for its Docker host, every provider's block in it",
+            &[COMPOSE, "vagrant validate"],
+        ),
         Target::Proxmox => ("a Terraform module for Proxmox VE", &TERRAFORM),
         Target::Esxi => ("a Terraform module for a standalone ESXi host", &TERRAFORM),
+        // No `terraform test`: the host's storage repository and networks are looked up through the
+        // provider's `data_items`, a nested list Terraform's mocks can't fill, so no mocked plan
+        // gets past them.
+        Target::XcpNg => ("a Terraform module for an XCP-ng host, through its API", &TERRAFORM[..2]),
         Target::CloudVm => ("a Terraform module per cloud", &TERRAFORM),
         Target::External => ("an Ansible inventory and playbook for hosts that exist", &["ansible-lint"]),
     };
@@ -81,7 +90,10 @@ pub fn variants(target: Target) -> Vec<&'static str> {
     match target {
         Target::Vagrant => VAGRANT_PROVIDERS.to_vec(),
         Target::CloudVm | Target::CloudDocker => isoloom_terraform::Cloud::ALL.iter().map(|c| c.id()).collect(),
-        Target::Docker | Target::Hosted | Target::Kubernetes | Target::Proxmox | Target::Esxi | Target::External => Vec::new(),
+        Target::CloudContainer => isoloom_terraform::CLOUD_CONTAINER_CLOUDS.iter().map(|c| c.id()).collect(),
+        Target::Docker | Target::Hosted | Target::VagrantDocker | Target::Kubernetes | Target::Proxmox | Target::Esxi | Target::XcpNg | Target::External => {
+            Vec::new()
+        }
     }
 }
 

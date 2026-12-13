@@ -40,3 +40,26 @@ fn esxis_controller_installs_its_inventory_owner_only() -> Outcome {
     );
     Ok(())
 }
+
+/// Regression: a machine that failed to be made (Google Cloud's free trial refusing Windows) left
+/// the controller's wait running until its own wait for that machine gave up, half an hour on.
+/// The wait comes after every machine is made, Windows ones too: their failure fails the apply.
+#[test]
+fn a_clouds_controller_wait_comes_after_every_machine_is_made() -> Outcome {
+    let yaml = WINDOWS_PROVISIONED.replace(
+        "  dc: { networks: { lan: 10 }, os: windows-server@2022 }\n",
+        "  dc: { networks: { lan: 10 }, os: windows-server@2022 }\n  web: { networks: { lan: 20 }, os: debian@12 }\n",
+    );
+    let env = plan(&yaml, Target::CloudVm)?;
+    for (cloud, linux, windows) in [
+        (Cloud::Aws, "aws_instance.web.id", "aws_instance.dc.id"),
+        (Cloud::Azure, "azurerm_linux_virtual_machine.web.id", "azurerm_windows_virtual_machine.dc.id"),
+        (Cloud::Gcp, "google_compute_instance.web.id", "google_compute_instance.dc.id"),
+    ] {
+        let tf = CloudVmModule::new(cloud).render(&env)?.contents;
+        let wait = isoloom_test_support::hcl_resource(&tf, "terraform_data", "isoloom_ready_isoloom_controller");
+        let after = isoloom_test_support::hcl_text(&wait, "triggers_replace");
+        assert!(after.contains(linux) && after.contains(windows), "{cloud:?}: {after}");
+    }
+    Ok(())
+}

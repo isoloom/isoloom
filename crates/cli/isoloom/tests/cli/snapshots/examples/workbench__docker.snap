@@ -338,19 +338,24 @@ volumes:
       "docker",
       "hosted",
       "cloud-docker",
-      "kubernetes"
+      "cloud-container",
+      "kubernetes",
+      "vagrant-docker"
     ],
     "generated": [
       "docker",
       "hosted",
       "cloud-docker",
-      "kubernetes"
+      "cloud-container",
+      "kubernetes",
+      "vagrant-docker"
     ],
     "refused": {},
     "not_possible": {
       "vagrant": "machines.web.app.image: an image's filesystem can't be reproduced on a fresh VM",
       "proxmox": "machines.web.app.image: an image's filesystem can't be reproduced on a fresh VM",
       "esxi": "machines.web.app.image: an image's filesystem can't be reproduced on a fresh VM",
+      "xcp-ng": "machines.web.app.image: an image's filesystem can't be reproduced on a fresh VM",
       "cloud-vm": "machines.web.app.image: an image's filesystem can't be reproduced on a fresh VM",
       "external": "overrides.external.machines.bench: the external target reaches machines that exist already, and `bench` names no host"
     },
@@ -365,6 +370,15 @@ volumes:
           "oci"
         ],
         "refused": {}
+      },
+      "cloud-container": {
+        "generated": [
+          "aws",
+          "azure"
+        ],
+        "refused": {
+          "gcp": "a Cloud Run service has no address on a network, so no machine reaches another: Isoloom runs an environment of one machine there"
+        }
       }
     }
   },

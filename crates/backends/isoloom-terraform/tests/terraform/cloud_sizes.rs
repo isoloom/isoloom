@@ -53,7 +53,7 @@ fn a_machine_gets_a_size_with_as_many_vcpus_as_it_asks_for() -> Outcome {
     for (cloud, size) in [
         (Cloud::Aws, "m7i-flex.xlarge"),
         (Cloud::Gcp, "e2-standard-4"),
-        (Cloud::Azure, "Standard_B4s_v2"),
+        (Cloud::Azure, "Standard_D4als_v6"),
         (Cloud::DigitalOcean, "s-4vcpu-8gb"),
         (Cloud::Linode, "g6-standard-4"),
     ] {
@@ -71,7 +71,7 @@ fn more_cpus_than_a_clouds_largest_size_is_refused() -> Outcome {
     for (cloud, size) in [
         (Cloud::Aws, "`m7i-flex.xlarge`, has 4 vCPUs"),
         (Cloud::Gcp, "`e2-standard-8`, has 8 vCPUs"),
-        (Cloud::Azure, "`Standard_D32as_v5`, has 32 vCPUs"),
+        (Cloud::Azure, "`Standard_D32as_v6`, has 32 vCPUs"),
         (Cloud::DigitalOcean, "`s-8vcpu-16gb`, has 8 vCPUs"),
         (Cloud::Linode, "`g6-standard-6`, has 6 vCPUs"),
     ] {

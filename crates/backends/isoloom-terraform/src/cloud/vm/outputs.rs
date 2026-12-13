@@ -70,11 +70,18 @@ pub(crate) fn write_as(env: &Environment, user: fn(&str) -> &'static str, public
 
 /// The outputs of a cloud whose machines' resources are named after them (`ident`), the
 /// controller's `isoloom_controller`: `public_ip` of a resource name, the cloud's SSH `user`,
-/// its instances `kind`s.
-pub(crate) fn write_named(env: &Environment, user: fn(&str) -> &'static str, public_ip: fn(&str) -> Expression, kind: &str, module: &mut Module) {
+/// its instances `kinds` (a Linux VM's, a Windows VM's).
+pub(crate) fn write_named(
+    env: &Environment,
+    user: fn(&str) -> &'static str,
+    public_ip: fn(&str) -> Expression,
+    (linux, windows): (&str, &str),
+    module: &mut Module,
+) {
+    let kind = |n: &str| if env.vm(n).is_some_and(|vm| vm.plan.is_windows()) { windows } else { linux };
     let reach = Reach {
         public_ip: &|n| public_ip(&crate::module::ident(n)),
-        instance: &|n| reference(&format!("{}.id", resource_of(kind, n))),
+        instance: &|n| reference(&format!("{}.id", resource_of(kind(n), n))),
         user,
         controller: Some(public_ip("isoloom_controller")),
     };
@@ -101,12 +108,14 @@ fn waits(env: &Environment, reach: &Reach, module: &mut Module) {
         vec![format!("{OUTPUT_DIR}/{}/checks", Target::CloudVm.id())]
     };
     for name in waited(env) {
-        let (os, host, within, reboots) = if name == controller::NAME {
+        // The controller's wait comes after every machine is made: one that fails to be made fails
+        // the apply then, not once the controller's own wait for it gives up.
+        let (os, host, within, reboots, after) = if name == controller::NAME {
             let Some(host) = reach.controller.clone() else { continue };
-            (controller::OS, host, PLAYBOOKS_S, 0)
+            (controller::OS, host, PLAYBOOKS_S, 0, env.vms().map(|vm| (reach.instance)(vm.name)).collect())
         } else {
             let Some(vm) = env.vm(name) else { continue };
-            (vm.os, (reach.public_ip)(name), SETUP_S, crate::ready::reboots(&vm.plan.lifecycle))
+            (vm.os, (reach.public_ip)(name), SETUP_S, crate::ready::reboots(&vm.plan.lifecycle), Vec::new())
         };
         let user = (reach.user)(os);
         module.block(
@@ -118,6 +127,7 @@ fn waits(env: &Environment, reach: &Reach, module: &mut Module) {
                     socks: false,
                 },
                 replace_on: (reach.instance)(name),
+                after,
                 as_root: AsRoot::of(user),
                 log: SETUP_LOG,
                 within_s: within,

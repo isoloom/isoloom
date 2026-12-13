@@ -40,6 +40,9 @@ pub(super) fn check(spec: &Spec, out: &mut Problems) {
     if let Some(e) = &o.esxi {
         networks(spec, &at.key("esxi"), e.networks.keys(), out);
     }
+    if let Some(x) = &o.xcp_ng {
+        networks(spec, &at.key("xcp-ng"), x.networks.keys(), out);
+    }
     for (cloud, c) in o.clouds() {
         if let Some(c) = c {
             machines(spec, &at.key(cloud), "the cloud", c.machines.keys().map(|k| (k, Needs::Vm)), out);

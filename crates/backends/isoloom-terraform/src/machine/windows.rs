@@ -50,6 +50,22 @@ pub(crate) struct Machine<'a> {
     pub(crate) platform: Platform,
 }
 
+impl<'a> Machine<'a> {
+    /// A machine whose first boot made `isoloom` with the generated password and started WinRM
+    /// with NTLM (a cloud's user data, [`first_boot_admin`] and [`winrm`]); `skip` left out.
+    pub(crate) fn ntlm(remote: Remote<'a>, skip: fn(&Step) -> bool) -> Self {
+        Self {
+            remote,
+            password: reference(PASSWORD),
+            skip,
+            platform: Platform {
+                ntlm: true,
+                ..Platform::default()
+            },
+        }
+    }
+}
+
 /// How a platform's Windows machines differ from the default (renamed by Terraform, WinRM with
 /// Basic authentication, the auto-stop in the user data).
 #[derive(Debug, Clone, Default)]

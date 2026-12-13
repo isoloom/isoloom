@@ -12,10 +12,11 @@ fn targets_lists_the_refused_clouds_under_cloud_vm() -> Outcome {
     assert_eq!(o.code, Some(0), "{o:?}");
     let (_, after) = o.stdout.split_once("✓ cloud-vm\n").ok_or("cloud-vm isn't generated")?;
     let under: Vec<&str> = after.lines().take_while(|l| l.starts_with("    ")).collect();
-    // Every cloud but AWS and Azure refuses a Windows VM, each on a line of its own, with why.
+    // Every cloud but AWS, Azure and Google Cloud refuses a Windows VM, each on a line of its
+    // own, with why.
     let clouds: Vec<&str> = under.iter().filter_map(|l| l.strip_prefix("    ✗ ")?.split(' ').next()).collect();
-    assert_eq!(clouds, ["gcp", "digitalocean", "linode", "oci"], "{}", o.stdout);
-    assert!(under.first().is_some_and(|l| l.contains("no Windows VM on Google Cloud")), "{}", o.stdout);
+    assert_eq!(clouds, ["digitalocean", "linode", "oci"], "{}", o.stdout);
+    assert!(under.first().is_some_and(|l| l.contains("DigitalOcean cloud-vm is Linux only")), "{}", o.stdout);
     Ok(())
 }
 
@@ -397,12 +398,12 @@ fn generate_removes_what_it_no_longer_writes_and_check_reports_it() -> Outcome {
     let first = isoloom(&home, &[&"generate", &dir])?;
     assert_eq!(first.code, Some(0), "{first:?}");
     let out = dir.join(".isoloom");
-    for written in ["docker/compose.yml", "kubernetes/environment.yaml", "cloud-vm/gcp/main.tf"] {
+    for written in ["docker/compose.yml", "kubernetes/environment.yaml", "cloud-vm/linode/main.tf"] {
         assert!(out.join(written).is_file(), "{written}");
     }
     // What a runner and its tools leave beside the generated files is theirs.
-    std::fs::write(out.join("cloud-vm/gcp/.terraform.lock.hcl"), "lock\n")?;
-    // The machine becomes Windows: no container form, no Windows on Google Cloud.
+    std::fs::write(out.join("cloud-vm/linode/.terraform.lock.hcl"), "lock\n")?;
+    // The machine becomes Windows: no container form, no Windows on Linode.
     std::fs::write(dir.join("isoloom.yml"), one_vm("windows-server@2022").replace("p.sh", "p.ps1"))?;
     std::fs::write(dir.join("p.ps1"), "$true\n")?;
     let checked = isoloom(&home, &[&"check", &dir])?;
@@ -419,18 +420,11 @@ fn generate_removes_what_it_no_longer_writes_and_check_reports_it() -> Outcome {
         "{}",
         o.stdout
     );
-    for gone in [
-        "docker",
-        "kubernetes",
-        "cloud-docker",
-        "cloud-vm/digitalocean",
-        "cloud-vm/linode",
-        "cloud-vm/oci",
-    ] {
+    for gone in ["docker", "kubernetes", "cloud-docker", "cloud-vm/digitalocean", "cloud-vm/oci"] {
         assert!(!out.join(gone).exists(), "{gone} is left");
     }
-    assert!(!out.join("cloud-vm/gcp/main.tf").exists());
-    assert!(out.join("cloud-vm/gcp/.terraform.lock.hcl").is_file(), "a tool's file is kept");
+    assert!(!out.join("cloud-vm/linode/main.tf").exists());
+    assert!(out.join("cloud-vm/linode/.terraform.lock.hcl").is_file(), "a tool's file is kept");
     assert!(out.join("vagrant/Vagrantfile").is_file() && out.join("cloud-vm/aws/main.tf").is_file());
     let clean = isoloom(&home, &[&"check", &dir])?;
     assert_eq!(clean.code, Some(0), "{clean:?}");
@@ -491,7 +485,7 @@ fn generating_one_target_leaves_the_others_files_alone() -> Outcome {
     let o = isoloom(&home, &[&"generate", &dir, &"--target", &"cloud-vm"])?;
     assert_eq!(o.code, Some(0), "{o:?}");
     let out = dir.join(".isoloom");
-    assert!(!out.join("cloud-vm/gcp").exists(), "the target's own stale files go");
+    assert!(!out.join("cloud-vm/linode").exists(), "the target's own stale files go");
     assert!(out.join("docker/compose.yml").is_file(), "another target's stay until it is generated");
     Ok(())
 }

@@ -1,0 +1,8 @@
+---
+source: crates/cli/isoloom/tests/cli/examples.rs
+---
+# isoloom targets
+✗ cloud-container (machines.web.hardware.tpm: only a VM gives it: a container has no kernel or firmware of its own)
+
+# isoloom generate --target cloud-container (exit 1)
+· cloud-container: machines.web.hardware.tpm: only a VM gives it: a container has no kernel or firmware of its own

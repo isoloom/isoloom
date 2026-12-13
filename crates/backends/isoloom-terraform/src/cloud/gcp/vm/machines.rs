@@ -12,9 +12,11 @@ use isoloom_plan::{Environment, MachinePlan, NetworkPlan, Vm};
 use super::network::vpc;
 use super::{RULES, image, user};
 use crate::Result;
+use crate::cloud::auto_stop;
 use crate::cloud::instance::{labels, name_with, set_up_once};
 use crate::cloud::vm::{controller_setup, disks, hooks, interfaces, nested, own_image, reach, seal};
 use crate::machine::user_data::Capped;
+use crate::machine::{Remote, windows};
 use crate::machine::{controller, user_data};
 use crate::module::{ident, resource};
 
@@ -39,7 +41,6 @@ fn at_boot(env: &Environment, addresses: &IndexMap<String, Ipv4Addr>) -> Vec<Tem
 
 /// A Linux machine: what may reach it, its instance, set up by its startup script.
 pub(super) fn linux(env: &Environment, Vm { name, plan: mp, os }: Vm<'_>, module: &mut Module) -> Result<()> {
-    let id = ident(name);
     if mp.addresses.is_empty() {
         return Ok(());
     }
@@ -50,24 +51,72 @@ pub(super) fn linux(env: &Environment, Vm { name, plan: mp, os }: Vm<'_>, module
     }
     module.blocks(disks::gcp(env, name, &mp.disks));
     let setup = hooks::user_data(env, (name, mp), user(os), at_boot(env, &mp.addresses), CAP)?;
+    let forwards = mp.is_gateway || mp.addresses.len() > 1;
+    module.block(machine(env, Vm { name, plan: mp, os }, (mp.size().disk_gb, forwards), Startup::Linux(setup)));
+    Ok(())
+}
+
+/// A Windows machine: what may reach it (WinRM from `allowed_cidr` beside a Linux machine's
+/// rules), its instance, whose startup script makes the administrator and starts WinRM, then the
+/// core's set-up over WinRM.
+pub(super) fn windows(env: &Environment, Vm { name, plan: mp, os }: Vm<'_>, module: &mut Module) {
+    let id = ident(name);
+    let Some(first) = mp.addresses.keys().next() else { return };
+    let rules = firewalls(env, (name, mp));
+    if let Some((rule, rest)) = rules.split_first() {
+        module.commented(&format!("Machine `{name}` (Windows): what may reach it."), rule.clone());
+        module.blocks(rest.iter().cloned());
+    }
+    module.block(firewall(
+        (&id, name),
+        ("winrm", first),
+        list([reference("var.allowed_cidr")]),
+        vec![allow("tcp", &[5985])],
+    ));
+    module.blocks(disks::gcp(env, name, &mp.disks));
+    // Google's Windows images are a 50 GB disk.
+    let disk = mp.size().disk_gb.max(50);
+    module.block(machine(env, Vm { name, plan: mp, os }, (disk, false), Startup::Windows(windows_startup())));
+    let remote = Remote {
+        env,
+        name,
+        plan: mp,
+        replace_on: reference(&format!("google_compute_instance.{id}.id")),
+        host: super::super::public_ip(&id),
+    };
+    module.blocks(windows::blocks(windows::Machine::ntlm(remote, hooks::network_does)));
+}
+
+/// Machine `vm`'s instance, its attached disks with it: a boot disk of `disk` GB, IP forwarding
+/// on when `forwards`, set up by `setup`.
+fn machine(env: &Environment, Vm { name, plan: mp, os }: Vm<'_>, (disk, forwards): (u32, bool), setup: Startup) -> Block {
     let mut vm = instance(&Instance {
         env,
-        id: &id,
+        id: &ident(name),
         who: name,
         os,
         own: own_image::of(mp, own_image::gcp),
         machine_type: RULES.size_of(mp),
         gpus: RULES.gpus.of(mp).is_some(),
         nested: nested::wanted(mp),
-        disk: Some(mp.size().disk_gb),
-        on: (&mp.addresses, mp.is_gateway || mp.addresses.len() > 1),
+        disk: Some(disk),
+        on: (&mp.addresses, forwards),
         more: &mp.more_addresses,
         tpm: mp.tpm.is_some(),
         setup,
     });
     vm.body.extend(disks::gcp_attached(name, &mp.disks));
-    module.block(vm);
-    Ok(())
+    vm
+}
+
+/// A Windows machine's startup script, run at every boot: the administrator with the generated
+/// password, WinRM (NTLM), the auto-stop.
+fn windows_startup() -> Expression {
+    let mut t = windows::first_boot_admin();
+    t.push_text(format!("{}\n", windows::winrm(WinrmAuth::Ntlm)));
+    t.push_expr(auto_stop::if_expires(auto_stop::windows_task().into_expression(), string("")));
+    t.push_text("\n");
+    t.into_expression()
 }
 
 /// Who may reach a machine, a rule per source (Google Cloud's firewall rules are a VPC's and
@@ -189,7 +238,15 @@ struct Instance<'a> {
     /// A shielded VM with a virtual TPM and secure boot (`vm.tpm`).
     tpm: bool,
     /// Its set-up, as its startup script (run at every boot: the set-up stops once it ended).
-    setup: Expression,
+    setup: Startup,
+}
+
+/// A machine's startup script.
+enum Startup {
+    /// A Linux machine's shell script, its user's SSH key beside it.
+    Linux(Expression),
+    /// A Windows machine's PowerShell (`windows-startup-script-ps1`), no SSH key.
+    Windows(Expression),
 }
 
 /// A further address of the instance on its network: an alias range of one address, from the
@@ -224,7 +281,13 @@ fn instance(i: &Instance) -> Block {
         }
         .build()
     });
-    let key = Template::text(format!("{user}:")).with_expr(reference("var.ssh_public_key"));
+    let (metadata, script, startup) = match &i.setup {
+        Startup::Windows(ps1) => (object([("windows-startup-script-ps1", ps1.clone())]), None, "metadata"),
+        Startup::Linux(sh) => {
+            let key = Template::text(format!("{user}:")).with_expr(reference("var.ssh_public_key"));
+            (object([("ssh-keys", key.into_expression())]), Some(sh.clone()), "metadata_startup_script")
+        }
+    };
     let b = resource("google_compute_instance", i.id)
         .add_attribute(("project", reference("local.project")))
         .add_attribute(("name", name_with(&format!("-{}", i.who))))
@@ -233,10 +296,12 @@ fn instance(i: &Instance) -> Block {
         .add_attribute(("tags", list([name_with(&format!("-{}", i.who))])))
         .add_block(Block::builder("boot_disk").add_block(params.build()).build())
         .add_blocks(nics)
-        .add_attribute(("metadata", object([("ssh-keys", key.into_expression())])))
-        .add_attribute(("metadata_startup_script", i.setup.clone()))
-        .add_attribute(("labels", labels(i.env)))
-        .add_block(set_up_once(reference("metadata_startup_script")).build());
+        .add_attribute(("metadata", metadata));
+    let b = match script {
+        Some(sh) => b.add_attribute(("metadata_startup_script", sh)),
+        None => b,
+    };
+    let b = b.add_attribute(("labels", labels(i.env))).add_block(set_up_once(reference(startup)).build());
     let b = if i.on.1 { b.add_attribute(("can_ip_forward", boolean(true))) } else { b };
     hardware(b, i).build()
 }
@@ -281,7 +346,7 @@ pub(super) fn controller(env: &Environment, module: &mut Module) -> Result<()> {
     module.blocks(rules);
     module.block(firewall(who, ("ssh", first), list([reference("var.allowed_cidr")]), vec![allow("tcp", &[22])]));
     let disk = controller::size(env).disk_gb;
-    let inventory = controller::cloud_inventory(env, |os| user(os).to_owned(), WinrmAuth::Basic);
+    let inventory = controller::cloud_inventory(env, |os| user(os).to_owned(), WinrmAuth::Ntlm);
     let who_logs_in = |os: &str| user(os).to_owned();
     let setup = controller_setup::set_up(env, &who_logs_in, inventory, &at_boot(env, &addresses));
     module.block(instance(&Instance {
@@ -297,7 +362,7 @@ pub(super) fn controller(env: &Environment, module: &mut Module) -> Result<()> {
         on: (&addresses, addresses.len() > 1),
         more: &IndexMap::new(),
         tpm: false,
-        setup: user_data::capped(&setup, "the controller", CAP)?,
+        setup: Startup::Linux(user_data::capped(&setup, "the controller", CAP)?),
     }));
     Ok(())
 }

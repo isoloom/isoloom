@@ -1,6 +1,6 @@
 ---
 source: crates/targets/isoloom-targets/tests/targets/paas.rs
-expression: "serde_json::to_string_pretty(&resolved[\"services\"]).unwrap()"
+expression: "serde_json::to_string_pretty(&resolved[\"services\"])?"
 ---
 {
   "db": {
@@ -16,10 +16,13 @@ expression: "serde_json::to_string_pretty(&resolved[\"services\"]).unwrap()"
       "docker": "machine",
       "hosted": "machine",
       "cloud-docker": "machine",
+      "cloud-container": "machine",
       "kubernetes": "machine",
       "vagrant": "machine",
+      "vagrant-docker": "machine",
       "proxmox": "machine",
       "esxi": "machine",
+      "xcp-ng": "machine",
       "cloud-vm": "managed",
       "external": {
         "refused": "`external` creates nothing: run the service as one of its machines"
@@ -58,10 +61,13 @@ expression: "serde_json::to_string_pretty(&resolved[\"services\"]).unwrap()"
       "docker": "machine",
       "hosted": "machine",
       "cloud-docker": "machine",
+      "cloud-container": "machine",
       "kubernetes": "machine",
       "vagrant": "machine",
+      "vagrant-docker": "machine",
       "proxmox": "machine",
       "esxi": "machine",
+      "xcp-ng": "machine",
       "cloud-vm": "managed",
       "external": {
         "refused": "`external` creates nothing: run the service as one of its machines"
@@ -131,10 +137,13 @@ expression: "serde_json::to_string_pretty(&resolved[\"services\"]).unwrap()"
       "docker": "machine",
       "hosted": "machine",
       "cloud-docker": "machine",
+      "cloud-container": "machine",
       "kubernetes": "machine",
       "vagrant": "machine",
+      "vagrant-docker": "machine",
       "proxmox": "machine",
       "esxi": "machine",
+      "xcp-ng": "machine",
       "cloud-vm": "managed",
       "external": {
         "refused": "`external` creates nothing: run the service as one of its machines"

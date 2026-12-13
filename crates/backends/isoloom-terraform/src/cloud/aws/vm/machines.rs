@@ -42,7 +42,7 @@ pub(super) fn public_ip(env: &Environment, name: &str) -> Expression {
 
 /// The VM's AMI: its own (`vm.image.aws`), else the one looked up for its OS.
 fn ami(vm: Vm<'_>) -> Expression {
-    own_image::of(vm.plan, own_image::aws).map_or_else(|| reference(&format!("data.aws_ami.{}.id", ident(vm.os))), string)
+    own_image::of(vm.plan, own_image::aws).map_or_else(|| reference(&format!("data.aws_ami.{}.id", super::ami_name(vm.os, vm.plan))), string)
 }
 
 /// A Linux machine: its security group, its instance, set up from its user data.
@@ -194,7 +194,9 @@ fn mac(nic: &ResourceRef) -> Expression {
 /// A Windows machine: its security group, its instance (the administrator and WinRM at first
 /// boot), its set-up over WinRM.
 pub(super) fn windows(env: &Environment, vm: Vm<'_>, module: &mut Module) {
-    let Vm { name, plan: mp, .. } = vm;
+    let Vm { name, plan: mp, os } = vm;
+    // Amazon's NitroTPM image for a machine with a TPM: the plan stops if it has none.
+    let tpm_ami = (super::with_tpm_image(mp) && own_image::of(mp, own_image::aws).is_none()).then(|| super::ami_name(os, mp));
     module.commented(
         &format!("Machine `{name}` (Windows): what may reach it."),
         security_group(env, (name, mp), true),
@@ -208,7 +210,7 @@ pub(super) fn windows(env: &Environment, vm: Vm<'_>, module: &mut Module) {
         .add_attribute(("associate_public_ip_address", boolean(true)))
         .add_attribute(("vpc_security_group_ids", list([res::security_group(name).attr("id")])))
         .add_attribute(("user_data", windows_user_data()))
-        .add_block(lifecycle("user_data", None))
+        .add_block(lifecycle("user_data", tpm_ami.as_deref()))
         .add_block(root_disk(mp.size().disk_gb.max(50)))
         .add_blocks(disks::aws(&mp.disks))
         .add_attribute(("tags", object([("Name", name_with(&format!("-{name}")))])));
@@ -217,21 +219,14 @@ pub(super) fn windows(env: &Environment, vm: Vm<'_>, module: &mut Module) {
         "No key pair: AWS refuses ED25519 keys on Windows, and WinRM uses the generated password.",
         instance,
     );
-    module.blocks(windows::blocks(windows::Machine {
-        remote: Remote {
-            env,
-            name,
-            plan: mp,
-            replace_on: res::instance(name).attr("id"),
-            host: res::instance(name).attr("public_ip"),
-        },
-        password: reference(windows::PASSWORD),
-        skip: hooks::network_does,
-        platform: windows::Platform {
-            ntlm: true,
-            ..windows::Platform::default()
-        },
-    }));
+    let remote = Remote {
+        env,
+        name,
+        plan: mp,
+        replace_on: res::instance(name).attr("id"),
+        host: res::instance(name).attr("public_ip"),
+    };
+    module.blocks(windows::blocks(windows::Machine::ntlm(remote, hooks::network_does)));
 }
 
 /// First boot on Windows: the administrator ([`windows::first_boot_admin`]), WinRM with NTLM

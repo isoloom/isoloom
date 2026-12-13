@@ -1,0 +1,8 @@
+---
+source: crates/cli/isoloom/tests/cli/examples.rs
+---
+# isoloom targets
+✗ xcp-ng (machine `iis` runs Windows, and the xcp-ng target sets up Linux VMs only)
+
+# isoloom generate --target xcp-ng (exit 1)
+· xcp-ng: machine `iis` runs Windows, and the xcp-ng target sets up Linux VMs only

@@ -79,15 +79,24 @@ const MACHINES: vm::Machines = vm::Machines {
     windows: Some(machines::windows),
     controller: machines::controller,
     instance: "azurerm_linux_virtual_machine",
+    windows_instance: "azurerm_windows_virtual_machine",
 };
 
 /// The Azure Marketplace image of each OS: (publisher, offer, sku).
 const IMAGES: OsImages<(&str, &str, &str)> = OsImages(&[
     ("debian-12", ("Debian", "debian-12", "12-gen2")),
     ("debian-13", ("Debian", "debian-13", "13-gen2")),
+    // Canonical's images of the releases past their end of standard support. (16.04's last
+    // image is generation 1, with no NVMe driver: left out, as Windows Server 2016's.)
+    ("ubuntu-18.04", ("Canonical", "UbuntuServer", "18_04-lts-gen2")),
+    ("ubuntu-20.04", ("Canonical", "0001-com-ubuntu-server-focal", "20_04-lts-gen2")),
     ("ubuntu-22.04", ("Canonical", "0001-com-ubuntu-server-jammy", "22_04-lts-gen2")),
-    ("ubuntu-24.04", ("Canonical", "ubuntu-24_04-lts", "server-gen1")),
-    ("windows-server-2016", ("MicrosoftWindowsServer", "WindowsServer", "2016-datacenter-gensecond")),
+    // The AlmaLinux OS Foundation's own image, with no Marketplace plan to accept. (Rocky's
+    // carries one; Debian 11's is gone from Azure.)
+    ("almalinux-9", ("almalinux", "almalinux-x86_64", "9-gen2")),
+    // OpenLogic's CentOS 7.9, its last.
+    ("centos-7", ("OpenLogic", "CentOS", "7_9-gen2")),
+    ("ubuntu-24.04", ("Canonical", "ubuntu-24_04-lts", "server")),
     ("windows-server-2019", ("MicrosoftWindowsServer", "WindowsServer", "2019-datacenter-gensecond")),
     (
         "windows-server-2022",
@@ -107,26 +116,32 @@ fn image(os: &str) -> Option<(&'static str, &'static str, &'static str)> {
 /// The sizes Isoloom picks, cheapest first, each with its vCPUs, memory and network interfaces
 /// at most.
 ///
-/// Burstable Bsv2, the current series replacing B-series v1 (`Standard_B1s`, `B2s` and the rest:
-/// retiring on 15 November 2028, and since July 2026 not deployable from new subscriptions):
-/// <https://learn.microsoft.com/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions>
-/// and <https://learn.microsoft.com/azure/virtual-machines/sizes/lifecycle/retirement/retired-sizes-modernization-guide>.
-/// Bsv2 takes two interfaces up to 8 vCPUs
-/// (<https://learn.microsoft.com/azure/virtual-machines/sizes/general-purpose/bsv2-series>), so a
-/// machine on more networks gets a Dasv5 size: 4 interfaces from 8 vCPUs, 8 from 16
-/// (<https://learn.microsoft.com/azure/virtual-machines/sizes/general-purpose/dasv5-series>).
-/// Both series boot generation 1 and 2 images on SCSI disks, as every image Isoloom names does.
+/// Dalsv6 and Dasv6 (AMD), which a new subscription (a student's, a pay-as-you-go one) can deploy
+/// with no quota request. Bsv2 gets no quota there, and B-series v1 is capacity-restricted and
+/// retiring (<https://learn.microsoft.com/azure/virtual-machines/sizes/lifecycle/retirements-and-capacity-restrictions>).
+/// The v6 sizes boot from NVMe only, so every VM sets its disk controller to NVMe ([`NVME`]) and
+/// takes an image that supports it; the images that don't are left out of [`IMAGES`]. 2
+/// interfaces up to 4 vCPUs, 4 at 8, 8 from 16
+/// (<https://learn.microsoft.com/azure/virtual-machines/sizes/general-purpose/dasv6-series>).
 const SIZES: Sizes = Sizes::ordered(&[
-    Size::new("Standard_B2ts_v2", 2, 1024, 2),
-    Size::new("Standard_B2ls_v2", 2, 4096, 2),
-    Size::new("Standard_B2s_v2", 2, 8192, 2),
-    Size::new("Standard_B4s_v2", 4, 16384, 2),
-    Size::new("Standard_B8s_v2", 8, 32768, 2),
-    Size::new("Standard_D8as_v5", 8, 32768, 4),
-    Size::new("Standard_D16as_v5", 16, 65536, 8),
-    Size::new("Standard_D32as_v5", 32, 131_072, 8),
+    Size::new("Standard_D2als_v6", 2, 4096, 2),
+    Size::new("Standard_D2as_v6", 2, 8192, 2),
+    Size::new("Standard_D4als_v6", 4, 8192, 2),
+    Size::new("Standard_D4as_v6", 4, 16384, 2),
+    Size::new("Standard_D8als_v6", 8, 16384, 4),
+    Size::new("Standard_D8as_v6", 8, 32768, 4),
+    Size::new("Standard_D16als_v6", 16, 32768, 8),
+    Size::new("Standard_D16as_v6", 16, 65536, 8),
+    Size::new("Standard_D32as_v6", 32, 131_072, 8),
 ]);
 
+/// Whether a size boots from NVMe (the v6 sizes Isoloom picks; not the GPU sizes, on SCSI).
+pub(super) fn nvme(size: &str) -> bool {
+    size.ends_with("_v6")
+}
+
+/// The disk controller of an NVMe size.
+pub(super) const NVME: &str = "NVMe";
 /// Why Azure can't run this environment, if it can't: its features, its address rules, its
 /// images, then what no cloud does yet for a Windows machine.
 fn refusal(env: &Environment) -> Option<String> {
@@ -179,15 +194,13 @@ mod tests {
 
     #[test]
     fn a_machine_gets_the_cheapest_current_size_with_its_cpus_memory_and_interfaces() {
-        assert_eq!(size(1, 512, 1), "Standard_B2ts_v2");
-        assert_eq!(size(1, 2048, 2), "Standard_B2ls_v2");
-        assert_eq!(size(1, 8192, 1), "Standard_B2s_v2");
-        assert_eq!(size(1, 1024, 3), "Standard_D8as_v5");
-        assert_eq!(size(1, 40_000, 5), "Standard_D16as_v5");
-        assert_eq!(size(4, 1024, 1), "Standard_B4s_v2");
-        assert_eq!(size(16, 1024, 1), "Standard_D16as_v5");
-        isoloom_test_support::assert_every!(SIZES.names(), |name: &&str| name.starts_with("Standard_B") && name.ends_with("_v2")
-            || name.ends_with("as_v5"));
+        assert_eq!(size(1, 512, 1), "Standard_D2als_v6");
+        assert_eq!(size(1, 8192, 1), "Standard_D2as_v6");
+        assert_eq!(size(1, 1024, 3), "Standard_D8als_v6");
+        assert_eq!(size(1, 40_000, 5), "Standard_D16as_v6");
+        assert_eq!(size(4, 1024, 1), "Standard_D4als_v6");
+        assert_eq!(size(16, 1024, 1), "Standard_D16als_v6");
+        isoloom_test_support::assert_every!(SIZES.names(), |name: &&str| nvme(name));
     }
 
     #[test]

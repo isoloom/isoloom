@@ -41,6 +41,7 @@ body:
         - esxi
         - cloud-vm
         - cloud-docker
+        - cloud-container
         - external
         - none (validate, generate, import, another command)
     validations:

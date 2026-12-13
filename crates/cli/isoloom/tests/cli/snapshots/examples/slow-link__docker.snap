@@ -590,22 +590,28 @@ volumes:
       "docker",
       "hosted",
       "cloud-docker",
+      "cloud-container",
       "kubernetes",
       "vagrant",
+      "vagrant-docker",
       "proxmox",
       "esxi",
+      "xcp-ng",
       "cloud-vm"
     ],
     "generated": [
       "docker",
       "hosted",
       "cloud-docker",
-      "vagrant"
+      "vagrant",
+      "vagrant-docker"
     ],
     "refused": {
+      "cloud-container": "link impairment (`tc`) needs a router in the path; Kubernetes has none",
       "kubernetes": "link impairment (`tc`) needs a router in the path; Kubernetes has none",
       "proxmox": "tool `shell` (`tools:`) is added beside the environment on the Docker and Vagrant targets only",
       "esxi": "tool `shell` (`tools:`) is added beside the environment on the Docker and Vagrant targets only",
+      "xcp-ng": "tool `shell` (`tools:`) is added beside the environment on the Docker and Vagrant targets only",
       "cloud-vm": "tool `shell` (`tools:`) is added beside the environment on the Docker and Vagrant targets only"
     },
     "not_possible": {

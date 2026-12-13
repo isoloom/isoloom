@@ -124,6 +124,8 @@ fn interface() -> Vec<Block> {
 fn host(size: HostSize, custom_data: Expression) -> Block {
     placed("azurerm_linux_virtual_machine")
         .add_attribute(("size", reference("var.size")))
+        // Its sizes are all v6, on NVMe.
+        .add_attribute(("disk_controller_type", string(vm::NVME)))
         .add_attribute(("custom_data", call("base64encode", [custom_data])))
         .add_attribute(("admin_username", string(USER)))
         .add_attribute(("network_interface_ids", list([reference("azurerm_network_interface.env.id")])))

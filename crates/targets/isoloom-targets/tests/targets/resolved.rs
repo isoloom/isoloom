@@ -129,10 +129,10 @@ fn cloud_vm_lists_its_generated_and_refused_clouds() -> Outcome {
     let spec = example("windows-hello")?;
     let r = resolve(&spec);
     let clouds = lookup(&r, "targets.clouds.cloud-vm").unwrap();
-    assert_eq!(clouds["generated"], serde_json::json!(["aws", "azure"]));
+    assert_eq!(clouds["generated"], serde_json::json!(["aws", "azure", "gcp"]));
     let refused = clouds["refused"].as_object().unwrap();
-    assert_eq!(refused.keys().collect::<Vec<_>>(), ["gcp", "digitalocean", "linode", "oci"]);
-    assert!(refused["gcp"].as_str().unwrap().contains("no Windows VM on Google Cloud"));
+    assert_eq!(refused.keys().collect::<Vec<_>>(), ["digitalocean", "linode", "oci"]);
+    assert!(refused["digitalocean"].as_str().unwrap().contains("DigitalOcean cloud-vm is Linux only"));
     // What the snapshot says is what the generator writes: a module per generated cloud only.
     let files = generate(&spec, Target::CloudVm).unwrap();
     let written = |cloud: &str| files.iter().any(|f| f.path.starts_with(&format!(".isoloom/cloud-vm/{cloud}/")));

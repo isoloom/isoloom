@@ -27,6 +27,9 @@ pub struct Overrides {
     /// The `esxi` target.
     #[serde(default)]
     pub esxi: Option<EsxiOverrides>,
+    /// The `xcp-ng` target.
+    #[serde(default, rename = "xcp-ng")]
+    pub xcp_ng: Option<XcpNgOverrides>,
     /// `cloud-vm` on AWS.
     #[serde(default)]
     pub aws: Option<CloudOverrides>,
@@ -90,8 +93,8 @@ pub struct ExternalVolume {
 #[derive(Debug, Clone, PartialEq, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct ExternalNetwork {
-    /// Its name on the target (a Proxmox bridge, an ESXi port group): the machines join it, and
-    /// Isoloom never creates or removes it.
+    /// Its name on the target (a Proxmox bridge, an ESXi port group, an XCP-ng network's name
+    /// label): the machines join it, and Isoloom never creates or removes it.
     pub external: String,
 }
 
@@ -220,6 +223,15 @@ pub struct EsxiOverrides {
     pub networks: IndexMap<String, ExternalNetwork>,
 }
 
+/// On XCP-ng.
+#[derive(Debug, Clone, PartialEq, Default, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct XcpNgOverrides {
+    /// Networks by name: an existing network of the host (its name label).
+    #[serde(default)]
+    pub networks: IndexMap<String, ExternalNetwork>,
+}
+
 /// On one cloud of `cloud-vm`.
 #[derive(Debug, Clone, PartialEq, Default, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -273,11 +285,12 @@ impl Overrides {
     #[must_use]
     pub fn targets_of(key: &str) -> &'static [Target] {
         match key {
-            "docker" => &[Target::Docker, Target::Hosted, Target::CloudDocker],
+            "docker" => &[Target::Docker, Target::Hosted, Target::CloudDocker, Target::VagrantDocker],
             "kubernetes" => &[Target::Kubernetes],
             "vagrant" => &[Target::Vagrant],
             "proxmox" => &[Target::Proxmox],
             "esxi" => &[Target::Esxi],
+            "xcp-ng" => &[Target::XcpNg],
             "external" => &[Target::External],
             "aws" | "azure" | "gcp" | "digitalocean" | "linode" | "oci" => &[Target::CloudVm],
             _ => &[],
@@ -291,11 +304,15 @@ mod tests {
 
     #[test]
     fn each_override_key_applies_to_its_targets() {
-        assert_eq!(Overrides::targets_of("docker"), [Target::Docker, Target::Hosted, Target::CloudDocker]);
+        assert_eq!(
+            Overrides::targets_of("docker"),
+            [Target::Docker, Target::Hosted, Target::CloudDocker, Target::VagrantDocker]
+        );
         assert_eq!(Overrides::targets_of("kubernetes"), [Target::Kubernetes]);
         assert_eq!(Overrides::targets_of("vagrant"), [Target::Vagrant]);
         assert_eq!(Overrides::targets_of("proxmox"), [Target::Proxmox]);
         assert_eq!(Overrides::targets_of("esxi"), [Target::Esxi]);
+        assert_eq!(Overrides::targets_of("xcp-ng"), [Target::XcpNg]);
         assert_eq!(Overrides::targets_of("external"), [Target::External]);
         for cloud in ["aws", "azure", "gcp", "digitalocean", "linode", "oci"] {
             assert_eq!(Overrides::targets_of(cloud), [Target::CloudVm], "{cloud}");

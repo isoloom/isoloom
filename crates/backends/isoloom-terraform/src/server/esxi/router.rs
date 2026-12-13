@@ -9,16 +9,13 @@
 use crate::hcl_builder::{BinaryOperator, Block, Module, Template, binary, call, list, not, reference, string};
 use isoloom_plan::Environment;
 use isoloom_spec::model::Target;
-use isoloom_spec::net::IPV6_PREFIX;
 
 use super::SERVICE_OS;
-use super::guest::{Guest, GuestDns, Nic};
-use super::machines;
+use super::guest::Guest;
+use super::machines::port_group;
 use crate::module::ident;
-use crate::server::router::{NAME, Platform};
-
-/// The router's place among the VMs (the controller is next, then the machines).
-pub(super) const INDEX: u64 = 0;
+use crate::server::guest::{Guest as HostVm, router_nics};
+use crate::server::router::Platform;
 
 /// How long the provider waits for the router's uplink address.
 const ADDRESS_WAIT_SECS: u64 = 600;
@@ -26,30 +23,10 @@ const ADDRESS_WAIT_SECS: u64 = 600;
 /// The router's VM.
 pub(super) fn blocks(env: &Environment, module: &mut Module) {
     let config = crate::server::router::cloud_config(env, Platform::default());
-    let mut nics = vec![Nic::at(reference("var.uplink_port_group"), None)];
-    nics.extend(env.networks.iter().map(|(net, plan)| {
-        let len = plan.cidr.prefix();
-        let mut nic = machines::nic(env, net, format!("{}/{len}", env.block(net).router()), false);
-        // An IPv6 network's router address too: the machines' IPv6 routes go through it.
-        nic.addresses.extend(env.router6_on(net).map(|a| format!("{a}/{IPV6_PREFIX}")));
-        nic
-    }));
+    let nics = router_nics(env, reference("var.uplink_port_group"), port_group);
+    let port_groups = env.networks.keys().map(|n| reference(&format!("esxi_portgroup.{}", ident(n)))).collect();
     let guest = Guest {
-        id: "isoloom_router".to_owned(),
-        name: NAME.to_owned(),
-        index: INDEX,
-        os: SERVICE_OS.to_owned(),
-        size: isoloom_spec::MachineSize {
-            cpus: 1,
-            memory_mb: 512,
-            disk_gb: 10,
-        },
-        nics,
-        dns: GuestDns::default(),
-        user_data: config.document(),
-        wait_for_address: Some(ADDRESS_WAIT_SECS),
-        depends_on: env.networks.keys().map(|n| reference(&format!("esxi_portgroup.{}", ident(n)))).collect(),
-        firmware: None,
+        vm: HostVm::router(SERVICE_OS, nics, config.document(), ADDRESS_WAIT_SECS, port_groups),
         guestos: None,
         disks: Vec::new(),
         windows: false,

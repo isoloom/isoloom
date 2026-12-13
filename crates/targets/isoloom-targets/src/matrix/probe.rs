@@ -178,7 +178,7 @@ fn os_rows() -> Vec<Probe> {
                 let mut m = Mapping::new();
                 m.insert("os".into(), Value::String(id.clone()));
                 m.insert("app".into(), Value::Null);
-                let patch = mapping([("machines", mapping([("m", Value::Mapping(m))]))]);
+                let patch = mapping([("machines", mapping([("box", Value::Mapping(m))]))]);
                 Probe {
                     field: "machines.*.os".to_owned(),
                     value: Some(id),

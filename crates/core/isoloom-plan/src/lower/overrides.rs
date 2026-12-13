@@ -22,6 +22,7 @@ pub(super) fn networks(source: &syntax::Spec, scope: Scope) -> IndexMap<String, 
             Some(t) if docker_target(t) => docker.and_then(|d| d.networks.get(name)).and_then(|d| d.external.clone()),
             Some(Target::Proxmox) => o.proxmox.as_ref().and_then(|p| p.networks.get(name)).map(|e| e.external.clone()),
             Some(Target::Esxi) => o.esxi.as_ref().and_then(|p| p.networks.get(name)).map(|e| e.external.clone()),
+            Some(Target::XcpNg) => o.xcp_ng.as_ref().and_then(|p| p.networks.get(name)).map(|e| e.external.clone()),
             _ => None,
         };
     }

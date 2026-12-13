@@ -374,20 +374,7 @@ pub(super) fn fact(at: &Each<'_>, file: &str, access: Access, client: &str) -> O
 pub(super) fn identity(machine: &str, services: &[&Each<'_>], m: &mut Module) {
     let id = format!("isoloom_client_{}", ident(machine));
     let role = ResourceRef::new("aws_iam_role", &id);
-    let assume = call(
-        "jsonencode",
-        [object([
-            ("Version", string("2012-10-17")),
-            (
-                "Statement",
-                list([object([
-                    ("Effect", string("Allow")),
-                    ("Action", string("sts:AssumeRole")),
-                    ("Principal", object([("Service", string("ec2.amazonaws.com"))])),
-                ])]),
-            ),
-        ])],
-    );
+    let assume = crate::cloud::aws::assumed_by("ec2.amazonaws.com");
     m.commented(
         &format!("Machine `{machine}`'s identity (`access: identity`): the services it uses, no key."),
         role.block()

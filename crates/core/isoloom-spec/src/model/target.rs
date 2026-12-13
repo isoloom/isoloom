@@ -13,14 +13,22 @@ pub enum Target {
     Hosted,
     /// Docker on one cloud VM.
     CloudDocker,
+    /// The containers on a cloud's managed container service, with no VM to keep.
+    CloudContainer,
     /// The containers on a Kubernetes cluster.
     Kubernetes,
     /// One local VM per machine (Vagrant).
     Vagrant,
+    /// Docker on one VM Vagrant builds: on this computer, or on a server Vagrant reaches (a
+    /// standalone ESXi host).
+    VagrantDocker,
     /// One VM per machine on the user's Proxmox.
     Proxmox,
     /// One VM per machine on the user's standalone ESXi host (Terraform, no vCenter).
     Esxi,
+    /// One VM per machine on the user's XCP-ng host, reached through its own API (XAPI), with
+    /// no Xen Orchestra.
+    XcpNg,
     /// One cloud VM per machine.
     CloudVm,
     /// Machines that already exist, reached over SSH at the addresses the spec gives
@@ -30,14 +38,17 @@ pub enum Target {
 
 impl Target {
     /// Every target, in the order they are listed (`isoloom targets`, the snapshot).
-    pub const ALL: [Target; 9] = [
+    pub const ALL: [Target; 12] = [
         Target::Docker,
         Target::Hosted,
         Target::CloudDocker,
+        Target::CloudContainer,
         Target::Kubernetes,
         Target::Vagrant,
+        Target::VagrantDocker,
         Target::Proxmox,
         Target::Esxi,
+        Target::XcpNg,
         Target::CloudVm,
         Target::External,
     ];
@@ -46,8 +57,8 @@ impl Target {
     #[must_use]
     pub fn needs(self) -> Shape {
         match self {
-            Target::Docker | Target::Hosted | Target::CloudDocker | Target::Kubernetes => Shape::Docker,
-            Target::Vagrant | Target::Esxi | Target::CloudVm => Shape::Vm,
+            Target::Docker | Target::Hosted | Target::CloudDocker | Target::VagrantDocker | Target::CloudContainer | Target::Kubernetes => Shape::Docker,
+            Target::Vagrant | Target::Esxi | Target::XcpNg | Target::CloudVm => Shape::Vm,
             Target::Proxmox => Shape::VmOrLxc,
             Target::External => Shape::External,
         }
@@ -60,10 +71,13 @@ impl Target {
             Target::Docker => "docker",
             Target::Hosted => "hosted",
             Target::CloudDocker => "cloud-docker",
+            Target::CloudContainer => "cloud-container",
             Target::Kubernetes => "kubernetes",
             Target::Vagrant => "vagrant",
+            Target::VagrantDocker => "vagrant-docker",
             Target::Proxmox => "proxmox",
             Target::Esxi => "esxi",
+            Target::XcpNg => "xcp-ng",
             Target::CloudVm => "cloud-vm",
             Target::External => "external",
         }

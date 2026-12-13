@@ -53,8 +53,19 @@ mod vagrantfile;
 mod vms;
 
 pub use backend::VagrantBackend;
+
+/// The Vagrantfile of the `vagrant-docker` target: `env`'s Compose file (`env` planned for its
+/// containers) run by Docker on one VM, as `host` says.
+///
+/// # Errors
+///
+/// [`Error::Unsupported`] when the environment has no container to run.
+pub fn docker_host(env: &isoloom_plan::Environment, host: &DockerHost) -> Result<isoloom_render::backend::Files> {
+    vms::docker_host::render(env, host)
+}
 pub use error::{Error, Result};
 /// A Ruby string literal holding any text, as every Vagrantfile string is written.
 pub use ruby::quote as ruby_quote;
+pub use vms::docker_host::{DIR as DOCKER_HOST_DIR, DockerHost, NAME as DOCKER_HOST};
 pub use vms::network_name;
 pub use vms::provider::provider_refusal;

@@ -51,6 +51,7 @@ pub(super) fn override_targets(o: &syntax::Overrides) -> Vec<(&'static str, Targ
         ("kubernetes", o.kubernetes.is_some(), Target::Kubernetes),
         ("proxmox", o.proxmox.is_some(), Target::Proxmox),
         ("esxi", o.esxi.is_some(), Target::Esxi),
+        ("xcp-ng", o.xcp_ng.is_some(), Target::XcpNg),
     ]
     .into_iter()
     .filter(|(_, written, _)| *written)

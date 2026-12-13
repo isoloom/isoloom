@@ -9,7 +9,7 @@
 
 use isoloom_plan::{Environment, Feature, Lab};
 use isoloom_spec::model::Target;
-use isoloom_terraform::{Cloud, CloudVmModule};
+use isoloom_terraform::{CLOUD_CONTAINER_CLOUDS, Cloud, CloudContainerModule, CloudVmModule};
 
 use crate::GenerateError;
 use crate::generation::planned;
@@ -35,7 +35,8 @@ impl Column {
 }
 
 /// Every column, in the order targets are listed: `vagrant` once per provider, `cloud-vm` once
-/// per cloud, every other target once.
+/// per cloud, `cloud-container` once per cloud with a managed container service but Google
+/// Cloud's ([`IN_ITS_DOCS`]), every other target once.
 #[must_use]
 pub(crate) fn columns() -> Vec<Column> {
     let of = |target, variant| Column { target, variant };
@@ -44,10 +45,21 @@ pub(crate) fn columns() -> Vec<Column> {
         .flat_map(|t| match t {
             Target::Vagrant => VAGRANT_PROVIDERS.iter().map(|p| of(t, Some(*p))).collect(),
             Target::CloudVm => Cloud::ALL.iter().map(|c| of(t, Some(c.id()))).collect(),
+            Target::CloudContainer => CLOUD_CONTAINER_CLOUDS
+                .iter()
+                .filter(|c| !IN_ITS_DOCS.contains(c))
+                .map(|c| of(t, Some(c.id())))
+                .collect(),
             _ => vec![of(t, None)],
         })
         .collect()
 }
+
+/// The `cloud-container` clouds with no column: Cloud Run runs one machine serving plain HTTP
+/// and no checks, so it refuses the environment every row changes (a Redis server with no
+/// port), and every row with it. Its rules are written in its docs instead
+/// (`docs/guide/targets/cloud.md`).
+const IN_ITS_DOCS: [Cloud; 1] = [Cloud::Gcp];
 
 /// The step that refuses an environment.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -168,6 +180,7 @@ pub(crate) fn decide(lab: &Lab, target: Target, variant: Option<&str>) -> Result
     let lacking = isoloom_plan::refusal(&env.requirements, &backend.capabilities());
     let own = match (target, variant.and_then(cloud)) {
         (Target::CloudVm, Some(c)) => CloudVmModule::new(c).refusal(&env).map(|r| (Code::Cloud, r)),
+        (Target::CloudContainer, Some(c)) => CloudContainerModule::new(c).refusal(&env).map(|r| (Code::Cloud, r)),
         _ => backend.refusal(&env).map(|r| (Code::Target, r)),
     };
     Ok(match (lacking, own) {
@@ -208,7 +221,7 @@ mod tests {
     #[test]
     fn vagrant_and_cloud_vm_have_a_column_per_provider_and_per_cloud() {
         let ids: Vec<String> = columns().iter().map(Column::id).collect();
-        assert_eq!(ids.len(), Target::ALL.len() - 2 + 8 + 6);
+        assert_eq!(ids.len(), Target::ALL.len() - 3 + 8 + 6 + 2);
         assert!(ids.contains(&"vagrant/libvirt".to_owned()) && ids.contains(&"cloud-vm/oci".to_owned()));
         assert!(!ids.contains(&"vagrant".to_owned()) && ids.contains(&"cloud-docker".to_owned()));
     }

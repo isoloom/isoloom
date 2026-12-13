@@ -25,7 +25,7 @@ pub(crate) const AWS: Provider = Provider {
 pub(crate) const AZURERM: Provider = Provider {
     name: "azurerm",
     source: "hashicorp/azurerm",
-    version: "~> 5.8.0",
+    version: "~> 5.16.0",
 };
 /// Google Cloud.
 pub(crate) const GOOGLE: Provider = Provider {
@@ -62,6 +62,12 @@ pub(crate) const ESXI: Provider = Provider {
     name: "esxi",
     source: "josenk/esxi",
     version: "~> 1.10.3",
+};
+/// XCP-ng hosts, through their API (XAPI).
+pub(crate) const XENSERVER: Provider = Provider {
+    name: "xenserver",
+    source: "xenserver/xenserver",
+    version: "~> 0.4.0",
 };
 /// Keys: the controller's.
 pub(crate) const TLS: Provider = Provider {

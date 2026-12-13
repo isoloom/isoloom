@@ -8,9 +8,20 @@ use isoloom_test_support::{assert_every, hcl_nested, hcl_resource, hcl_text, ini
 
 #[test]
 fn an_aws_windows_machine_answers_winrm_with_ntlm_not_basic() -> Outcome {
-    let tf = cloud_vm(Cloud::Aws, WINDOWS_PROVISIONED)?;
+    ntlm_not_basic(Cloud::Aws, "aws_instance")
+}
+
+/// So does a Google Cloud one, its first boot its startup script.
+#[test]
+fn a_google_cloud_windows_machine_answers_winrm_with_ntlm_not_basic() -> Outcome {
+    ntlm_not_basic(Cloud::Gcp, "google_compute_instance")
+}
+
+/// `cloud`'s Windows machine `dc` (an `instance`) and its controller answer and sign in with NTLM.
+fn ntlm_not_basic(cloud: Cloud, instance: &str) -> Outcome {
+    let tf = cloud_vm(cloud, WINDOWS_PROVISIONED)?;
     // dc's first boot sets WinRM up without turning Basic on.
-    let first_boot = texts(&tf, "aws_instance", "dc");
+    let first_boot = texts(&tf, instance, "dc");
     assert!(
         first_boot.iter().any(|t| t.contains("AllowUnencrypted $true")),
         "WinRM is set up: {first_boot:?}"
@@ -21,7 +32,7 @@ fn an_aws_windows_machine_answers_winrm_with_ntlm_not_basic() -> Outcome {
     let connections = hcl_nested(&setup, "connection");
     assert_every!(&connections, |c: &&&hcl::Block| hcl_text(c.body(), "use_ntlm") == "true");
     // So does the controller's Ansible: its inventory's Windows group.
-    let controller = texts(&tf, "aws_instance", "isoloom_controller");
+    let controller = texts(&tf, instance, "isoloom_controller");
     let inventory = controller.iter().find(|t| t.contains("[windows:vars]")).ok_or("no Windows group")?;
     let windows = ini_groups(inventory).remove("windows:vars").unwrap_or_default();
     let transports: Vec<&String> = windows.iter().filter(|l| l.starts_with("ansible_winrm_transport=")).collect();

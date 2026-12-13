@@ -57,7 +57,7 @@ from 2.0.0, with checksums, a Sigstore signature, build provenance and an SBOM
 curl -fsSL https://raw.githubusercontent.com/isoloom/isoloom/main/packaging/install.sh | sh
 # a given release, elsewhere
 curl -fsSL https://raw.githubusercontent.com/isoloom/isoloom/main/packaging/install.sh \
-  | ISOLOOM_VERSION=v2.1.9 ISOLOOM_INSTALL_DIR=/usr/local/bin sh
+  | ISOLOOM_VERSION=v4.0.0 ISOLOOM_INSTALL_DIR=/usr/local/bin sh
 ```
 
 On Windows, download `isoloom-x86_64-pc-windows-msvc.zip` from the
@@ -74,9 +74,9 @@ cargo install --locked isoloom
 In GitHub Actions, pinned to a commit ([CI guide](docs/guide/ci.md#pinning)):
 
 ```yaml
-- uses: isoloom/isoloom@<commit sha>   # v2.1.9
+- uses: isoloom/isoloom@<commit sha>   # v4.0.0
   with:
-    version: v2.1.9
+    version: v4.0.0
 ```
 
 ## Quickstart
@@ -144,10 +144,12 @@ checked by its format's official validators on every example (`cargo xtask verif
 | `hosted` | The same Compose file, for a hosting service | `docker compose config` | [Docker](docs/guide/targets/docker.md) |
 | `kubernetes` | Manifests with NetworkPolicies for `reach`, a Kustomize overlay and a Helm chart | `kubeconform`, `helm lint` | [Kubernetes](docs/guide/targets/kubernetes.md) |
 | `vagrant` | One local VM per machine: VirtualBox, VMware, Parallels, libvirt, Hyper-V, QEMU, UTM, remote ESXi | `vagrant validate` | [Vagrant](docs/guide/targets/vagrant.md) |
+| `vagrant-docker` | The Compose file and a Vagrantfile: the containers on one VM, on this computer or a remote ESXi host | `docker compose config`, `vagrant validate` | [Vagrant](docs/guide/targets/vagrant.md#vagrant-docker) |
 | `proxmox` | A Terraform module: one VM per machine on Proxmox VE, with its SDN, router and firewall | `terraform validate`, `tflint`, `terraform test` | [Proxmox](docs/guide/targets/proxmox.md) |
 | `esxi` | A Terraform module: one VM per machine on a standalone ESXi host | `terraform validate`, `tflint`, `terraform test` | [ESXi](docs/guide/targets/esxi.md) |
 | `cloud-vm` | A Terraform module per cloud: one VM per machine on AWS, Azure, Google Cloud, DigitalOcean, Linode or Oracle Cloud | `terraform validate`, `tflint`, `terraform test` | [Clouds](docs/guide/targets/cloud.md) |
 | `cloud-docker` | The Compose file and a Terraform module per cloud: the containers on one cloud VM | `docker compose config`, `terraform validate`, `tflint`, `terraform test` | [Clouds](docs/guide/targets/cloud.md) |
+| `cloud-container` | A Terraform module per cloud: each container on the cloud's managed container service, with no VM (AWS: ECS Fargate) | `terraform validate`, `tflint`, `terraform test` | [Clouds](docs/guide/targets/cloud.md#cloud-container) |
 | `external` | Hosts that already exist, set up and checked over SSH with Ansible | `ansible-lint` | [Existing hosts](docs/guide/targets/external.md) |
 
 `cloud-services` is not supported in Isoloom 3.0: a spec with `cloud:` is refused.
@@ -163,7 +165,7 @@ needs each target's tools ([tool versions](docs/reference/tool-versions.md)):
 - Docker with **Compose 2.17** or later: `docker`, `hosted`;
 - **Vagrant 2.4** or later and a hypervisor (with its Vagrant plugin): `vagrant`;
 - **Terraform 1.6** or later for the clouds, Proxmox and ESXi, with the
-  providers the modules pin (`hashicorp/aws ~> 6.67.0`, `hashicorp/azurerm ~> 5.8.0`,
+  providers the modules pin (`hashicorp/aws ~> 6.67.0`, `hashicorp/azurerm ~> 5.16.0`,
   `hashicorp/google ~> 8.5.0`, `digitalocean/digitalocean ~> 2.103.0`, `linode/linode ~> 4.7.0`,
   `oracle/oci ~> 9.8.0`, `bpg/proxmox ~> 0.116.1`, `josenk/esxi ~> 1.10.3`);
 - `kubectl` or Helm, and a network plugin that enforces NetworkPolicies: `kubernetes`;
@@ -253,6 +255,6 @@ parsing a spec rather than writing struct literals: a new spec key is then not a
   [CONTRIBUTING.md](.github/CONTRIBUTING.md), under the [code of conduct](.github/CODE_OF_CONDUCT.md)
   and the project's [governance](.github/GOVERNANCE.md).
 - Vulnerabilities: report them privately as [SECURITY.md](.github/SECURITY.md) says. Supported
-  releases: the latest 2.x, and 1.0.9 for security fixes for three months after 2.0.0.
+  releases: the latest 4.x, and 1.0.9 for security fixes for three months after 2.0.0.
 - Isoloom is licensed under the [Apache License, Version 2.0](LICENSE). Contributions are accepted
   under the same licence.

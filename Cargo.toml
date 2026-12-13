@@ -13,7 +13,7 @@ members = [
 exclude = ["fuzz"]
 
 [workspace.package]
-version = "3.0.0"
+version = "4.0.0"
 edition = "2024"
 rust-version = "1.89"
 repository = "https://github.com/isoloom/isoloom"
@@ -23,18 +23,18 @@ license = "Apache-2.0"
 publish = false
 
 [workspace.dependencies]
-isoloom-spec = { path = "crates/core/isoloom-spec", version = "3.0.0" }
-isoloom-catalogue = { path = "crates/core/isoloom-catalogue", version = "3.0.0" }
-isoloom-plan = { path = "crates/core/isoloom-plan", version = "3.0.0" }
-isoloom-render = { path = "crates/core/isoloom-render", version = "3.0.0" }
-isoloom-compose = { path = "crates/backends/isoloom-compose", version = "3.0.0" }
-isoloom-kubernetes = { path = "crates/backends/isoloom-kubernetes", version = "3.0.0" }
-isoloom-terraform = { path = "crates/backends/isoloom-terraform", version = "3.0.0" }
-isoloom-vagrant = { path = "crates/backends/isoloom-vagrant", version = "3.0.0" }
-isoloom-ansible = { path = "crates/backends/isoloom-ansible", version = "3.0.0" }
-isoloom-targets = { path = "crates/targets/isoloom-targets", version = "3.0.0" }
-isoloom-import = { path = "crates/tools/isoloom-import", version = "3.0.0" }
-isoloom-topology = { path = "crates/frontends/isoloom-topology", version = "3.0.0" }
+isoloom-spec = { path = "crates/core/isoloom-spec", version = "4.0.0" }
+isoloom-catalogue = { path = "crates/core/isoloom-catalogue", version = "4.0.0" }
+isoloom-plan = { path = "crates/core/isoloom-plan", version = "4.0.0" }
+isoloom-render = { path = "crates/core/isoloom-render", version = "4.0.0" }
+isoloom-compose = { path = "crates/backends/isoloom-compose", version = "4.0.0" }
+isoloom-kubernetes = { path = "crates/backends/isoloom-kubernetes", version = "4.0.0" }
+isoloom-terraform = { path = "crates/backends/isoloom-terraform", version = "4.0.0" }
+isoloom-vagrant = { path = "crates/backends/isoloom-vagrant", version = "4.0.0" }
+isoloom-ansible = { path = "crates/backends/isoloom-ansible", version = "4.0.0" }
+isoloom-targets = { path = "crates/targets/isoloom-targets", version = "4.0.0" }
+isoloom-import = { path = "crates/tools/isoloom-import", version = "4.0.0" }
+isoloom-topology = { path = "crates/frontends/isoloom-topology", version = "4.0.0" }
 xtask-quality = { path = "crates/tools/xtask-quality" }
 isoloom-test-support = { path = "crates/tools/isoloom-test-support" }
 serde = { version = "1", features = ["derive"] }
@@ -54,7 +54,7 @@ serde_path_to_error = "0.1"
 # Benchmarks (`cargo xtask bench`): the statistics only, no plots and no thread pool.
 criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
 saphyr-parser = "0.3"
-jsonschema = { version = "0.60", default-features = false }
+jsonschema = { version = "0.61", default-features = false }
 # A catalogue setting's `pattern`.
 regex = "1"
 # The development tasks (xtask) only.

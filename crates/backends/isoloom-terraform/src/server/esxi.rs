@@ -44,14 +44,12 @@ mod outside;
 mod router;
 mod windows;
 
-use isoloom_plan::{Capabilities, Environment, Vm};
-use isoloom_render::Error as RenderError;
-use isoloom_render::backend::{Backend, Files};
+use isoloom_plan::{Capabilities, Environment};
 use isoloom_spec::model::Target;
 
 use super::Parts;
 use crate::limits::Limits;
-use crate::module::{ProjectCopy, Usage};
+use crate::module::Usage;
 use crate::server::PinnedImage;
 
 /// The OS of the router and the controller: Ubuntu's OVA has cloud-init and open-vm-tools,
@@ -121,68 +119,37 @@ fn refusal(env: &Environment) -> Option<String> {
         .or_else(|| windows::refusal(env))
         .or_else(|| boot::refusal(env))
         .or_else(|| disks::refusal(env))
-        .or_else(|| interfaces(env))
+        .or_else(|| super::interfaces_refusal(env, "an ESXi VM", MAX_NICS))
         .or_else(|| super::secrets_refusal(env))
-}
-
-/// Why a VM would have more interfaces than ESXi gives it, if one would: the router needs one
-/// per network and its uplink, a machine one per network it joins, outside ones included.
-fn interfaces(env: &Environment) -> Option<String> {
-    if env.networks.len() >= MAX_NICS {
-        return Some(format!(
-            "{} networks: an ESXi VM has at most {MAX_NICS} network interfaces, and the router needs one per network and its uplink",
-            env.networks.len()
-        ));
-    }
-    env.vms()
-        .find(|Vm { plan: mp, .. }| mp.addresses.len() + mp.outside.len() > MAX_NICS)
-        .map(|Vm { name, .. }| format!("machine `{name}`: an ESXi VM has at most {MAX_NICS} network interfaces"))
 }
 
 /// The `esxi` backend.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub struct EsxiBackend;
 
-impl Backend for EsxiBackend {
-    fn target(&self) -> Target {
-        Target::Esxi
-    }
-
-    /// What a server target gives (`crate::server::features`): the router, the controller, the
-    /// machines' own steps and the provider. The rest (own images, TPM, GPUs, nesting, rate
-    /// limits, which the provider has no setting for) is refused. A Linux machine's secrets come
-    /// from the module's variables, written by cloud-init from its guestinfo user data
-    /// (`super::secrets_refusal` says
-    /// where they can't).
-    fn capabilities(&self) -> Capabilities {
-        Capabilities::of(super::features())
-    }
-
-    fn render(&self, env: &Environment) -> std::result::Result<Files, RenderError> {
-        PARTS.render(&self.capabilities(), env)
-    }
-
-    fn refusal(&self, env: &Environment) -> Option<String> {
-        PARTS.refusal(&self.capabilities(), env)
-    }
+/// What a server target gives (`crate::server::features`): the router, the controller, the
+/// machines' own steps and the provider. The rest (own images, TPM, GPUs, nesting, rate
+/// limits, which the provider has no setting for) is refused. A Linux machine's secrets come
+/// from the module's variables, written by cloud-init from its guestinfo user data
+/// (`super::secrets_refusal` says where they can't).
+fn capabilities() -> Capabilities {
+    Capabilities::of(super::features())
 }
+
+super::backend!(EsxiBackend, PARTS, capabilities);
 
 /// The module: its base (settings, networks), the router, the machines, the controller, the
 /// outputs.
-const PARTS: Parts = Parts {
-    target: Target::Esxi,
+const PARTS: Parts = Parts::archived(
+    Target::Esxi,
     refusal,
-    usage: |folder| Usage {
+    |folder| Usage {
         before: "# Needs:  ovftool on this machine, SSH enabled on the ESXi host\n# Auth:   export TF_VAR_esxi_password=<password> (from the environment: never on a command line)\n",
         apply: " -var esxi_hostname=<host>",
         ..Usage::with_key(folder, "")
     },
-    copy: ProjectCopy::Archive,
-    base: base::blocks,
-    router: router::blocks,
-    guests: machines::guests,
-    outputs: router::outputs,
-};
+    [base::blocks, router::blocks, machines::guests, router::outputs],
+);
 
 #[cfg(test)]
 mod tests;

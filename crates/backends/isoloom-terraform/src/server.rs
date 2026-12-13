@@ -1,5 +1,5 @@
 //! The targets on a server of your own: a Proxmox server
-//! ([`proxmox`]) and a standalone ESXi host ([`esxi`]). Both put the environment behind a router
+//! ([`proxmox`]), a standalone ESXi host ([`esxi`]) and an XCP-ng host ([`xcpng`]). Both put the environment behind a router
 //! VM of their own ([`router`]), boot a machine's disk through the hypervisor's firmware
 //! ([`boot`]), name what they create after the environment's `slot` on the server
 //! ([`slotted`]), and seal their `internet: false` networks at the router once the machines are
@@ -7,11 +7,13 @@
 
 pub(crate) mod boot;
 pub(crate) mod esxi;
+pub(crate) mod guest;
 pub(crate) mod proxmox;
 pub(crate) mod router;
+pub(crate) mod xcpng;
 
-use crate::hcl_builder::{Block, Expression, Module, Template, object, reference, string};
-use isoloom_plan::{Capabilities, Environment, Feature, MachinePlan};
+use crate::hcl_builder::{Block, BlockBuilder, Expression, Module, Template, call, list, object, reference, string};
+use isoloom_plan::{Capabilities, Environment, Feature, MachinePlan, Vm};
 use isoloom_render::Error as RenderError;
 use isoloom_render::GeneratedFile;
 use isoloom_render::backend::Files;
@@ -59,6 +61,28 @@ pub(crate) struct Parts {
 }
 
 impl Parts {
+    /// The parts of a target on a host with no project store of its own (ESXi, XCP-ng): its
+    /// machines get the project as an archive, and the rest is its own (`module`: its base, its
+    /// router, its machines and its outputs, in that order).
+    pub(crate) const fn archived(
+        target: Target,
+        refusal: fn(&Environment) -> Option<String>,
+        usage: for<'a> fn(&'a str) -> Usage<'a>,
+        module: [fn(&Environment, &mut Module); 4],
+    ) -> Parts {
+        let [base, router, guests, outputs] = module;
+        Parts {
+            target,
+            refusal,
+            usage,
+            copy: ProjectCopy::Archive,
+            base,
+            router,
+            guests,
+            outputs,
+        }
+    }
+
     /// The target's files, once the plan's requirements (`capabilities`) and its own refusal let
     /// it: its module, then the check runners.
     pub(crate) fn render(&self, capabilities: &Capabilities, env: &Environment) -> std::result::Result<Files, RenderError> {
@@ -105,6 +129,72 @@ pub(crate) fn head(env: &Environment, module: &mut Module, own: &[Provider], var
     module.blocks(variables.into_iter().map(Variable::block));
     module.blocks(inputs::variables(env));
     module.block(provider);
+}
+
+/// Implements `Backend` for a server target's unit struct `$backend` from its parts (`$parts`) and
+/// what it renders (`$capabilities`, a function).
+macro_rules! backend {
+    ($backend:ty, $parts:expr, $capabilities:expr) => {
+        impl isoloom_render::backend::Backend for $backend {
+            fn target(&self) -> isoloom_spec::model::Target {
+                $parts.target
+            }
+
+            fn capabilities(&self) -> isoloom_plan::Capabilities {
+                $capabilities()
+            }
+
+            fn render(&self, env: &isoloom_plan::Environment) -> std::result::Result<isoloom_render::backend::Files, isoloom_render::Error> {
+                $parts.render(&self.capabilities(), env)
+            }
+
+            fn refusal(&self, env: &isoloom_plan::Environment) -> Option<String> {
+                $parts.refusal(&self.capabilities(), env)
+            }
+        }
+    };
+}
+pub(crate) use backend;
+
+/// Why a VM of `env` would have more interfaces than `max`, the most a VM of the host has
+/// (`vm` names one: `an ESXi VM`), if one would: the router needs one per network and its uplink,
+/// a machine one per network it joins, outside ones included.
+pub(crate) fn interfaces_refusal(env: &Environment, vm: &str, max: usize) -> Option<String> {
+    if env.networks.len() >= max {
+        return Some(format!(
+            "{} networks: {vm} has at most {max} network interfaces, and the router needs one per network and its uplink",
+            env.networks.len()
+        ));
+    }
+    env.vms()
+        .find(|Vm { plan: mp, .. }| mp.addresses.len() + mp.outside.len() > max)
+        .map(|Vm { name, .. }| format!("machine `{name}`: {vm} has at most {max} network interfaces"))
+}
+
+/// The OSes a module deploys, its machines' and `service` (the router's and the controller's),
+/// sorted.
+pub(crate) fn oses<'e>(env: &'e Environment, service: &'e str) -> Vec<&'e str> {
+    let mut all: Vec<&str> = env.vms().map(|vm| vm.os).collect();
+    all.push(service);
+    all.sort_unstable();
+    all.dedup();
+    all
+}
+
+/// A host module's `locals`, to go on: the project's root (the module is
+/// `.isoloom/<target>/`), and the `isoloom` user with the operator's key (the controller adds its
+/// own when the machine is set up).
+pub(crate) fn host_locals() -> BlockBuilder {
+    let user = user(list([reference("var.ssh_public_key")]));
+    Block::builder("locals")
+        .add_attribute((
+            "root",
+            call(
+                "abspath",
+                [Template::new().with_expr(reference("path.module")).with_text("/../..").into_expression()],
+            ),
+        ))
+        .add_attribute(("users", list([user])))
 }
 
 /// Why a server can't give a machine of `env` its secrets, if it can't: a Linux VM gets them from

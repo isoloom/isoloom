@@ -88,10 +88,13 @@ fn a_spec_of_services_alone_runs_and_publishes_them() {
             "docker",
             "hosted",
             "cloud-docker",
+            "cloud-container",
             "kubernetes",
             "vagrant",
+            "vagrant-docker",
             "proxmox",
             "esxi",
+            "xcp-ng",
             "cloud-vm",
             "external"
         ]

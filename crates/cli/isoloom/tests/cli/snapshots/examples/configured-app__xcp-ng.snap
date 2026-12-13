@@ -1,0 +1,8 @@
+---
+source: crates/cli/isoloom/tests/cli/examples.rs
+---
+# isoloom targets
+✗ xcp-ng (machine `api`: no XCP-ng image for `ubuntu-24.04` (Debian 12 and 13, from Debian's cloud images))
+
+# isoloom generate --target xcp-ng (exit 1)
+· xcp-ng: machine `api`: no XCP-ng image for `ubuntu-24.04` (Debian 12 and 13, from Debian's cloud images)

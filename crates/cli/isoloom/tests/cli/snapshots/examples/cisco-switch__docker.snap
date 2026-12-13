@@ -876,20 +876,25 @@ volumes:
       "docker",
       "hosted",
       "cloud-docker",
-      "kubernetes"
+      "cloud-container",
+      "kubernetes",
+      "vagrant-docker"
     ],
     "generated": [
       "docker",
       "hosted",
-      "cloud-docker"
+      "cloud-docker",
+      "vagrant-docker"
     ],
     "refused": {
+      "cloud-container": "machine `sw1` is a network appliance (`app.appliance`), which runs on the Docker targets",
       "kubernetes": "machine `sw1` is a network appliance (`app.appliance`), which runs on the Docker targets"
     },
     "not_possible": {
       "vagrant": "machines.sw1.app.appliance: an appliance's packaging exists only as a container",
       "proxmox": "machines.sw1.app.appliance: an appliance's packaging exists only as a container",
       "esxi": "machines.sw1.app.appliance: an appliance's packaging exists only as a container",
+      "xcp-ng": "machines.sw1.app.appliance: an appliance's packaging exists only as a container",
       "cloud-vm": "machines.sw1.app.appliance: an appliance's packaging exists only as a container",
       "external": "overrides.external.machines.sw1: the external target reaches machines that exist already, and `sw1` names no host"
     },

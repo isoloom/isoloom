@@ -1,0 +1,8 @@
+---
+source: crates/cli/isoloom/tests/cli/examples.rs
+---
+# isoloom targets
+✗ cloud-container (machines.box.command: its steps install services, but no `service` step or `command` runs one in a container)
+
+# isoloom generate --target cloud-container (exit 1)
+· cloud-container: machines.box.command: its steps install services, but no `service` step or `command` runs one in a container
