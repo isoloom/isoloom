@@ -20,8 +20,7 @@ import hcl
 import shell_embedded
 import shell_find
 from common import ERROR, SKIP, Ctx, Done, Result, run, tail
-from discover import OUTPUT_DIR
-from tfcli import data_dir, init
+from tfcli import data_dir, init, project_of
 
 EVALUATED = "zz_isoloom_verify.tf"
 OVERRIDE = "zz_isoloom_verify_override.tf"
@@ -60,12 +59,6 @@ def evaluate(module: Path, expression: str) -> tuple[str | None, str]:
     if done.code != 0 or not (out.startswith('"') and out.endswith('"')):
         return None, " ".join(tail(done.both, 6).replace("│", " ").split()) or "no value"
     return decoded(out)
-
-
-def project_of(module: Path) -> Path:
-    """The project a module belongs to (the folder holding its `.isoloom/`), whose files its
-    expressions read (`${path.module}/../..`)."""
-    return next((p.parent for p in module.parents if OUTPUT_DIR.match(p.name)), module)
 
 
 def rendered(ctx: Ctx, copy: Path, tf: Path, e: hcl.Embedded, init_done: Done) -> list[Result]:

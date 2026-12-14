@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::Mutex;
+use std::sync::{Mutex, RwLock};
 
 use crate::{Res, generate_all, process, repo};
 
@@ -97,11 +97,12 @@ pub(super) fn terraform(root: &Path) -> Res<bool> {
         println!("== the plugin cache's {} has no provider binary: removed", gone.display());
     }
     let (first, rest) = phases(&modules);
+    let projects = Projects::of(modules.iter().map(|(m, _)| m.as_path()));
     // The cache isn't safe for concurrent writes: the modules that bring a provider it lacks fill
     // it in turn, then the others read it, a few at a time.
     let mut valid = true;
     for m in first {
-        valid &= validate(m, &cache);
+        valid &= validate(m, &cache, &projects);
     }
     let queue = Mutex::new(rest.into_iter());
     let results = Mutex::new(true);
@@ -109,7 +110,7 @@ pub(super) fn terraform(root: &Path) -> Res<bool> {
         for _ in 0..VALIDATORS {
             s.spawn(|| {
                 while let Some(m) = queue.lock().ok().and_then(|mut q| q.next()) {
-                    let ok = validate(m, &cache);
+                    let ok = validate(m, &cache, &projects);
                     if let Ok(mut all) = results.lock() {
                         *all &= ok;
                     }
@@ -167,6 +168,34 @@ fn modules_of(out: &Path) -> Res<Vec<PathBuf>> {
     Ok(found)
 }
 
+/// A lock on each project's files (the folder holding the module's `.isoloom/`). `terraform init`
+/// writes in the project (the module's `.terraform/` and lock file, the lock file to a temporary
+/// name first), while a sibling module's `terraform validate` lists the project's every file
+/// (`fileset(local.root, "**")`) and fails on one renamed away: an `init` holds its project's
+/// lock alone, a `validate` with the others.
+struct Projects(BTreeMap<PathBuf, RwLock<()>>);
+
+impl Projects {
+    fn of<'a>(modules: impl Iterator<Item = &'a Path>) -> Self {
+        Self(modules.map(|m| (project_of(m).to_path_buf(), RwLock::new(()))).collect())
+    }
+
+    /// The lock on `module`'s project.
+    fn of_module(&self, module: &Path) -> Option<&RwLock<()>> {
+        self.0.get(project_of(module))
+    }
+}
+
+/// The project `module` is in: the folder holding its `.isoloom/`; the module itself when it
+/// isn't in one.
+pub(super) fn project_of(module: &Path) -> &Path {
+    module
+        .ancestors()
+        .find(|a| a.file_name().is_some_and(|n| n == ".isoloom"))
+        .and_then(Path::parent)
+        .unwrap_or(module)
+}
+
 /// The modules split in two: each that requires a provider no module before it does (a provider
 /// is its source and version constraint), then every other one, whose providers are all cached
 /// by then. One target's modules don't all require the same providers (`tls`, `random` and
@@ -215,8 +244,10 @@ pub(super) fn provider_entry(line: &str) -> Option<String> {
 }
 
 /// `terraform init`, retried, then `terraform validate` in one module; whether it's valid. What
-/// terraform said is printed when it isn't.
-fn validate(module: &Path, cache: &Path) -> bool {
+/// terraform said is printed when it isn't. `init` holds the project's lock alone, `validate`
+/// with the project's other readers ([`Projects`]).
+fn validate(module: &Path, cache: &Path, projects: &Projects) -> bool {
+    let lock = projects.of_module(module);
     let run = |args: &[&str]| {
         Command::new("terraform")
             .arg(format!("-chdir={}", module.display()))
@@ -231,7 +262,11 @@ fn validate(module: &Path, cache: &Path) -> bool {
     };
     let mut said = String::new();
     for attempt in 1..=INIT_TRIES {
-        match run(&["init", "-backend=false", "-input=false", "-no-color"]) {
+        let init = {
+            let _alone = lock.map(|l| l.write().unwrap_or_else(std::sync::PoisonError::into_inner));
+            run(&["init", "-backend=false", "-input=false", "-no-color"])
+        };
+        match init {
             Ok(out) if out.status.success() => {
                 said.clear();
                 break;
@@ -247,7 +282,11 @@ fn validate(module: &Path, cache: &Path) -> bool {
         println!("== {}: init failed\n{said}", module.display());
         return false;
     }
-    match run(&["validate", "-no-color"]) {
+    let validated = {
+        let _shared = lock.map(|l| l.read().unwrap_or_else(std::sync::PoisonError::into_inner));
+        run(&["validate", "-no-color"])
+    };
+    match validated {
         Ok(out) if out.status.success() => {
             println!("== {}: valid", module.display());
             true
