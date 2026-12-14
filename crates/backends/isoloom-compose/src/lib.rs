@@ -10,9 +10,11 @@
 //!   each other by name (Compose DNS).
 //! - Machines with services get a healthcheck (a TCP probe, and the machine's own `healthcheck`
 //!   beside it), so `depends_on` waits for them to answer and `docker compose up --wait` means
-//!   "everything answers". The probe is Isoloom's own static busybox (a one-shot
-//!   `isoloom-probe-<arch>` copies it into a volume), so it needs nothing from the image:
-//!   distroless and `scratch` machines work too.
+//!   "everything answers". It is written as Compose's own are, with the image's tools (`nc` or
+//!   bash for a port, `wget` or `curl` for a page); a machine's own `test` as a program and its
+//!   arguments runs as it is, for an image with no shell.
+//! - The set-up jobs no machine waits for are labelled `isothrum.job` and started after the rest,
+//!   then waited for with Compose's `wait` (`start`).
 //! - `init:` scripts run once, in one-shot containers of the machine's image on its networks,
 //!   after it answers; machines depending on it wait for them to finish.
 //! - Inputs become environment variables read from the shell (`${NAME:-}`), only on the

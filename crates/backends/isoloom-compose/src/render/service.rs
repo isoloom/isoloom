@@ -6,7 +6,7 @@ use indexmap::IndexMap;
 use isoloom_plan::{Environment, Image, PublishedPort};
 use isoloom_render::configure::dockerfile;
 use isoloom_render::constraints;
-use isoloom_render::container::{PROBE_DIR, init_names};
+use isoloom_render::container::init_names;
 use isoloom_spec::contract::{PUBLISH_ADDRESS, PUBLISH_FIXED};
 use isoloom_spec::model;
 
@@ -15,7 +15,7 @@ use crate::file::{Attachment, Build, Condition, Deploy, Limits, Resources, Resta
 use crate::interpolation::literal;
 use crate::layout::{ROOT, relative_to};
 use crate::machine::Machine;
-use crate::names::{probe_service, routes_service};
+use crate::names::routes_service;
 use crate::trunks;
 use crate::{labels, networks, outside, sidecars, storage};
 
@@ -27,7 +27,7 @@ pub(super) fn machine(env: &Environment, m: Machine<'_>, ts: &[trunks::Trunk], o
         out.services.insert(crate::names::inputs_service(m.name), job);
     }
     appliance::wire(env, m, &mut svc, &mut out.files);
-    waits(env, m, &mut svc, &mut out.probes);
+    waits(env, m, &mut svc);
     svc.deploy = limits(m.plan);
     svc.labels.extend(labels::ports(m.spec));
     hardware::machine(&m.plan.hardware, &mut svc);
@@ -221,20 +221,9 @@ pub(super) fn environment(env: &Environment, plan: &isoloom_plan::MachinePlan) -
 
 /// The healthcheck (the port probe and the machine's own) and what the machine waits for before
 /// it starts.
-fn waits(env: &Environment, m: Machine<'_>, svc: &mut Service, probes: &mut super::Probes) {
+fn waits(env: &Environment, m: Machine<'_>, svc: &mut Service) {
     let plan = m.plan;
-    if let Some(healthcheck) = process::healthcheck(m.spec, plan) {
-        svc.healthcheck = Some(healthcheck);
-        // Isoloom's own probe, built for the machine's architecture, copied into a volume
-        // before the machine starts.
-        let probe_svc = probe_service(plan.platform);
-        svc.volumes.push(format!("{probe_svc}:{PROBE_DIR}:ro").into());
-        svc.after(probe_svc, Condition::CompletedSuccessfully);
-        match probes.iter_mut().find(|(p, _)| *p == plan.platform) {
-            Some((_, machines)) => machines.push(m.name.to_owned()),
-            None => probes.push((plan.platform, vec![m.name.to_owned()])),
-        }
-    }
+    svc.healthcheck = process::healthcheck(m.spec, plan);
     for dep in plan.depends_on.iter().filter_map(|d| Machine::of(env, d)) {
         svc.after(dep.name, readiness(dep.spec));
         for init in init_names(dep.name, dep.spec) {
@@ -272,17 +261,6 @@ mod tests {
         serde_yaml_ng::to_string(value).unwrap()
     }
 
-    /// Each of `volumes` as Compose reads it: a short mount's text, a long one's YAML.
-    fn mounts(volumes: &[crate::file::Mount]) -> Vec<String> {
-        volumes
-            .iter()
-            .map(|m| match m {
-                crate::file::Mount::Short(short) => short.clone(),
-                long @ crate::file::Mount::Long(_) => yaml(long),
-            })
-            .collect()
-    }
-
     #[test]
     fn an_init_job_of_a_machine_that_builds_its_image_builds_it_too_so_no_pull_asks_a_registry_for_it() {
         let file = file_of(
@@ -303,44 +281,28 @@ mod tests {
         let file = file_of(
             "machines:\n  web: { networks: { lan: 10 }, ports: { http: 80 }, setup: [seed.sh], app: { image: nginx } }\n  db: { networks: { lan: 20 }, ports: { pg: 5432 }, app: { build: { context: db } } }\n",
         );
-        for service in ["web", "isoloom-init-web-1", "db", "isoloom-probe"] {
+        for service in ["web", "isoloom-init-web-1", "db"] {
             assert_eq!(file.services[service].platform, None, "{service}");
         }
-        assert_eq!(file.services["isoloom-probe"].entrypoint, ["/bin/cp", "/bin/busybox", "/probe/busybox"]);
-        assert!(!file.services.keys().any(|s| s.starts_with("isoloom-probe-")), "{:?}", file.services.keys());
-        assert!(mounts(&file.services["web"].volumes).contains(&"isoloom-probe:/.isoloom-probe:ro".to_owned()));
+        assert!(!file.services.keys().any(|s| s.starts_with("isoloom-probe")), "{:?}", file.services.keys());
+        assert!(file.volumes.is_empty(), "{:?}", file.volumes.keys());
+        let health = &file.services["web"].healthcheck.as_ref().expect("web's port is probed").test;
+        assert_eq!(health[0], "CMD-SHELL", "the image's own shell and tools, as Compose's healthchecks are");
+        assert!(
+            health[1].contains("nc -z -w 2 127.0.0.1 80") && health[1].contains("/dev/tcp/127.0.0.1/80"),
+            "{health:?}"
+        );
     }
 
     #[test]
-    fn a_container_pinned_by_its_spec_and_its_probe_run_on_that_architecture_and_say_how_a_host_that_cant_could() {
+    fn a_container_pinned_by_its_spec_runs_on_that_architecture() {
         let file = file_of(
             "common: { hardware: { arch: amd64 } }\nmachines:\n  web: { networks: { lan: 10 }, ports: { http: 80 }, setup: [seed.sh], app: { image: nginx } }\n  api: { networks: { lan: 20 }, ports: { http: 80 }, hardware: { arch: arm64 }, app: { image: nginx } }\n",
         );
         let platform = |s: &str| file.services[s].platform.as_deref();
         assert_eq!((platform("web"), platform("isoloom-init-web-1")), (Some("linux/amd64"), Some("linux/amd64")));
         assert_eq!(platform("api"), Some("linux/arm64"));
-        let probe = &file.services["isoloom-probe-amd64"];
-        assert_eq!(probe.platform.as_deref(), Some("linux/amd64"));
-        assert_eq!(probe.entrypoint[..3], ["/isoloom-host-probe/busybox", "sh", "-c"]);
-        let script = &probe.entrypoint[3];
-        for wanted in [
-            "if /bin/busybox true 2>/dev/null; then exec /bin/busybox cp /bin/busybox /probe/busybox; fi",
-            "can't run linux/amd64 programs, which machine web needs",
-            "$$(/isoloom-host-probe/busybox uname -m)",
-            "tonistiigi/binfmt --install amd64",
-            "exit 1",
-        ] {
-            assert!(script.contains(wanted), "{wanted}: {script}");
-        }
-        // Its own volume to fill, and the host's probe read-only, relabelled for SELinux.
-        assert_eq!(mounts(&probe.volumes), ["isoloom-probe-amd64:/probe", "isoloom-probe:/isoloom-host-probe:ro,z"]);
-        assert_eq!(probe.depends_on.keys().collect::<Vec<_>>(), ["isoloom-probe"], "after the host's probe");
-        // The host's own probe is there for the pinned one to run, unpinned.
-        assert_eq!(file.services["isoloom-probe"].platform, None);
-        assert!(file.services["isoloom-probe-arm64"].entrypoint[3].contains("which machine api needs"));
-        assert!(mounts(&file.services["web"].volumes).contains(&"isoloom-probe-amd64:/.isoloom-probe:ro".to_owned()));
-        let volumes: Vec<&String> = file.volumes.keys().collect();
-        assert_eq!(volumes, ["isoloom-probe", "isoloom-probe-amd64", "isoloom-probe-arm64"]);
+        assert!(!file.services.keys().any(|s| s.starts_with("isoloom-probe")), "{:?}", file.services.keys());
     }
 
     #[test]

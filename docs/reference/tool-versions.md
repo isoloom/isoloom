@@ -8,7 +8,7 @@ anything.
 
 | Target | Tools | Minimum |
 |---|---|---|
-| `docker`, `hosted` | Docker, Docker Compose | Compose 2.17.0 |
+| `docker`, `hosted` | Docker, Docker Compose | Compose 2.20.0 |
 | `kubernetes` | `kubectl` (with Kustomize), or Helm for the chart | none set |
 | `vagrant` | Vagrant, and the provider's hypervisor (VirtualBox, VMware, Parallels, libvirt, Hyper-V, QEMU) | Vagrant 2.4.0 |
 | `proxmox` | Terraform, an OpenSSH client | Terraform 1.6.0 |

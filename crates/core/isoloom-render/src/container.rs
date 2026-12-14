@@ -13,8 +13,8 @@ pub use host::HostSize;
 pub use jobs::init_names;
 pub use project_files::{copied_from_project, host_environment, project_variables, variable};
 
-use isoloom_plan::Health;
 use isoloom_plan::checks::Position;
+use isoloom_plan::{Health, HealthTest};
 use isoloom_spec::model::Machine;
 
 /// The check runner: a small image with `sh`, `curl` and busybox `nc`. Each helper image is pinned
@@ -48,6 +48,41 @@ pub fn probe(m: &Machine) -> String {
 pub fn ready_test(m: &Machine, health: Option<&Health>) -> String {
     let own = health.map(|h| format!("( {} )", h.shell_test(&format!("{PROBE_DIR}/busybox wget"))));
     [probe(m)].into_iter().filter(|t| !t.is_empty()).chain(own).collect::<Vec<_>>().join(" && ")
+}
+
+/// A TCP probe for each service port but the dormant ones, with what the machine's image has, as
+/// Compose's own healthchecks are written: its `nc`, else bash's `/dev/tcp`. For the targets that
+/// bring no busybox of their own (Compose).
+#[must_use]
+pub fn image_probe(m: &Machine) -> String {
+    m.ready_ports()
+        .iter()
+        .map(|port| {
+            let script = isoloom_spec::shell::quote(&format!("exec 3<>/dev/tcp/127.0.0.1/{port}"));
+            format!("( nc -z -w 2 127.0.0.1 {port} 2>/dev/null || bash -c {script} 2>/dev/null )")
+        })
+        .collect::<Vec<_>>()
+        .join(" && ")
+}
+
+/// Everything a machine's readiness checks, as one `sh` line with the image's own tools: its
+/// ports ([`image_probe`]), then its own healthcheck (a page through the image's `wget`, else its
+/// `curl`). Empty when there is neither.
+#[must_use]
+pub fn image_ready_test(m: &Machine, health: Option<&Health>) -> String {
+    let own = health.map(|h| match &h.test {
+        HealthTest::Http { port, path } => {
+            let (url, t) = (format!("http://127.0.0.1:{port}{path}"), h.timeout);
+            format!("( wget -q -O /dev/null -T {t} {url} 2>/dev/null || curl -fsS -o /dev/null -m {t} {url} )")
+        }
+        HealthTest::Command(c) => format!("( {} )", c.shell_line()),
+    });
+    [image_probe(m)]
+        .into_iter()
+        .filter(|t| !t.is_empty())
+        .chain(own)
+        .collect::<Vec<_>>()
+        .join(" && ")
 }
 
 /// The name of the runner of a machine's `exec` checks, `isoloom-exec-<machine>`: under

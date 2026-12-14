@@ -6,7 +6,7 @@ and a cache) with Docker Compose, then with the Isothrum runner. It takes about 
 You need:
 
 - `isoloom` ([install it](../../README.md#install));
-- Docker with Compose 2.17 or later, to run the environment;
+- Docker with Compose 2.20 or later, to run the environment;
 - `git`, to fetch the example.
 
 ## 1. Get the example

@@ -1030,7 +1030,7 @@ Vagrant.configure("2") do |config|
     SH
     m.vm.provision "shell", name: "containers (1)", inline: <<~'SH'
       set -e
-      sh -c 'cd /opt/isoloom && env ISOLOOM_PUBLISH_ADDRESS=0.0.0.0 ISOLOOM_PUBLISH_FIXED=1 docker compose --project-name hello-stack --file .isoloom/docker/compose.yml up --detach --build --pull missing --remove-orphans --wait --wait-timeout 600'
+      sh -c 'cd /opt/isoloom && env ISOLOOM_PUBLISH_ADDRESS=0.0.0.0 ISOLOOM_PUBLISH_FIXED=1 docker compose --project-name hello-stack --file .isoloom/docker/compose.yml up -d --build --pull missing --remove-orphans --wait-timeout 600 --wait'
     SH
   end
 end

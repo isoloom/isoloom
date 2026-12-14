@@ -196,22 +196,14 @@ services:
     networks:
       far:
         ipv4_address: 10.75.2.10
-    volumes:
-    - isoloom-probe:/.isoloom-probe:ro
     healthcheck:
       test:
-      - CMD
-      - /.isoloom-probe/busybox
-      - sh
-      - -c
-      - /.isoloom-probe/busybox nc -z -w 2 127.0.0.1 80
+      - CMD-SHELL
+      - ( nc -z -w 2 127.0.0.1 80 2>/dev/null || bash -c 'exec 3<>/dev/tcp/127.0.0.1/80' 2>/dev/null )
       interval: 5s
       timeout: 3s
       retries: 60
       start_period: 10s
-    depends_on:
-      isoloom-probe:
-        condition: service_completed_successfully
     labels:
       isoloom.port.web: http:80
       isoloom.managed: 'true'
@@ -376,19 +368,6 @@ services:
       isoloom.managed: 'true'
       isoloom.environment: slow-link
     restart: unless-stopped
-  isoloom-probe:
-    image: busybox:1.37.0-musl@sha256:f6a95d611e0a8780fabdb2aec43e31275b2720dfefa3e41b16835bfc42454478
-    entrypoint:
-    - /bin/cp
-    - /bin/busybox
-    - /probe/busybox
-    network_mode: none
-    volumes:
-    - isoloom-probe:/probe
-    labels:
-      isoloom.managed: 'true'
-      isoloom.environment: slow-link
-    restart: no
 networks:
   branch:
     ipam:
@@ -403,11 +382,6 @@ networks:
       config:
       - subnet: 10.75.2.0/24
         gateway: 10.75.2.1
-    labels:
-      isoloom.managed: 'true'
-      isoloom.environment: slow-link
-volumes:
-  isoloom-probe:
     labels:
       isoloom.managed: 'true'
       isoloom.environment: slow-link
