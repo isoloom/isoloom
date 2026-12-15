@@ -230,9 +230,9 @@ dependencies = [
 
 [[package]]
 name = "clap"
-version = "4.6.9"
+version = "4.6.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "844c5c0b65be192cb68d570cca1b21a6444431d24e39c084dc0336177015337c"
+checksum = "50066ca966813ca8957ee15361752f19424a8ff620dbe9c8993d9f99d99b04b3"
 dependencies = [
  "clap_builder",
  "clap_derive",
@@ -240,9 +240,9 @@ dependencies = [
 
 [[package]]
 name = "clap_builder"
-version = "4.6.7"
+version = "4.6.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ec0797fb7aeb1406c84efac526901f7ec3ead2124f946b494e72879d4b54704d"
+checksum = "a0ed97c96ef4efb3cc84e09fa388df4463e7cc3224ec38d7b1d9e45749333590"
 dependencies = [
  "anstream",
  "anstyle",
@@ -500,16 +500,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
-name = "fraction"
-version = "0.17.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e246562084dde8ebbcc943b261c406ce4f68e5032ec28029a251a47d6a295500"
-dependencies = [
- "num",
- "num-bigint",
-]
-
-[[package]]
 name = "futures-core"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -671,7 +661,7 @@ checksum = "a6cb138bb79a146c1bd460005623e142ef0181e3d0219cb493e02f7d08a35695"
 
 [[package]]
 name = "isoloom"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "clap",
  "insta",
@@ -689,7 +679,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-ansible"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "insta",
  "isoloom-catalogue",
@@ -705,7 +695,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-catalogue"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "indexmap",
  "insta",
@@ -722,7 +712,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-compose"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "indexmap",
  "insta",
@@ -738,7 +728,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-import"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "hcl-rs",
  "indexmap",
@@ -754,7 +744,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-kubernetes"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "indexmap",
  "insta",
@@ -771,7 +761,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-plan"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "indexmap",
  "insta",
@@ -788,7 +778,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-render"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "flate2",
  "indexmap",
@@ -806,7 +796,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-spec"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "indexmap",
  "insta",
@@ -825,7 +815,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-targets"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "criterion",
  "insta",
@@ -850,7 +840,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-terraform"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "hcl-rs",
  "indexmap",
@@ -867,7 +857,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-test-support"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "flate2",
  "hcl-rs",
@@ -878,7 +868,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-topology"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "indexmap",
  "insta",
@@ -896,7 +886,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-vagrant"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "indexmap",
  "insta",
@@ -911,7 +901,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-wasm"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "indexmap",
  "isoloom-import",
@@ -957,21 +947,22 @@ dependencies = [
 
 [[package]]
 name = "jsonschema"
-version = "0.61.2"
+version = "0.64.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0e37f27df77c7887edbc5f5a59ecd8e5ec4a669319266ec1b61068667a603183"
+checksum = "c6721332ada72b7f5856796590e1b2f99983663135c59dd8e151989f4d7ecdb3"
 dependencies = [
  "ahash",
  "bytecount",
  "data-encoding",
  "email_address",
  "fancy-regex",
- "fraction",
  "getrandom 0.3.4",
  "itoa",
  "jsonschema-regex",
  "jsonschema-value",
+ "num-bigint",
  "num-cmp",
+ "num-integer",
  "num-traits",
  "percent-encoding",
  "referencing",
@@ -985,22 +976,21 @@ dependencies = [
 
 [[package]]
 name = "jsonschema-regex"
-version = "0.61.2"
+version = "0.64.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7e41151614b6c927e21982be8bef5a26741ae5a0ae6a781eedee2aa930a980e6"
+checksum = "8d513bd86526493cd60c1ff718e3d648289fb4f95e47f897bbecb1cae42d4ff2"
 dependencies = [
  "regex-syntax",
 ]
 
 [[package]]
 name = "jsonschema-value"
-version = "0.61.2"
+version = "0.64.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1515b9a91134ef67d7bac95c2d76fbc7e383c4c55ee544204ceec8088f881fef"
+checksum = "74afb691bf8e8dbd9b4aba7734be50012862ac330497c0d77df58509d48963db"
 dependencies = [
  "ahash",
  "bytecount",
- "fraction",
  "getrandom 0.3.4",
  "memchr",
  "num-cmp",
@@ -1100,20 +1090,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "num"
-version = "0.4.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "35bd024e8b2ff75562e5f34e7f4905839deb4b22955ef5e73d2fea1b9813cb23"
-dependencies = [
- "num-bigint",
- "num-complex",
- "num-integer",
- "num-iter",
- "num-rational",
- "num-traits",
-]
-
-[[package]]
 name = "num-bigint"
 version = "0.4.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1130,41 +1106,11 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "63335b2e2c34fae2fb0aa2cecfd9f0832a1e24b3b32ecec612c3426d46dc8aaa"
 
 [[package]]
-name = "num-complex"
-version = "0.4.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "73f88a1307638156682bada9d7604135552957b7818057dcef22705b4d509495"
-dependencies = [
- "num-traits",
-]
-
-[[package]]
 name = "num-integer"
 version = "0.1.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7ce2d95d4b3734dc35aa2f45e1aa22cd416814592a4f9d9205e11affd5b8e10b"
 dependencies = [
- "num-traits",
-]
-
-[[package]]
-name = "num-iter"
-version = "0.1.46"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c92800bd69a1eac91786bcfe9da64a897eb72911b8dc3095decbd07429e8048b"
-dependencies = [
- "num-integer",
- "num-traits",
-]
-
-[[package]]
-name = "num-rational"
-version = "0.4.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f83d14da390562dca69fc84082e73e548e1ad308d24accdedd2720017cb37824"
-dependencies = [
- "num-bigint",
- "num-integer",
  "num-traits",
 ]
 
@@ -1355,9 +1301,9 @@ dependencies = [
 
 [[package]]
 name = "referencing"
-version = "0.61.2"
+version = "0.64.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a028057ef852c58a42d75e09da87b5e733f4030f4c7411728955e4f87203a577"
+checksum = "eaa17476671ba3b2a03813bd53e8bc71bfa749a617abf5ab6f7fbdbbd6bbae63"
 dependencies = [
  "ahash",
  "fluent-uri",
@@ -1435,9 +1381,9 @@ dependencies = [
 
 [[package]]
 name = "saphyr-parser"
-version = "0.3.4"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c98d2738e44a25e6ba2e6d83d91805648df204768abc96f4f1278cb3d5c90bbe"
+checksum = "8af5472a0fd13242ab1e30a2ae6290d5b875a095dd17b21c26d01d556cf766bd"
 dependencies = [
  "arraydeque",
  "thiserror",
@@ -1577,9 +1523,9 @@ dependencies = [
 
 [[package]]
 name = "sha2"
-version = "0.11.1"
+version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "47d7069beb7d6ac7b9acd1039986e73443f24234f41074da099d6f994ac9ad19"
+checksum = "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c"
 dependencies = [
  "cfg-if",
  "cpufeatures",
@@ -1688,7 +1634,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
  "windows-sys",
@@ -2020,7 +1966,7 @@ checksum = "f17a85883d4e6d00e8a97c586de764dabcc06133f7f1d55dce5cdc070ad7fe59"
 
 [[package]]
 name = "xtask"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "clap",
  "flate2",
@@ -2044,7 +1990,7 @@ dependencies = [
 
 [[package]]
 name = "xtask-quality"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "clap",
  "serde",

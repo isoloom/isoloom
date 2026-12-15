@@ -243,7 +243,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-catalogue"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "indexmap",
  "isoloom-spec",
@@ -272,7 +272,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-plan"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "indexmap",
  "isoloom-catalogue",
@@ -285,7 +285,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-render"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "flate2",
  "indexmap",
@@ -298,7 +298,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-spec"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "indexmap",
  "saphyr-parser",
@@ -312,7 +312,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-terraform"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "hcl-rs",
  "indexmap",
@@ -325,7 +325,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-test-support"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "flate2",
  "hcl-rs",
@@ -336,7 +336,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-topology"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "indexmap",
  "isoloom-catalogue",
@@ -349,7 +349,7 @@ dependencies = [
 
 [[package]]
 name = "isoloom-vagrant"
-version = "4.0.0"
+version = "5.0.0"
 dependencies = [
  "indexmap",
  "isoloom-plan",
@@ -528,9 +528,9 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
 name = "saphyr-parser"
-version = "0.3.4"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c98d2738e44a25e6ba2e6d83d91805648df204768abc96f4f1278cb3d5c90bbe"
+checksum = "8af5472a0fd13242ab1e30a2ae6290d5b875a095dd17b21c26d01d556cf766bd"
 dependencies = [
  "arraydeque",
  "thiserror",
@@ -644,9 +644,9 @@ dependencies = [
 
 [[package]]
 name = "sha2"
-version = "0.11.1"
+version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "47d7069beb7d6ac7b9acd1039986e73443f24234f41074da099d6f994ac9ad19"
+checksum = "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c"
 dependencies = [
  "cfg-if",
  "cpufeatures",

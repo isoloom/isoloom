@@ -83,6 +83,15 @@ class Ctx:
     jobs: int
     terraform_slots: threading.Semaphore
     cache_lock: SharedLock = field(default_factory=SharedLock)
+    projects: dict[Path, SharedLock] = field(default_factory=dict)
+    projects_guard: threading.Lock = field(default_factory=threading.Lock)
+
+    def project_lock(self, project: Path) -> SharedLock:
+        """The lock on a project's files: Terraform writing in it (`init`'s lock file, written
+        to a temporary name, then renamed) is a writer; Terraform listing it (`fileset`) a
+        reader."""
+        with self.projects_guard:
+            return self.projects.setdefault(project, SharedLock())
 
     def rel(self, path: Path) -> str:
         """`path` as results name it: relative to the tree, with `/` separators."""

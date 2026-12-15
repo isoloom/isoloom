@@ -424,21 +424,14 @@ services:
         ipv4_address: 10.60.0.20
     volumes:
     - cache-data:/data
-    - isoloom-probe:/.isoloom-probe:ro
     healthcheck:
       test:
-      - CMD
-      - /.isoloom-probe/busybox
-      - sh
-      - -c
-      - /.isoloom-probe/busybox nc -z -w 2 127.0.0.1 6379
+      - CMD-SHELL
+      - ( nc -z -w 2 127.0.0.1 6379 2>/dev/null || bash -c 'exec 3<>/dev/tcp/127.0.0.1/6379' 2>/dev/null )
       interval: 5s
       timeout: 3s
       retries: 60
       start_period: 10s
-    depends_on:
-      isoloom-probe:
-        condition: service_completed_successfully
     labels:
       isoloom.port.redis: tcp:6379
       isoloom.managed: 'true'
@@ -501,22 +494,15 @@ services:
         ipv4_address: 10.60.0.10
     ports:
     - ${ISOLOOM_PUBLISH_ADDRESS:-127.0.0.1}:${ISOLOOM_PUBLISH_FIXED:+8080}:80
-    volumes:
-    - isoloom-probe:/.isoloom-probe:ro
     healthcheck:
       test:
-      - CMD
-      - /.isoloom-probe/busybox
-      - sh
-      - -c
-      - /.isoloom-probe/busybox nc -z -w 2 127.0.0.1 80
+      - CMD-SHELL
+      - ( nc -z -w 2 127.0.0.1 80 2>/dev/null || bash -c 'exec 3<>/dev/tcp/127.0.0.1/80' 2>/dev/null )
       interval: 5s
       timeout: 3s
       retries: 60
       start_period: 10s
     depends_on:
-      isoloom-probe:
-        condition: service_completed_successfully
       cache:
         condition: service_healthy
       isoloom-init-cache-1:
@@ -630,19 +616,6 @@ services:
     labels:
       isoloom.managed: 'true'
       isoloom.environment: hello-stack
-  isoloom-probe:
-    image: busybox:1.37.0-musl@sha256:f6a95d611e0a8780fabdb2aec43e31275b2720dfefa3e41b16835bfc42454478
-    entrypoint:
-    - /bin/cp
-    - /bin/busybox
-    - /probe/busybox
-    network_mode: none
-    volumes:
-    - isoloom-probe:/probe
-    labels:
-      isoloom.managed: 'true'
-      isoloom.environment: hello-stack
-    restart: no
 networks:
   app:
     ipam:
@@ -654,10 +627,6 @@ networks:
       isoloom.environment: hello-stack
 volumes:
   cache-data:
-    labels:
-      isoloom.managed: 'true'
-      isoloom.environment: hello-stack
-  isoloom-probe:
     labels:
       isoloom.managed: 'true'
       isoloom.environment: hello-stack

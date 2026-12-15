@@ -57,7 +57,7 @@ from 2.0.0, with checksums, a Sigstore signature, build provenance and an SBOM
 curl -fsSL https://raw.githubusercontent.com/isoloom/isoloom/main/packaging/install.sh | sh
 # a given release, elsewhere
 curl -fsSL https://raw.githubusercontent.com/isoloom/isoloom/main/packaging/install.sh \
-  | ISOLOOM_VERSION=v4.0.0 ISOLOOM_INSTALL_DIR=/usr/local/bin sh
+  | ISOLOOM_VERSION=v5.0.0 ISOLOOM_INSTALL_DIR=/usr/local/bin sh
 ```
 
 On Windows, download `isoloom-x86_64-pc-windows-msvc.zip` from the
@@ -74,14 +74,14 @@ cargo install --locked isoloom
 In GitHub Actions, pinned to a commit ([CI guide](docs/guide/ci.md#pinning)):
 
 ```yaml
-- uses: isoloom/isoloom@<commit sha>   # v4.0.0
+- uses: isoloom/isoloom@<commit sha>   # v5.0.0
   with:
-    version: v4.0.0
+    version: v5.0.0
 ```
 
 ## Quickstart
 
-With `isoloom` and Docker (Compose 2.17 or later), run the `hello-stack` example, a web server
+With `isoloom` and Docker (Compose 2.20 or later), run the `hello-stack` example, a web server
 and a cache:
 
 ```sh
@@ -162,7 +162,7 @@ in your defaults.
 `isoloom` needs nothing else to validate and generate, and no network access. Running the files
 needs each target's tools ([tool versions](docs/reference/tool-versions.md)):
 
-- Docker with **Compose 2.17** or later: `docker`, `hosted`;
+- Docker with **Compose 2.20** or later: `docker`, `hosted`;
 - **Vagrant 2.4** or later and a hypervisor (with its Vagrant plugin): `vagrant`;
 - **Terraform 1.6** or later for the clouds, Proxmox and ESXi, with the
   providers the modules pin (`hashicorp/aws ~> 6.67.0`, `hashicorp/azurerm ~> 5.16.0`,
@@ -255,6 +255,6 @@ parsing a spec rather than writing struct literals: a new spec key is then not a
   [CONTRIBUTING.md](.github/CONTRIBUTING.md), under the [code of conduct](.github/CODE_OF_CONDUCT.md)
   and the project's [governance](.github/GOVERNANCE.md).
 - Vulnerabilities: report them privately as [SECURITY.md](.github/SECURITY.md) says. Supported
-  releases: the latest 4.x, and 1.0.9 for security fixes for three months after 2.0.0.
+  releases: the latest 5.x, and 1.0.9 for security fixes for three months after 2.0.0.
 - Isoloom is licensed under the [Apache License, Version 2.0](LICENSE). Contributions are accepted
   under the same licence.

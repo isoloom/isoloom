@@ -1,8 +1,6 @@
 //! The names of the services this backend adds beside the machines', each built in one place so
 //! every file that names them tells them apart by the same rule.
 
-use isoloom_spec::model::Arch;
-
 pub(crate) use isoloom_render::container::check_runner as check_runner_service;
 
 /// The service that stands in for the access machine while the checks run, so checks run from its
@@ -27,15 +25,6 @@ pub(crate) fn inputs_service(machine: &str) -> String {
     format!("isoloom-inputs-{machine}")
 }
 
-/// The one-shot service that copies the probe for the machines pinned to `platform`, or for those
-/// that run on the host's own architecture (`None`): `isoloom-probe-<arch>`, `isoloom-probe`.
-pub(crate) fn probe_service(platform: Option<Arch>) -> String {
-    match platform {
-        Some(arch) => format!("isoloom-probe-{}", arch.id()),
-        None => "isoloom-probe".to_owned(),
-    }
-}
-
 /// The service of a tool (`tools:`).
 pub(crate) fn tool_service(tool: &str) -> String {
     format!("isoloom-tool-{tool}")
@@ -52,12 +41,6 @@ mod tests {
         let user = Position::Machine("user".into());
         assert_eq!(check_runner_service(&user, &user), "isoloom-check");
         assert_eq!(check_runner_service(&Position::Networks, &user), "isoloom-check-isoloom-networks");
-    }
-
-    #[test]
-    fn the_hosts_probe_and_each_pinned_architectures_have_names_of_their_own() {
-        let names = [None, Some(Arch::Amd64), Some(Arch::Arm64)].map(probe_service);
-        assert_eq!(names, ["isoloom-probe", "isoloom-probe-amd64", "isoloom-probe-arm64"]);
     }
 
     #[test]

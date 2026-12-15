@@ -3,7 +3,7 @@ use std::path::PathBuf;
 
 use clap::Parser;
 
-use super::outputs::{differences, phases, provider_entry, prune_unbuilt};
+use super::outputs::{differences, phases, project_of, provider_entry, prune_unbuilt};
 use super::{Args, SEMVER_CRATES, STEPS, chosen, latest_release, release_type, rust_version};
 
 #[derive(Parser)]
@@ -80,6 +80,14 @@ fn the_modules_that_bring_a_provider_fill_the_cache_and_the_others_follow() {
     let text = |v: Vec<&std::path::Path>| v.iter().map(|p| p.display().to_string()).collect::<Vec<_>>();
     assert_eq!(text(first), ["a/aws", "a/proxmox", "c/aws"]);
     assert_eq!(text(rest), ["b/aws", "d/aws", "d/proxmox"]);
+}
+
+#[test]
+fn a_module_s_project_is_the_folder_holding_its_isoloom_folder() {
+    let project = |m: &str| project_of(std::path::Path::new(m)).to_string_lossy().replace('\\', "/");
+    assert_eq!(project("examples/solo-web/.isoloom/cloud-vm/azure"), "examples/solo-web");
+    assert_eq!(project("examples/solo-web/.isoloom/proxmox"), "examples/solo-web");
+    assert_eq!(project("elsewhere/module"), "elsewhere/module");
 }
 
 #[test]

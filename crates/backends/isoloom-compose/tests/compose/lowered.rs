@@ -99,11 +99,11 @@ fn an_input_file_is_a_secret_read_from_its_input_never_the_environment() -> Outc
 /// keeps `--build` and gains no pull step, so an author's edits always rebuild.
 #[test]
 fn a_published_build_pulls_before_up_but_a_local_build_still_forces_a_build() -> Outcome {
-    // The start's commands: the pulls, then the one `up`.
+    // The start's commands: the pulls, then the one `up` (no set-up job here).
     let start = |spec: &str| -> Outcome<(Vec<String>, String)> {
         let mut commands = isoloom_compose::vm_start(&plan_of(spec)?)?.start;
         let up = commands.pop().ok_or("no command")?;
-        assert!(up.contains(" up --detach "), "the last command is `up`: {up}");
+        assert!(up.contains(" up -d "), "the last command is `up`: {up}");
         Ok((commands, up))
     };
     let (published_pulls, published_up) =
@@ -119,7 +119,7 @@ fn a_published_build_pulls_before_up_but_a_local_build_still_forces_a_build() ->
     let (local_pulls, local_up) = start("version: 1\nname: lab\nmachines:\n  web:\n    app:\n      build: { context: web }\n")?;
     assert_eq!(local_pulls, Vec::<String>::new(), "a local build gains no pull step");
     assert!(
-        local_up.contains(" up --detach --build ") && local_up.contains(" --wait"),
+        local_up.contains(" up -d --build ") && local_up.contains(" --wait"),
         "a local build still forces a build: {local_up}"
     );
     Ok(())

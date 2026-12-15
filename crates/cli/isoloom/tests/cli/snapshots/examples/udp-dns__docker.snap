@@ -297,22 +297,14 @@ services:
         ipv4_address: 10.66.10.53
     ports:
     - ${ISOLOOM_PUBLISH_ADDRESS:-127.0.0.1}:${ISOLOOM_PUBLISH_FIXED:+10053}:53/udp
-    volumes:
-    - isoloom-probe:/.isoloom-probe:ro
     healthcheck:
       test:
-      - CMD
-      - /.isoloom-probe/busybox
-      - sh
-      - -c
-      - /.isoloom-probe/busybox nc -z -w 2 127.0.0.1 53
+      - CMD-SHELL
+      - ( nc -z -w 2 127.0.0.1 53 2>/dev/null || bash -c 'exec 3<>/dev/tcp/127.0.0.1/53' 2>/dev/null )
       interval: 5s
       timeout: 3s
       retries: 60
       start_period: 10s
-    depends_on:
-      isoloom-probe:
-        condition: service_completed_successfully
     labels:
       isoloom.port.dns-udp: udp:53
       isoloom.port.dns: tcp:53
@@ -488,19 +480,6 @@ services:
     labels:
       isoloom.managed: 'true'
       isoloom.environment: udp-dns
-  isoloom-probe:
-    image: busybox:1.37.0-musl@sha256:f6a95d611e0a8780fabdb2aec43e31275b2720dfefa3e41b16835bfc42454478
-    entrypoint:
-    - /bin/cp
-    - /bin/busybox
-    - /probe/busybox
-    network_mode: none
-    volumes:
-    - isoloom-probe:/probe
-    labels:
-      isoloom.managed: 'true'
-      isoloom.environment: udp-dns
-    restart: no
 networks:
   servers:
     ipam:
@@ -515,11 +494,6 @@ networks:
       config:
       - subnet: 10.66.20.0/24
         gateway: 10.66.20.1
-    labels:
-      isoloom.managed: 'true'
-      isoloom.environment: udp-dns
-volumes:
-  isoloom-probe:
     labels:
       isoloom.managed: 'true'
       isoloom.environment: udp-dns

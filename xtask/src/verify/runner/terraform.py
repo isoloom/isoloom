@@ -8,7 +8,7 @@ from pathlib import Path
 
 import embedded
 from common import ERROR, FAIL, WARN, Ctx, Result, passed, run, tail
-from tfcli import data_dir, init
+from tfcli import data_dir, init, project_lock
 
 
 def diagnostic(ctx: Ctx, module: Path, d: dict) -> Result:
@@ -28,7 +28,8 @@ def validate(ctx: Ctx, module: Path) -> list[Result]:
     done = init(ctx, module)
     if done.code != 0:
         return [Result(ctx.rel(module), "terraform", ERROR, "init failed: " + tail(done.both), "init")]
-    done = run(["terraform", "validate", "-json", "-no-color"], cwd=module, env=data_dir(module))
+    with project_lock(ctx, module).reading():
+        done = run(["terraform", "validate", "-json", "-no-color"], cwd=module, env=data_dir(module))
     try:
         report = json.loads(done.out)
     except json.JSONDecodeError:
@@ -39,7 +40,8 @@ def validate(ctx: Ctx, module: Path) -> list[Result]:
 
 def tflint(ctx: Ctx, module: Path) -> list[Result]:
     """tflint with the AWS, Azure and Google rulesets (see the image's tflint.hcl)."""
-    done = run(["tflint", "--format=json", "--no-color"], cwd=module)
+    with project_lock(ctx, module).reading():
+        done = run(["tflint", "--format=json", "--no-color"], cwd=module)
     try:
         report = json.loads(done.out)
     except json.JSONDecodeError:

@@ -87,7 +87,7 @@ fn a_dormant_service_is_declared_but_never_waited_for() -> Outcome {
     let probe = isoloom_test_support::yaml_strs(&compose, "services.web.healthcheck.test");
     assert_eq!(
         probe.last().map(String::as_str),
-        Some("/.isoloom-probe/busybox nc -z -w 2 127.0.0.1 80"),
+        Some("( nc -z -w 2 127.0.0.1 80 2>/dev/null || bash -c 'exec 3<>/dev/tcp/127.0.0.1/80' 2>/dev/null )"),
         "{probe:?}"
     );
     assert!(svc("shell").get("healthcheck").is_none());
@@ -156,7 +156,7 @@ fn a_udp_service_is_published_as_udp_on_docker() -> Outcome {
     let probe = isoloom_test_support::yaml_strs(&compose, "services.dns.healthcheck.test");
     assert_eq!(
         probe.last().map(String::as_str),
-        Some("/.isoloom-probe/busybox nc -z -w 2 127.0.0.1 53"),
+        Some("( nc -z -w 2 127.0.0.1 53 2>/dev/null || bash -c 'exec 3<>/dev/tcp/127.0.0.1/53' 2>/dev/null )"),
         "{probe:?}"
     );
     assert!(svc("syslog").get("healthcheck").is_none());
