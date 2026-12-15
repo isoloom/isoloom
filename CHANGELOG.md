@@ -10,6 +10,8 @@ stable spec format.
 
 ## [Unreleased]
 
+## [5.0.0] — 2026-12-15
+
 ### Changed
 
 - **Compose starts and checks readiness as Compose itself does: no `isoloom-probe` or
@@ -25,6 +27,11 @@ stable spec format.
   it out). Compose 2.20 or later (for `wait`). A machine pinned to an architecture the host can't
   run now fails with Docker's own `exec format error`. The Kubernetes and cloud container targets
   keep their probe.
+
+### Dependencies
+
+- jsonschema 0.64.1, saphyr-parser 0.4.1, and the minor and patch updates of the other crates
+  and of CI's actions.
 
 ## [4.0.0] — 2026-12-13
 
