@@ -55,8 +55,6 @@ services:
       BUS_PASSWORD_FILE: /etc/isoloom/services/bus/password
     ports:
     - ${ISOLOOM_PUBLISH_ADDRESS:-127.0.0.1}:${ISOLOOM_PUBLISH_FIXED:+8080}:80
-    volumes:
-    - isoloom-probe:/.isoloom-probe:ro
     secrets:
     - source: db-password
       target: /etc/isoloom/services/db/password
@@ -100,18 +98,13 @@ services:
       mode: '0644'
     healthcheck:
       test:
-      - CMD
-      - /.isoloom-probe/busybox
-      - sh
-      - -c
-      - /.isoloom-probe/busybox nc -z -w 2 127.0.0.1 80
+      - CMD-SHELL
+      - ( nc -z -w 2 127.0.0.1 80 2>/dev/null || bash -c 'exec 3<>/dev/tcp/127.0.0.1/80' 2>/dev/null )
       interval: 5s
       timeout: 3s
       retries: 60
       start_period: 10s
     depends_on:
-      isoloom-probe:
-        condition: service_completed_successfully
       db:
         condition: service_healthy
       files:
@@ -150,25 +143,18 @@ services:
     - ${ISOLOOM_PUBLISH_ADDRESS:-127.0.0.1}:${ISOLOOM_PUBLISH_FIXED:+5432}:5432
     volumes:
     - db-data:/var/lib/postgresql/data
-    - isoloom-probe:/.isoloom-probe:ro
     secrets:
     - source: db-password
       target: /run/isoloom/with/password
       mode: '0400'
     healthcheck:
       test:
-      - CMD
-      - /.isoloom-probe/busybox
-      - sh
-      - -c
-      - /.isoloom-probe/busybox nc -z -w 2 127.0.0.1 5432
+      - CMD-SHELL
+      - ( nc -z -w 2 127.0.0.1 5432 2>/dev/null || bash -c 'exec 3<>/dev/tcp/127.0.0.1/5432' 2>/dev/null )
       interval: 5s
       timeout: 3s
       retries: 60
       start_period: 10s
-    depends_on:
-      isoloom-probe:
-        condition: service_completed_successfully
     labels:
       isoloom.port.postgres: tcp:5432
       isoloom.managed: 'true'
@@ -191,7 +177,6 @@ services:
         - files.shop.internal
     volumes:
     - files-files-data:/var/lib/seaweedfs
-    - isoloom-probe:/.isoloom-probe:ro
     secrets:
     - source: files-key
       target: /etc/isoloom/services/files/access-key
@@ -201,18 +186,12 @@ services:
       mode: '0400'
     healthcheck:
       test:
-      - CMD
-      - /.isoloom-probe/busybox
-      - sh
-      - -c
-      - /.isoloom-probe/busybox nc -z -w 2 127.0.0.1 8333
+      - CMD-SHELL
+      - ( nc -z -w 2 127.0.0.1 8333 2>/dev/null || bash -c 'exec 3<>/dev/tcp/127.0.0.1/8333' 2>/dev/null )
       interval: 5s
       timeout: 3s
       retries: 60
       start_period: 10s
-    depends_on:
-      isoloom-probe:
-        condition: service_completed_successfully
     deploy:
       resources:
         limits:
@@ -240,7 +219,6 @@ services:
         - bus.shop.internal
     volumes:
     - bus-bus-data:/var/lib/kafka
-    - isoloom-probe:/.isoloom-probe:ro
     secrets:
     - source: bus-user
       target: /etc/isoloom/services/bus/user
@@ -250,18 +228,12 @@ services:
       mode: '0400'
     healthcheck:
       test:
-      - CMD
-      - /.isoloom-probe/busybox
-      - sh
-      - -c
-      - /.isoloom-probe/busybox nc -z -w 2 127.0.0.1 9092
+      - CMD-SHELL
+      - ( nc -z -w 2 127.0.0.1 9092 2>/dev/null || bash -c 'exec 3<>/dev/tcp/127.0.0.1/9092' 2>/dev/null )
       interval: 5s
       timeout: 3s
       retries: 60
       start_period: 10s
-    depends_on:
-      isoloom-probe:
-        condition: service_completed_successfully
     deploy:
       resources:
         limits:
@@ -383,19 +355,6 @@ services:
     labels:
       isoloom.managed: 'true'
       isoloom.environment: shop
-  isoloom-probe:
-    image: busybox:1.37.0-musl@sha256:f6a95d611e0a8780fabdb2aec43e31275b2720dfefa3e41b16835bfc42454478
-    entrypoint:
-    - /bin/cp
-    - /bin/busybox
-    - /probe/busybox
-    network_mode: none
-    volumes:
-    - isoloom-probe:/probe
-    labels:
-      isoloom.managed: 'true'
-      isoloom.environment: shop
-    restart: no
 networks:
   lab:
     ipam:
@@ -415,10 +374,6 @@ volumes:
       isoloom.managed: 'true'
       isoloom.environment: shop
   bus-bus-data:
-    labels:
-      isoloom.managed: 'true'
-      isoloom.environment: shop
-  isoloom-probe:
     labels:
       isoloom.managed: 'true'
       isoloom.environment: shop

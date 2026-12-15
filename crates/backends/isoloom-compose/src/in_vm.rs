@@ -23,7 +23,7 @@ pub struct VmStart {
     /// both builds and publishes its image (a failed pull tolerated: `up` builds it), then
     /// `docker compose … up --wait`, which fails when a service isn't healthy, then the set-up
     /// jobs nothing waits for and `wait` on them, which fails when one does
-    /// ([`start`](crate::start)).
+    /// (the `start` module).
     pub start: Vec<String>,
     /// The variables those commands read from their environment: each input a container reads,
     /// under its name, and each secret a container gets (`ISOLOOM_SECRET_<NAME>`, an input's
