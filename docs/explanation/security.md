@@ -159,7 +159,7 @@ off networks other people reach.
 ## Supply chain
 
 - Pinned by digest: the catalogue's container images, the containers' OS base images (`FROM
-  debian:12@sha256:…`) and Isoloom's helper images (the check runner, the probe, the utility
+  debian:12@sha256:…`) and Isoloom's helper images (the check runner, the probe the cloud and Kubernetes targets bring, the utility
   image, the `shell` toolbox and the `tc` sidecar); Proxmox's cloud images by SHA-512, ESXi's
   default OVAs by a SHA-256 the module's `images` description gives you to check (the provider
   checks none). Taken as their source publishes them, not pinned: Vagrant boxes (`box_version`

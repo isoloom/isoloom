@@ -81,7 +81,7 @@ In GitHub Actions, pinned to a commit ([CI guide](docs/guide/ci.md#pinning)):
 
 ## Quickstart
 
-With `isoloom` and Docker (Compose 2.17 or later), run the `hello-stack` example, a web server
+With `isoloom` and Docker (Compose 2.20 or later), run the `hello-stack` example, a web server
 and a cache:
 
 ```sh
@@ -162,7 +162,7 @@ in your defaults.
 `isoloom` needs nothing else to validate and generate, and no network access. Running the files
 needs each target's tools ([tool versions](docs/reference/tool-versions.md)):
 
-- Docker with **Compose 2.17** or later: `docker`, `hosted`;
+- Docker with **Compose 2.20** or later: `docker`, `hosted`;
 - **Vagrant 2.4** or later and a hypervisor (with its Vagrant plugin): `vagrant`;
 - **Terraform 1.6** or later for the clouds, Proxmox and ESXi, with the
   providers the modules pin (`hashicorp/aws ~> 6.67.0`, `hashicorp/azurerm ~> 5.16.0`,

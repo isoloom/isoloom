@@ -1033,7 +1033,7 @@ Vagrant.configure("2") do |config|
       set -e
       CTF_API_URL="$(printf %s "$CTF_API_URL" | base64 -d)"; export CTF_API_URL
       CTF_LAUNCH_TOKEN="$(printf %s "$CTF_LAUNCH_TOKEN" | base64 -d)"; export CTF_LAUNCH_TOKEN
-      sh -c 'cd /opt/isoloom && env ISOLOOM_PUBLISH_ADDRESS=0.0.0.0 ISOLOOM_PUBLISH_FIXED=1 docker compose --project-name invoice-portal-api --file .isoloom/docker/compose.yml up --detach --build --pull missing --remove-orphans --wait --wait-timeout 600'
+      sh -c 'cd /opt/isoloom && env ISOLOOM_PUBLISH_ADDRESS=0.0.0.0 ISOLOOM_PUBLISH_FIXED=1 docker compose --project-name invoice-portal-api --file .isoloom/docker/compose.yml up -d --build --pull missing --remove-orphans --wait-timeout 600 --wait'
     SH
   end
 end

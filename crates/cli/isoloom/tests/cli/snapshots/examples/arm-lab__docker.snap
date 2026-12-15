@@ -150,22 +150,14 @@ services:
         ipv4_address: 10.60.0.10
     ports:
     - ${ISOLOOM_PUBLISH_ADDRESS:-127.0.0.1}:${ISOLOOM_PUBLISH_FIXED:+8085}:80
-    volumes:
-    - isoloom-probe-arm64:/.isoloom-probe:ro
     healthcheck:
       test:
-      - CMD
-      - /.isoloom-probe/busybox
-      - sh
-      - -c
-      - /.isoloom-probe/busybox nc -z -w 2 127.0.0.1 80
+      - CMD-SHELL
+      - ( nc -z -w 2 127.0.0.1 80 2>/dev/null || bash -c 'exec 3<>/dev/tcp/127.0.0.1/80' 2>/dev/null )
       interval: 5s
       timeout: 3s
       retries: 60
       start_period: 10s
-    depends_on:
-      isoloom-probe-arm64:
-        condition: service_completed_successfully
     labels:
       isoloom.port.web: http:80
       isoloom.managed: 'true'
@@ -189,56 +181,12 @@ services:
     labels:
       isoloom.managed: 'true'
       isoloom.environment: arm-lab
-  isoloom-probe:
-    image: busybox:1.37.0-musl@sha256:f6a95d611e0a8780fabdb2aec43e31275b2720dfefa3e41b16835bfc42454478
-    entrypoint:
-    - /bin/cp
-    - /bin/busybox
-    - /probe/busybox
-    network_mode: none
-    volumes:
-    - isoloom-probe:/probe
-    labels:
-      isoloom.managed: 'true'
-      isoloom.environment: arm-lab
-    restart: no
-  isoloom-probe-arm64:
-    image: busybox:1.37.0-musl@sha256:f6a95d611e0a8780fabdb2aec43e31275b2720dfefa3e41b16835bfc42454478
-    platform: linux/arm64
-    entrypoint:
-    - /isoloom-host-probe/busybox
-    - sh
-    - -c
-    - |
-      if /bin/busybox true 2>/dev/null; then exec /bin/busybox cp /bin/busybox /probe/busybox; fi
-      echo "isoloom: this Docker host ($$(/isoloom-host-probe/busybox uname -m)) can't run linux/arm64 programs, which machine web needs (pinned by the spec's hardware.arch, or an image published for arm64 only). Turn on arm64 emulation: Docker Desktop has it; on Linux, register QEMU's with binfmt (docker run --privileged --rm tonistiigi/binfmt --install arm64, or the qemu-user-static package). Or run the environment on a linux/arm64 host." >&2
-      exit 1
-    network_mode: none
-    volumes:
-    - isoloom-probe-arm64:/probe
-    - isoloom-probe:/isoloom-host-probe:ro,z
-    depends_on:
-      isoloom-probe:
-        condition: service_completed_successfully
-    labels:
-      isoloom.managed: 'true'
-      isoloom.environment: arm-lab
-    restart: no
 networks:
   lab:
     ipam:
       config:
       - subnet: 10.60.0.0/24
         gateway: 10.60.0.1
-    labels:
-      isoloom.managed: 'true'
-      isoloom.environment: arm-lab
-volumes:
-  isoloom-probe:
-    labels:
-      isoloom.managed: 'true'
-      isoloom.environment: arm-lab
-  isoloom-probe-arm64:
     labels:
       isoloom.managed: 'true'
       isoloom.environment: arm-lab

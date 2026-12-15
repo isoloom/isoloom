@@ -21,8 +21,9 @@ const WAIT_TIMEOUT: &str = "600";
 pub struct VmStart {
     /// The commands, run as root in order: the published images pulled first when a machine
     /// both builds and publishes its image (a failed pull tolerated: `up` builds it), then
-    /// `docker compose … up --wait`, which fails when a service isn't healthy or a set-up job
-    /// fails.
+    /// `docker compose … up --wait`, which fails when a service isn't healthy, then the set-up
+    /// jobs nothing waits for and `wait` on them, which fails when one does
+    /// ([`start`](crate::start)).
     pub start: Vec<String>,
     /// The variables those commands read from their environment: each input a container reads,
     /// under its name, and each secret a container gets (`ISOLOOM_SECRET_<NAME>`, an input's
@@ -54,8 +55,10 @@ pub fn vm_start(env: &Environment) -> Result<VmStart> {
         start.push(format!("{compose} pull --ignore-pull-failures || true"));
     }
     let build = if pull_published { "" } else { " --build" };
-    start.push(format!(
-        "{compose} up --detach{build} --pull missing --remove-orphans --wait --wait-timeout {WAIT_TIMEOUT}"
+    start.extend(crate::start::commands(
+        &compose,
+        &format!("{build} --pull missing --remove-orphans --wait-timeout {WAIT_TIMEOUT}"),
+        &file.services,
     ));
     Ok(VmStart { start, values: values(env) })
 }

@@ -10,6 +10,22 @@ stable spec format.
 
 ## [Unreleased]
 
+### Changed
+
+- **Compose starts and checks readiness as Compose itself does: no `isoloom-probe` or
+  `isoloom-jobs-done` service any more (breaking for an image with no shell).** A machine's
+  healthcheck is written with what its image has (`CMD-SHELL`: a port through the image's `nc`,
+  else bash's `/dev/tcp`; a `healthcheck.http` page through its `wget`, else `curl`), instead of a
+  busybox a one-shot service copied into a volume every machine mounted. A machine whose image has
+  no shell (distroless, `scratch`) and should be waited for needs a `healthcheck.test` as a list
+  (a program and its arguments, run as Compose's `CMD`) and no port to probe. The set-up jobs no
+  machine waits for are labelled `isothrum.job` and started after the rest, then waited for with
+  Compose's `wait`: the start is `up -d --build --wait <the long-running services>`, `up -d
+  --no-deps <the jobs>`, `wait <the jobs>` (the file's header and the Docker-on-a-VM start spell
+  it out). Compose 2.20 or later (for `wait`). A machine pinned to an architecture the host can't
+  run now fails with Docker's own `exec format error`. The Kubernetes and cloud container targets
+  keep their probe.
+
 ## [4.0.0] — 2026-12-13
 
 ### Added

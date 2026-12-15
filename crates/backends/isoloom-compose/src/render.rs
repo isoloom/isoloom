@@ -1,5 +1,5 @@
 //! The Compose file of a planned [`Environment`]: a service per container machine (with its
-//! `init:` jobs and network sidecar), Isoloom's router, VLAN switches, probes, check runners and
+//! `init:` jobs and network sidecar), Isoloom's router, VLAN switches, check runners and
 //! tools, then the networks and volumes; every resource labelled as the environment's.
 
 mod appliance;
@@ -18,29 +18,28 @@ use indexmap::IndexMap;
 use isoloom_plan::Environment;
 use isoloom_plan::checks::{Position, Probe};
 use isoloom_render::backend::Files;
-use isoloom_render::container::{PROBE_IMAGE, exec_runner};
+use isoloom_render::container::exec_runner;
 use isoloom_render::{GeneratedFile, header};
 use isoloom_spec::contract::{OUTPUT_DIR, PUBLISH_ADDRESS};
-use isoloom_spec::model::Arch;
 
 use crate::backend::ComposeTarget;
 use crate::error::{Error, Result};
-use crate::file::{Attachment, ComposeFile, NetworkMode, RO_BIND, Restart, Service, Volume};
+use crate::file::{Attachment, ComposeFile, Restart, Service, Volume};
 use crate::trunks;
 
 use crate::check_runners::PROFILE as CHECK_PROFILE;
 use crate::layout::DIR;
 use crate::machine::Machine;
-use crate::names::{STAND_IN, check_runner_service, probe_service, routes_service, tool_service};
+use crate::names::{STAND_IN, check_runner_service, routes_service, tool_service};
 use crate::{check_runners, ipv6, labels, networks, outside, router, storage};
 
-/// How to start, check and stop `file` with Compose alone, at its top: one `up` that waits for
-/// everything, its set-up jobs included ([`start`](crate::start)); the access machine, in its
+/// How to start, check and stop `file` with Compose alone, at its top: the `up` that waits for
+/// everything, then its set-up jobs, waited for ([`start`](crate::start)); the access machine, in its
 /// profile; the checks, each position's runner run once in the `check` profile (and a machine's
 /// `exec` checks piped into it).
 fn usage(env: &Environment, file: &ComposeFile) -> String {
     let compose = format!("docker compose -f {OUTPUT_DIR}/{DIR}/compose.yml");
-    let mut lines = vec![format!("Start:  {}", crate::start::command(&compose, None))];
+    let mut lines = crate::start::lines(&compose, &file.services);
     let mut inputs: Vec<&str> = Vec::new();
     for i in Machine::containers(env).flat_map(|m| m.plan.inputs.iter()) {
         if !inputs.contains(&i.as_str()) {
@@ -162,13 +161,12 @@ pub(crate) fn compose_file(target: ComposeTarget, env: &Environment) -> Result<R
     let mut file = ComposeFile {
         name: env.name.clone(),
         networks: networks::declared(env, &ts),
-        volumes: volumes(env, &out.probes),
+        volumes: volumes(env),
         secrets: secrets::of_file(env),
         configs: configs::declared(env).into_iter().chain(secrets::configs(env)).collect(),
         ..ComposeFile::default()
     };
-    probes(env, &out.probes, &mut out.services);
-    crate::start::wait_for_jobs(env, &mut out.services);
+    crate::start::mark_jobs(&mut out.services);
     file.services = out.services;
     labels::mark(env, &mut file);
     // Existing networks aren't the environment's: unlabelled, so nothing collects them.
@@ -193,14 +191,7 @@ struct Out {
     services: IndexMap<String, Service>,
     /// Appliance configurations and Dockerfiles, next to the Compose file.
     files: Vec<GeneratedFile>,
-    /// The machines that need the probe, by the architecture they are pinned to (`None`: the
-    /// host's): one copy job (and volume) each.
-    probes: Probes,
 }
-
-/// The machines that need the probe, by the architecture they are pinned to (`None`: the
-/// host's), in the order first met.
-type Probes = Vec<(Option<Arch>, Vec<String>)>;
 
 /// The comment saying which networks moved to their Docker block, a line each.
 struct Moved<'a>(&'a Environment);
@@ -250,70 +241,9 @@ fn tools(env: &Environment, services: &mut IndexMap<String, Service>) {
     }
 }
 
-/// Where a pinned architecture's probe job finds the host's busybox.
-const HOST_PROBE: &str = "/isoloom-host-probe";
-
-/// The one-shot services that copy the probe into a volume each: the host's own busybox for the
-/// machines that run on the host's architecture, and one built for each architecture machines
-/// are pinned to. A pinned one runs the host's busybox first (an architecture the host can't run
-/// can't even say so), to say exactly what is missing rather than the engine's "exec format
-/// error".
-fn probes(env: &Environment, probes: &Probes, services: &mut IndexMap<String, Service>) {
-    if probes.is_empty() {
-        return;
-    }
-    let host = probe_service(None);
-    let job = |name: &str| Service {
-        image: Some(env.images.pull(PROBE_IMAGE)),
-        entrypoint: vec!["/bin/cp".into(), "/bin/busybox".into(), "/probe/busybox".into()],
-        volumes: vec![format!("{name}:/probe").into()],
-        network_mode: Some(NetworkMode::None),
-        restart: Some(Restart::No),
-        ..Service::default()
-    };
-    services.insert(host.clone(), job(&host));
-    for (arch, machines) in probes.iter().filter_map(|(a, m)| Some(((*a)?, m))) {
-        let name = probe_service(Some(arch));
-        let mut p = job(&name);
-        p.platform = Some(arch.docker_platform().to_owned());
-        p.entrypoint = vec![
-            format!("{HOST_PROBE}/busybox"),
-            "sh".into(),
-            "-c".into(),
-            crate::interpolation::literal(&unrunnable(arch, machines)),
-        ];
-        p.volumes.push(format!("{host}:{HOST_PROBE}:{RO_BIND}").into());
-        p.after(host.clone(), crate::file::Condition::CompletedSuccessfully);
-        services.insert(name, p);
-    }
-}
-
-/// The pinned probe's script: its own busybox copied when the host runs `arch`, else what to do
-/// about it, naming the `machines` pinned to it.
-fn unrunnable(arch: Arch, machines: &[String]) -> String {
-    let platform = arch.docker_platform();
-    let id = arch.id();
-    let who = match machines {
-        [one] => format!("machine {one} needs"),
-        _ => format!("machines {} need", machines.join(", ")),
-    };
-    format!(
-        "if /bin/busybox true 2>/dev/null; then exec /bin/busybox cp /bin/busybox /probe/busybox; fi\n\
-         echo \"isoloom: this Docker host ($({HOST_PROBE}/busybox uname -m)) can't run {platform} programs, which {who} (pinned by the spec's hardware.arch, or an image published for {id} only). \
-         Turn on {id} emulation: Docker Desktop has it; on Linux, register QEMU's with binfmt (docker run --privileged --rm tonistiigi/binfmt --install {id}, or the qemu-user-static package). \
-         Or run the environment on a {platform} host.\" >&2\n\
-         exit 1\n"
-    )
-}
-
-/// The named volumes: the machines' (and their disks'), then the probes' (the host's beside a
-/// pinned one: its job runs the host's busybox).
-fn volumes(env: &Environment, probes: &Probes) -> IndexMap<String, Volume> {
+/// The named volumes: the machines' (and their disks'), and the inputs'.
+fn volumes(env: &Environment) -> IndexMap<String, Volume> {
     let mut out = storage::declared(env);
     out.extend(secrets::inputs_volumes(env));
-    if !probes.is_empty() {
-        out.insert(probe_service(None), Volume::default());
-    }
-    out.extend(probes.iter().filter(|(a, _)| a.is_some()).map(|(a, _)| (probe_service(*a), Volume::default())));
     out
 }

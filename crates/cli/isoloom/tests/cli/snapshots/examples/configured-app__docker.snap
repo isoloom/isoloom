@@ -1050,22 +1050,14 @@ services:
         ipv4_address: 10.66.0.10
     ports:
     - ${ISOLOOM_PUBLISH_ADDRESS:-127.0.0.1}:${ISOLOOM_PUBLISH_FIXED:+8086}:80
-    volumes:
-    - isoloom-probe:/.isoloom-probe:ro
     healthcheck:
       test:
-      - CMD
-      - /.isoloom-probe/busybox
-      - sh
-      - -c
-      - /.isoloom-probe/busybox nc -z -w 2 127.0.0.1 80
+      - CMD-SHELL
+      - ( nc -z -w 2 127.0.0.1 80 2>/dev/null || bash -c 'exec 3<>/dev/tcp/127.0.0.1/80' 2>/dev/null )
       interval: 5s
       timeout: 3s
       retries: 60
       start_period: 10s
-    depends_on:
-      isoloom-probe:
-        condition: service_completed_successfully
     labels:
       isoloom.port.http: http:80
       isoloom.managed: 'true'
@@ -1084,22 +1076,14 @@ services:
     networks:
       lab:
         ipv4_address: 10.66.0.20
-    volumes:
-    - isoloom-probe:/.isoloom-probe:ro
     healthcheck:
       test:
-      - CMD
-      - /.isoloom-probe/busybox
-      - sh
-      - -c
-      - /.isoloom-probe/busybox nc -z -w 2 127.0.0.1 8080 && /.isoloom-probe/busybox nc -z -w 2 127.0.0.1 8081
+      - CMD-SHELL
+      - ( nc -z -w 2 127.0.0.1 8080 2>/dev/null || bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080' 2>/dev/null ) && ( nc -z -w 2 127.0.0.1 8081 2>/dev/null || bash -c 'exec 3<>/dev/tcp/127.0.0.1/8081' 2>/dev/null )
       interval: 5s
       timeout: 3s
       retries: 60
       start_period: 10s
-    depends_on:
-      isoloom-probe:
-        condition: service_completed_successfully
     labels:
       isoloom.port.status: http:8080
       isoloom.port.health: http:8081
@@ -1162,30 +1146,12 @@ services:
     labels:
       isoloom.managed: 'true'
       isoloom.environment: configured-app
-  isoloom-probe:
-    image: busybox:1.37.0-musl@sha256:f6a95d611e0a8780fabdb2aec43e31275b2720dfefa3e41b16835bfc42454478
-    entrypoint:
-    - /bin/cp
-    - /bin/busybox
-    - /probe/busybox
-    network_mode: none
-    volumes:
-    - isoloom-probe:/probe
-    labels:
-      isoloom.managed: 'true'
-      isoloom.environment: configured-app
-    restart: no
 networks:
   lab:
     ipam:
       config:
       - subnet: 10.66.0.0/24
         gateway: 10.66.0.1
-    labels:
-      isoloom.managed: 'true'
-      isoloom.environment: configured-app
-volumes:
-  isoloom-probe:
     labels:
       isoloom.managed: 'true'
       isoloom.environment: configured-app

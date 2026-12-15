@@ -280,22 +280,14 @@ services:
       back:
         ipv4_address: 10.67.20.10
         ipv6_address: fd00:67:20::10
-    volumes:
-    - isoloom-probe:/.isoloom-probe:ro
     healthcheck:
       test:
-      - CMD
-      - /.isoloom-probe/busybox
-      - sh
-      - -c
-      - /.isoloom-probe/busybox nc -z -w 2 127.0.0.1 80
+      - CMD-SHELL
+      - ( nc -z -w 2 127.0.0.1 80 2>/dev/null || bash -c 'exec 3<>/dev/tcp/127.0.0.1/80' 2>/dev/null )
       interval: 5s
       timeout: 3s
       retries: 60
       start_period: 10s
-    depends_on:
-      isoloom-probe:
-        condition: service_completed_successfully
     labels:
       isoloom.port.web: http:80
       isoloom.managed: 'true'
@@ -460,19 +452,6 @@ services:
     labels:
       isoloom.managed: 'true'
       isoloom.environment: dual-stack
-  isoloom-probe:
-    image: busybox:1.37.0-musl@sha256:f6a95d611e0a8780fabdb2aec43e31275b2720dfefa3e41b16835bfc42454478
-    entrypoint:
-    - /bin/cp
-    - /bin/busybox
-    - /probe/busybox
-    network_mode: none
-    volumes:
-    - isoloom-probe:/probe
-    labels:
-      isoloom.managed: 'true'
-      isoloom.environment: dual-stack
-    restart: no
 networks:
   front:
     enable_ipv6: true
@@ -495,11 +474,6 @@ networks:
       - subnet: fd00:67:20::/64
         gateway: fd00:67:20::1
         ip_range: fd00:67:20::1:0/112
-    labels:
-      isoloom.managed: 'true'
-      isoloom.environment: dual-stack
-volumes:
-  isoloom-probe:
     labels:
       isoloom.managed: 'true'
       isoloom.environment: dual-stack

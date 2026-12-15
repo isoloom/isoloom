@@ -9,7 +9,7 @@ Both write a Compose file (`.isoloom/docker/compose.yml`) and the files it mount
 
 ## Prerequisites
 
-- Docker Engine or Docker Desktop, with Docker Compose 2.17.0 or later
+- Docker Engine or Docker Desktop, with Docker Compose 2.20.0 or later
   ([tool versions](../../reference/tool-versions.md)).
 - No credentials. Images are pulled from their registries, or from your mirror
   ([corporate network](../corporate-network.md)).
@@ -27,11 +27,18 @@ docker compose -f .isoloom/docker/compose.yml --profile check run --rm isoloom-c
 docker compose -f .isoloom/docker/compose.yml down -v
 ```
 
-That one `up --wait` brings the environment to ready: every service up and healthy, and every
-set-up job done. A machine's `setup:` scripts run in a one-shot job once the machine is up;
-Compose's `--wait` accepts a job's exit only when another service waits for it to complete, so
-the jobs no machine waits for are waited for by `isoloom-jobs-done`, a small idle service of
-Isoloom's own: a job that fails fails the `up`.
+`up --wait` brings the environment to ready: every service up and healthy. A machine's
+`setup:` scripts run in a one-shot job once the machine is up. Compose's `--wait` accepts a job's
+exit only when another service waits for it to complete, so when some job has no machine waiting
+for it (labelled `isothrum.job`), the start is three commands, which the file's header spells out:
+`up -d --build --wait` with the long-running services named, `up -d --no-deps` with those jobs,
+then Compose's own `wait` on them, which fails when one does.
+
+A machine's readiness is a healthcheck written as Compose's own are, with what its image has: a
+port answers to the image's `nc`, else to bash's `/dev/tcp`; a `healthcheck.http` page to its
+`wget`, else its `curl`. An image with no shell at all (distroless, `scratch`) can't run those:
+give such a machine a `healthcheck.test` as a program and its arguments (a list), which runs as
+it is, and no port to probe.
 
 The checks that run from a machine's own position run as `isoloom-check-<machine>`, and a
 machine's `exec` checks are piped into it:
