@@ -75,7 +75,7 @@ services:
     healthcheck:
       test:
       - CMD-SHELL
-      - ( nc -z -w 2 127.0.0.1 9000 2>/dev/null || bash -c 'exec 3<>/dev/tcp/127.0.0.1/9000' 2>/dev/null ) && ( wget -q -O /dev/null -T 3 http://127.0.0.1:9000/health 2>/dev/null || curl -fsS -o /dev/null -m 3 http://127.0.0.1:9000/health )
+      - '( nc -z -w 2 127.0.0.1 9000 2>/dev/null || bash -c ''exec 3<>/dev/tcp/127.0.0.1/9000'' 2>/dev/null ) && ( wget -q -O /dev/null -T 3 http://127.0.0.1:9000/health 2>/dev/null || curl -fsS -o /dev/null -m 3 http://127.0.0.1:9000/health 2>/dev/null || bash -c ''exec 3<>/dev/tcp/127.0.0.1/9000 && printf ''\''''GET %s HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n''\'''' ''\''''/health''\'''' >&3 && read -r _ code _ <&3 && case $$code in [23]??) ;; *) exit 1 ;; esac'' 2>/dev/null )'
       interval: 5s
       timeout: 3s
       retries: 60
