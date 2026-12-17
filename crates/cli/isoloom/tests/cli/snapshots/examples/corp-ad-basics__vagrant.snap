@@ -1800,6 +1800,7 @@ Vagrant.configure("2") do |config|
       v.graphics_type = "vnc"
       v.graphics_ip = "127.0.0.1"
       v.graphics_autoport = "yes"
+      v.channel type: "unix", target_name: "org.qemu.guest_agent.0", target_type: "virtio"
     end
     m.vm.provider "hyperv" do |v, o|
       v.vmname = "corp-ad-basics-#{ISOLOOM_KEY}-dc01"
@@ -1980,6 +1981,7 @@ Vagrant.configure("2") do |config|
       v.graphics_type = "vnc"
       v.graphics_ip = "127.0.0.1"
       v.graphics_autoport = "yes"
+      v.channel type: "unix", target_name: "org.qemu.guest_agent.0", target_type: "virtio"
     end
     m.vm.provider "hyperv" do |v, o|
       v.vmname = "corp-ad-basics-#{ISOLOOM_KEY}-ws-01"
@@ -2161,6 +2163,7 @@ Vagrant.configure("2") do |config|
       v.graphics_type = "vnc"
       v.graphics_ip = "127.0.0.1"
       v.graphics_autoport = "yes"
+      v.channel type: "unix", target_name: "org.qemu.guest_agent.0", target_type: "virtio"
     end
     m.vm.provider "hyperv" do |v, o|
       v.vmname = "corp-ad-basics-#{ISOLOOM_KEY}-ws-02"
@@ -2337,6 +2340,7 @@ Vagrant.configure("2") do |config|
       v.graphics_type = "vnc"
       v.graphics_ip = "127.0.0.1"
       v.graphics_autoport = "yes"
+      v.channel type: "unix", target_name: "org.qemu.guest_agent.0", target_type: "virtio"
     end
     m.vm.provider "hyperv" do |v, o|
       o.vm.box = "generic/debian12"
@@ -2686,6 +2690,7 @@ systemctl restart systemd-resolved
       v.graphics_type = "vnc"
       v.graphics_ip = "127.0.0.1"
       v.graphics_autoport = "yes"
+      v.channel type: "unix", target_name: "org.qemu.guest_agent.0", target_type: "virtio"
     end
     m.vm.provider "hyperv" do |v, o|
       o.vm.box = "generic/debian12"
