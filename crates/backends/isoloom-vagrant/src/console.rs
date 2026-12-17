@@ -29,11 +29,20 @@ const LOOPBACK: &str = "127.0.0.1";
 /// The ports VirtualBox's remote display takes the first free one of (by the RDP port).
 const VRDE_PORTS: &str = "3390-3489";
 
-/// libvirt's block: VNC on the loopback, its port libvirt's pick.
+/// libvirt's block: VNC on the loopback, its port libvirt's pick, and the VM's channels: the QEMU
+/// guest agent's only. A box made for SPICE (`peru/windows-server-2019-standard-x64-eval`) adds a
+/// `spicevmc` channel, which libvirt refuses beside VNC ("chardev 'spicevmc' not supported without
+/// spice graphics"): channels set here replace the box's, they aren't added to them.
 pub(crate) fn libvirt(r: &mut Ruby) {
     r.assign("v.graphics_type", Value::str("vnc"));
     r.assign("v.graphics_ip", Value::str(LOOPBACK));
     r.assign("v.graphics_autoport", Value::str("yes"));
+    r.call(
+        Call::new("v.channel")
+            .kw("type", Value::str("unix"))
+            .kw("target_name", Value::str("org.qemu.guest_agent.0"))
+            .kw("target_type", Value::str("virtio")),
+    );
 }
 
 /// QEMU's block: the plugin's defaults but its `-vga none` (so the VM has a display), and the
@@ -105,7 +114,7 @@ mod tests {
     fn the_consoles_listen_on_the_loopback_only() {
         assert_eq!(
             ruby(libvirt),
-            "v.graphics_type = \"vnc\"\nv.graphics_ip = \"127.0.0.1\"\nv.graphics_autoport = \"yes\"\n"
+            "v.graphics_type = \"vnc\"\nv.graphics_ip = \"127.0.0.1\"\nv.graphics_autoport = \"yes\"\nv.channel type: \"unix\", target_name: \"org.qemu.guest_agent.0\", target_type: \"virtio\"\n"
         );
         assert_eq!(
             ruby(|r| vmware(r, "web")),
