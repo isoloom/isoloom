@@ -36,8 +36,8 @@ then Compose's own `wait` on them, which fails when one does.
 
 A machine's readiness is a healthcheck written as Compose's own are, with what its image has: a
 port answers to the image's `nc`, else to bash's `/dev/tcp`; a `healthcheck.http` page to its
-`wget`, else its `curl`. An image with no shell at all (distroless, `scratch`) can't run those:
-give such a machine a `healthcheck.test` as a program and its arguments (a list), which runs as
+`wget`, else its `curl`, else bash's `/dev/tcp`. An image with no shell at all (distroless,
+`scratch`) can't run those: give such a machine a `healthcheck.test` as a program and its arguments (a list), which runs as
 it is, and no port to probe.
 
 The checks that run from a machine's own position run as `isoloom-check-<machine>`, and a
