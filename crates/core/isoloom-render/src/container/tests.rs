@@ -50,6 +50,56 @@ fn readiness_is_the_ports_then_the_machine_s_own_healthcheck() {
     assert_eq!(exec_runner("web"), "isoloom-exec-web.sh");
 }
 
+/// An image with neither `wget` nor `curl` (a bare Debian with Python added) still has its page
+/// checked: through bash's `/dev/tcp`, passing on a 2xx and failing on a 5xx, as `wget` does.
+#[cfg(unix)]
+#[test]
+fn a_page_is_checked_with_bash_where_the_image_has_no_wget_or_curl() {
+    use std::io::{BufRead, BufReader, Write};
+
+    use crate::container::image_ready_test;
+    let Ok(bash) = std::fs::canonicalize("/bin/bash") else { return };
+    // A PATH with bash alone: `wget` and `curl` aren't found, as in such an image.
+    let tools = tempfile::tempdir().expect("a folder");
+    std::os::unix::fs::symlink(&bash, tools.path().join("bash")).expect("bash linked");
+    let checked = |status: &'static str| {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("a free port");
+        let port = listener.local_addr().expect("its port").port();
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().expect("the check connects");
+            // The whole request read, as a server does: one closed on unread bytes resets the
+            // connection, and the answer may be lost.
+            let mut reader = BufReader::new(&stream);
+            let mut request = String::new();
+            reader.read_line(&mut request).expect("its request line");
+            let mut header = String::new();
+            while reader.read_line(&mut header).expect("a header") > 2 {
+                header.clear();
+            }
+            write!(stream, "HTTP/1.1 {status}\r\nContent-Length: 0\r\n\r\n").expect("an answer");
+            request
+        });
+        let health = Health {
+            test: HealthTest::Http { port, path: "/healthz".into() },
+            interval: 5,
+            timeout: 3,
+            retries: 3,
+            start_period: 0,
+        };
+        let spec = testing::spec(SPEC);
+        let line = image_ready_test(&spec.machines["api"], Some(&health));
+        let passed = std::process::Command::new("/bin/sh")
+            .args(["-c", &line])
+            .env("PATH", tools.path())
+            .status()
+            .expect("sh runs")
+            .success();
+        (passed, server.join().expect("the server"))
+    };
+    assert_eq!(checked("200 OK"), (true, "GET /healthz HTTP/1.0\r\n".to_owned()));
+    assert!(!checked("500 Internal Server Error").0, "a 5xx fails the check");
+}
+
 #[test]
 fn a_machine_s_jobs_are_named_after_it_in_order() {
     let spec = testing::spec(SPEC);

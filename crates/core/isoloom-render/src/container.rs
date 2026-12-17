@@ -67,13 +67,14 @@ pub fn image_probe(m: &Machine) -> String {
 
 /// Everything a machine's readiness checks, as one `sh` line with the image's own tools: its
 /// ports ([`image_probe`]), then its own healthcheck (a page through the image's `wget`, else its
-/// `curl`). Empty when there is neither.
+/// `curl`, else bash's `/dev/tcp`: `bash_http_get`). Empty when there is neither.
 #[must_use]
 pub fn image_ready_test(m: &Machine, health: Option<&Health>) -> String {
     let own = health.map(|h| match &h.test {
         HealthTest::Http { port, path } => {
             let (url, t) = (format!("http://127.0.0.1:{port}{path}"), h.timeout);
-            format!("( wget -q -O /dev/null -T {t} {url} 2>/dev/null || curl -fsS -o /dev/null -m {t} {url} )")
+            let bash = isoloom_spec::shell::quote(&bash_http_get(*port, path));
+            format!("( wget -q -O /dev/null -T {t} {url} 2>/dev/null || curl -fsS -o /dev/null -m {t} {url} 2>/dev/null || bash -c {bash} 2>/dev/null )")
         }
         HealthTest::Command(c) => format!("( {} )", c.shell_line()),
     });
@@ -83,6 +84,15 @@ pub fn image_ready_test(m: &Machine, health: Option<&Health>) -> String {
         .chain(own)
         .collect::<Vec<_>>()
         .join(" && ")
+}
+
+/// A bash script that asks for a page over `/dev/tcp` and passes when it answers 2xx or 3xx, as
+/// `wget` and `curl -f` do: for an image with neither (a bare Debian with Python added).
+fn bash_http_get(port: u16, path: &str) -> String {
+    let path = isoloom_spec::shell::quote(path);
+    format!(
+        "exec 3<>/dev/tcp/127.0.0.1/{port} && printf 'GET %s HTTP/1.0\\r\\nHost: 127.0.0.1\\r\\n\\r\\n' {path} >&3 && read -r _ code _ <&3 && case $code in [23]??) ;; *) exit 1 ;; esac"
+    )
 }
 
 /// The name of the runner of a machine's `exec` checks, `isoloom-exec-<machine>`: under

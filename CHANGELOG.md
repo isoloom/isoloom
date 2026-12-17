@@ -10,6 +10,15 @@ stable spec format.
 
 ## [Unreleased]
 
+## [5.0.1] — 2026-12-17
+
+### Fixed
+
+- **A `healthcheck.http` page is checked in an image with neither `wget` nor `curl`** (a bare
+  Debian with Python added, for one): through bash's `/dev/tcp`, passing on a 2xx or 3xx as `wget`
+  does. In 5.0.0 such a machine never became healthy on Compose, so its start waited until it
+  timed out.
+
 ## [5.0.0] — 2026-12-15
 
 ### Changed
