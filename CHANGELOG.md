@@ -10,6 +10,14 @@ stable spec format.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A VM whose libvirt box is made for SPICE starts on libvirt** (`peru/windows-server-2019-standard-x64-eval`,
+  Isoloom's Windows Server 2019 box there): the box's `spicevmc` channel no longer comes with the
+  VNC console Isoloom sets, which libvirt refused ("chardev 'spicevmc' not supported without spice
+  graphics"), so the VM was never created. A VM's channels on libvirt are now the QEMU guest
+  agent's only.
+
 ## [5.0.1] — 2026-12-17
 
 ### Fixed
