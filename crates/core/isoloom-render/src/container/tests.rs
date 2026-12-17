@@ -1,7 +1,7 @@
 use isoloom_plan::{Health, HealthTest};
 use isoloom_spec::model::{CommandLine, Target};
 
-use super::{copied_from_project, exec_runner, host_environment, image_ready_test, init_names, probe, project_variables, ready_test, variable};
+use super::{copied_from_project, exec_runner, host_environment, init_names, probe, project_variables, ready_test, variable};
 use crate::testing;
 
 /// `web` serves two ports (one dormant) and has two setup jobs; `api` waits for `db`, whose job
@@ -56,6 +56,8 @@ fn readiness_is_the_ports_then_the_machine_s_own_healthcheck() {
 #[test]
 fn a_page_is_checked_with_bash_where_the_image_has_no_wget_or_curl() {
     use std::io::{BufRead, BufReader, Write};
+
+    use crate::container::image_ready_test;
     let Ok(bash) = std::fs::canonicalize("/bin/bash") else { return };
     // A PATH with bash alone: `wget` and `curl` aren't found, as in such an image.
     let tools = tempfile::tempdir().expect("a folder");
