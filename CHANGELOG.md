@@ -10,6 +10,8 @@ stable spec format.
 
 ## [Unreleased]
 
+## [5.0.2] — 2026-12-17
+
 ### Fixed
 
 - **A VM whose libvirt box is made for SPICE starts on libvirt** (`peru/windows-server-2019-standard-x64-eval`,
