@@ -110,6 +110,21 @@ fn vagrant_moves_machines_behind_their_gateway_after_provisioning() -> Outcome {
     Ok(())
 }
 
+/// On libvirt, where the VMs come up at once, the controller still starts after the DC: the
+/// Vagrantfile lists each VM with the VMs it starts after.
+#[test]
+fn the_controller_starts_after_the_machines_its_playbooks_reach() -> Outcome {
+    let spec = lab(
+        "version: 1\nname: mini\nnetworks:\n  lab: { cidr: 192.168.56.0/24 }\nmachines:\n  dc01:\n    os: windows-server@2019\n    networks: { lab: 10 }\n    app: { steps: [{ run: p.ps1 }] }\nprovision:\n  - ansible: ansible/main.yml\n",
+    )?;
+    let text = generated(&spec, Target::Vagrant, ".isoloom/vagrant/Vagrantfile")?;
+    assert!(
+        text.contains("IsoloomBoot::AFTER = {\n  \"dc01\" => [],\n  \"isoloom-controller\" => [\"dc01\"],\n}\n"),
+        "{text}"
+    );
+    Ok(())
+}
+
 #[test]
 fn qemu_emulates_another_cpu_and_links_the_vms_through_a_hub() -> Outcome {
     // GOAD-Mini's shape: one Windows DC and the controller running the lab's playbooks.
@@ -122,7 +137,11 @@ fn qemu_emulates_another_cpu_and_links_the_vms_through_a_hub() -> Outcome {
     assert_eq!(vf.statements("HOST_ARCH = RbConfig::CONFIG[\"host_cpu\"]").len(), 1);
     // QEMU boots machines in parallel unless told not to: the controller would run its play
     // before the DC is up, and the connecting side of the link could start before the listener.
-    assert!(vf.statements.contains(&"ENV[\"VAGRANT_NO_PARALLEL\"] = \"1\"".to_owned()));
+    // Only libvirt's machines come up at once.
+    assert!(
+        vf.statements
+            .contains(&"ENV[\"VAGRANT_NO_PARALLEL\"] = \"1\" unless IsoloomBoot.provider == \"libvirt\"".to_owned())
+    );
 
     let dc = provider(define(&vf, "dc01"), "qemu");
     let set = |b: &RubyBlock, s: &str| b.statements.contains(&s.to_owned());

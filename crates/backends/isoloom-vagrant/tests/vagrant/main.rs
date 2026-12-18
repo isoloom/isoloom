@@ -10,6 +10,7 @@ mod examples;
 mod hyperv;
 mod libvirt;
 mod names;
+mod order;
 mod provisioning;
 mod qemu;
 mod refusals;
