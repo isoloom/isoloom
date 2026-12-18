@@ -58,6 +58,14 @@ vagrant destroy -f
 The provider is the one you choose at `vagrant up`, or `vagrant.provider` in your defaults
 ([configuration](../../reference/configuration.md#defaults)).
 
+Machines start in dependency order: a machine after its `depends_on`, its networks' gateways
+and its volumes' owners, Isoloom's router before every machine, and the controller after all of
+them. Vagrant boots them one after the other, in that order, on every provider but libvirt; on
+libvirt they boot at once, each VM's `vagrant up` waiting for the VMs it starts after that the
+same command brings up (a VM `vagrant up <machine>` names alone waits for none), and a VM whose
+`vagrant up` fails stops the ones waiting for it. The provider is read from `--provider` or
+`VAGRANT_DEFAULT_PROVIDER`; without either, machines boot one after the other.
+
 `vagrant up` ends once every machine is ready: each machine's last provisioner is its readiness
 check, which tries its healthcheck and fails `vagrant up` when it doesn't pass. The access
 machine is defined `autostart: false`: `vagrant up` leaves it down, `vagrant up <machine>`
