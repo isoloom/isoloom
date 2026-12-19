@@ -10,6 +10,8 @@ stable spec format.
 
 ## [Unreleased]
 
+## [5.1.0] — 2026-12-18
+
 ### Changed
 
 - **On libvirt, a Vagrant environment's VMs boot at once**, each after the VMs it starts after:
