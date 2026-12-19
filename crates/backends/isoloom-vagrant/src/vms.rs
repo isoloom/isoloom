@@ -11,8 +11,9 @@
 //!   own restart), egress rules, readiness.
 //! - A machine's `host_folders`: its provider's own two-way shared folder, set in that
 //!   provider's block, the providers with none refused (`crate::host_folders`).
-//! - Machines start in dependency order; Vagrant boots and provisions them one after the
-//!   other, so a machine's services are installed before the machines depending on it start.
+//! - Machines start in dependency order, so a machine's services are installed before the
+//!   machines depending on it start: Vagrant boots and provisions them one after the other, but
+//!   on libvirt at once, each VM's `vagrant up` waiting for the VMs it starts after ([`order`]).
 //! - Inputs are read from the environment (empty when unset), passed only to the machines
 //!   that list them.
 //! - On QEMU (vagrant-qemu), a machine boots its libvirt-format box with its own CPU, emulated
@@ -41,6 +42,7 @@ pub(crate) mod limits;
 mod machine;
 mod nested;
 mod once;
+mod order;
 mod own;
 pub(crate) mod provider;
 pub(crate) mod providers;
@@ -211,11 +213,11 @@ fn preamble(r: &mut Ruby, env: &Environment, dir: &str, checks: &checks::Checks<
     r.text(&header("#"));
     r.comment(&usage(env, dir, checks));
     r.blank();
-    // Machines start one after the other, in dependency order: a machine's services are up
-    // before the ones depending on it boot, the controller comes last, and on QEMU the VM that
-    // listens on a network's link is up before the one that connects.
-    r.comment("One machine at a time, in order (QEMU and libvirt would boot them all at once).");
-    r.assign("ENV[\"VAGRANT_NO_PARALLEL\"]", Value::str("1"));
+    // Machines start in dependency order: a machine's services are up before the ones depending
+    // on it boot, the controller comes last, and on QEMU the VM that listens on a network's link
+    // is up before the one that connects. One after the other on every provider but libvirt; at
+    // once on libvirt, each VM waiting for the ones it starts after ([`order`]).
+    order::render(r, env, with_controller(env, checks));
     root_and_host_arch(r);
     r.text(&project_rb());
     r.text(&hyperv::hyperv_rb());

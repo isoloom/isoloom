@@ -10,6 +10,18 @@ stable spec format.
 
 ## [Unreleased]
 
+## [5.1.0] — 2026-12-18
+
+### Changed
+
+- **On libvirt, a Vagrant environment's VMs boot at once**, each after the VMs it starts after:
+  its `depends_on`, its networks' gateways and its volumes' owners, Isoloom's router before every
+  machine, and the controller after all of them. A VM whose `vagrant up` fails stops the ones
+  waiting for it, naming it. GOAD-Light's three Windows Server VMs were ready in 2 min 41 s
+  instead of about 12 minutes one after another. Every other provider still boots them one
+  after the other, in that order (`VAGRANT_NO_PARALLEL`, now set unless the command's provider is
+  libvirt).
+
 ## [5.0.2] — 2026-12-17
 
 ### Fixed
