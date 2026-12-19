@@ -10,6 +10,8 @@ stable spec format.
 
 ## [Unreleased]
 
+## [5.1.1] — 2026-12-19
+
 ### Fixed
 
 - **The Vagrant controller's package install no longer hangs on a slow mirror.** The default box

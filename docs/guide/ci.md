@@ -11,15 +11,15 @@ The repository is a GitHub Action that installs a release binary, checks it agai
 ```yaml
 steps:
   - uses: actions/checkout@<commit sha>  # v7
-  - uses: isoloom/isoloom@<commit sha>   # v5.1.0
+  - uses: isoloom/isoloom@<commit sha>   # v5.1.1
     with:
-      version: v5.1.0
+      version: v5.1.1
   - run: isoloom check
 ```
 
 | Input | Default | Meaning |
 |---|---|---|
-| `version` | `latest` | The release to install (`v5.1.0`), or `latest` |
+| `version` | `latest` | The release to install (`v5.1.1`), or `latest` |
 | `targets` | none | The targets to generate after installing (`docker vagrant`); see below |
 | `project` | `.` | The project folder holding `isoloom.yml`, for `targets` |
 
@@ -33,7 +33,7 @@ steps:
   every new release of the binary.
 - Never pin to `main`.
 
-Without the Action: `curl -fsSL https://raw.githubusercontent.com/isoloom/isoloom/<ref>/packaging/install.sh | ISOLOOM_VERSION=v5.1.0 sh`,
+Without the Action: `curl -fsSL https://raw.githubusercontent.com/isoloom/isoloom/<ref>/packaging/install.sh | ISOLOOM_VERSION=v5.1.1 sh`,
 or `cargo install --locked isoloom`.
 
 ## Generate every target a lab runs on
@@ -45,9 +45,9 @@ problem, on a target that refuses the spec (a Dockerfile with no VM form, say) o
 failure:
 
 ```yaml
-  - uses: isoloom/isoloom@<commit sha>   # v5.1.0
+  - uses: isoloom/isoloom@<commit sha>   # v5.1.1
     with:
-      version: v5.1.0
+      version: v5.1.1
       targets: docker vagrant
 ```
 
