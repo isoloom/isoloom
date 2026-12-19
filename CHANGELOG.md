@@ -10,6 +10,18 @@ stable spec format.
 
 ## [Unreleased]
 
+## [5.1.1] — 2026-12-19
+
+### Fixed
+
+- **The Vagrant controller's package install no longer hangs on a slow mirror.** The default box
+  (Alpine) downloads from mirrors.edge.kernel.org, which served Python at about 68 kB/s and stalled
+  mid-download inside the VM, leaving `vagrant up` waiting with no end (GOAD-Light on libvirt, three
+  times in a row). That box now uses Alpine's CDN (dl-cdn.alpinelinux.org), which sent the same
+  9 MB in under a second; a mirror an image chose is left as it is. apk has no timeout of its own:
+  each `apk add` now gets five minutes and three tries, ten seconds apart. On a Debian controller
+  apt retries its downloads three times.
+
 ## [5.1.0] — 2026-12-18
 
 ### Changed

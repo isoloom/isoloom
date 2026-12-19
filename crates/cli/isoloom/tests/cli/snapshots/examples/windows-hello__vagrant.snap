@@ -1647,11 +1647,17 @@ Vagrant.configure("2") do |config|
     m.vm.provision "shell", name: "controller", inline: <<~'SH'
       set -e
       if command -v apk >/dev/null; then
-        apk add -q --no-cache python3 sshpass curl netcat-openbsd
+        sed -i 's#://mirrors.edge.kernel.org/alpine/#://dl-cdn.alpinelinux.org/alpine/#' /etc/apk/repositories
+        for try in 1 2 3; do
+          timeout 300 apk add -q --no-cache python3 sshpass curl netcat-openbsd && break
+          [ "$try" = 3 ] && exit 1
+          echo "isoloom: installing the controller's packages failed (try $try of 3), trying again" >&2
+          sleep 10
+        done
       else
         export DEBIAN_FRONTEND=noninteractive
-        apt-get update -qq
-        apt-get install -y -qq python3-venv sshpass curl netcat-openbsd >/dev/null
+        apt-get update -qq -o Acquire::Retries=3
+        apt-get install -y -qq -o Acquire::Retries=3 python3-venv sshpass curl netcat-openbsd >/dev/null
       fi
       [ -x /opt/ansible/bin/ansible-playbook ] || { python3 -m venv /opt/ansible && /opt/ansible/bin/pip install -q 'ansible-core>=2.15,<2.17' pywinrm; }
       mkdir -p /etc/isoloom
