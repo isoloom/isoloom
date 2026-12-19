@@ -10,6 +10,13 @@ stable spec format.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The Vagrant controller's package install no longer hangs for good on a stalled mirror.** apk
+  has no timeout of its own: one download that stopped mid-transfer left `vagrant up` waiting with
+  no end, as it did for GOAD-Light on libvirt. Each `apk add` now gets five minutes and three tries,
+  ten seconds apart; on a Debian controller apt retries its downloads three times.
+
 ## [5.1.0] — 2026-12-18
 
 ### Changed
