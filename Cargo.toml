@@ -54,7 +54,7 @@ serde_path_to_error = "0.1"
 # Benchmarks (`cargo xtask bench`): the statistics only, no plots and no thread pool.
 criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
 saphyr-parser = "0.4"
-jsonschema = { version = "0.64", default-features = false }
+jsonschema = { version = "0.65", default-features = false }
 # A catalogue setting's `pattern`.
 regex = "1"
 # The development tasks (xtask) only.
