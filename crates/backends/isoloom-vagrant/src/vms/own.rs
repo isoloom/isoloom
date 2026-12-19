@@ -181,9 +181,10 @@ fn tool_shell(r: &mut Ruby, ctx: &Ctx, tool: &ToolPlan) {
 
 /// What the controller installs before Ansible: Python's venv, sshpass (password SSH), curl and
 /// netcat (checks). Alpine's packages (the default box), or Debian's (a `controller.image`).
-/// A mirror's download can hang with no end, and apk has no timeout of its own: each try gets five
-/// minutes, three tries in all. apt retries its own downloads.
-const CONTROLLER_PACKAGES: &str = "if command -v apk >/dev/null; then\n  for try in 1 2 3; do\n    timeout 300 apk add -q --no-cache python3 sshpass curl netcat-openbsd && break\n    [ \"$try\" = 3 ] && exit 1\n    echo \"isoloom: installing the controller's packages failed (try $try of 3), trying again\" >&2\n    sleep 10\n  done\nelse\n  export DEBIAN_FRONTEND=noninteractive\n  apt-get update -qq -o Acquire::Retries=3\n  apt-get install -y -qq -o Acquire::Retries=3 python3-venv sshpass curl netcat-openbsd >/dev/null\nfi\n";
+/// The default box's mirror (mirrors.edge.kernel.org) can crawl at tens of kB/s and stall
+/// mid-download: it gets Alpine's own CDN instead, and a mirror the image chose stays. apk has no
+/// timeout of its own: each try gets five minutes, three tries in all. apt retries its own downloads.
+const CONTROLLER_PACKAGES: &str = "if command -v apk >/dev/null; then\n  sed -i 's#://mirrors.edge.kernel.org/alpine/#://dl-cdn.alpinelinux.org/alpine/#' /etc/apk/repositories\n  for try in 1 2 3; do\n    timeout 300 apk add -q --no-cache python3 sshpass curl netcat-openbsd && break\n    [ \"$try\" = 3 ] && exit 1\n    echo \"isoloom: installing the controller's packages failed (try $try of 3), trying again\" >&2\n    sleep 10\n  done\nelse\n  export DEBIAN_FRONTEND=noninteractive\n  apt-get update -qq -o Acquire::Retries=3\n  apt-get install -y -qq -o Acquire::Retries=3 python3-venv sshpass curl netcat-openbsd >/dev/null\nfi\n";
 
 /// The controller as its providers see it (on `link`), and its main box.
 fn controller_guest<'a>(env: &'a Environment, link: &'a Link) -> (Guest<'a>, MainBox<'a>) {

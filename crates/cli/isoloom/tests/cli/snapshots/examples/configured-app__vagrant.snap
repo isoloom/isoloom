@@ -2573,6 +2573,7 @@ systemctl restart systemd-resolved
     m.vm.provision "shell", name: "controller", inline: <<~'SH'
       set -e
       if command -v apk >/dev/null; then
+        sed -i 's#://mirrors.edge.kernel.org/alpine/#://dl-cdn.alpinelinux.org/alpine/#' /etc/apk/repositories
         for try in 1 2 3; do
           timeout 300 apk add -q --no-cache python3 sshpass curl netcat-openbsd && break
           [ "$try" = 3 ] && exit 1
