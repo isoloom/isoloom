@@ -11,8 +11,10 @@
 //! Both run with the temporary folder (`TMPDIR`, and `TMP` and `TEMP` on Windows) pointed at a
 //! fresh folder of this run's, and the task fails when a test left anything in it: a test's
 //! scratch folder is a `tempfile::TempDir`, removed when the test ends, so nothing piles up in
-//! the system's temporary folder run after run. The folder is removed after the check;
-//! `ISOLOOM_KEEP_TEMP=1` keeps it, to look at what a test wrote, and prints where it is.
+//! the system's temporary folder run after run. The folder rustdoc builds the doctests in
+//! (`rustdoctest*`) is rustdoc's, not a test's: it is removed before the check, see
+//! [`remove_rustdocs`]. The folder is removed after the check; `ISOLOOM_KEEP_TEMP=1` keeps it, to
+//! look at what a test wrote, and prints where it is.
 
 use std::path::Path;
 use std::process::{Command, ExitCode};
@@ -24,6 +26,9 @@ const KEEP: &str = "ISOLOOM_KEEP_TEMP";
 
 /// The most leftover names printed; the count says how many more there are.
 const SHOWN: usize = 20;
+
+/// The start of the name of the folder rustdoc builds and runs doctests in, in the temporary folder.
+const RUSTDOC: &str = "rustdoctest";
 
 /// The arguments of `cargo xtask test`.
 #[derive(clap::Args)]
@@ -44,6 +49,7 @@ pub(crate) fn run(a: &Args) -> Res<ExitCode> {
     let temp = std::env::temp_dir().join(format!("isoloom-xtask-test-{}", std::process::id()));
     std::fs::create_dir(&temp).map_err(|e| format!("{}: {e}", temp.display()))?;
     let passed = tests(&root, a, &temp);
+    remove_rustdocs(&temp);
     let clean = clean(&temp);
     finish(&temp);
     Ok(process::exit_code(passed? && clean?))
@@ -71,6 +77,21 @@ fn tests(root: &Path, a: &Args, temp: &Path) -> Res<bool> {
 /// opens none.
 fn in_temp<'c>(cmd: &'c mut Command, temp: &Path) -> &'c mut Command {
     cmd.env("TMPDIR", temp).env("TMP", temp).env("TEMP", temp).env("DOTNET_EnableDiagnostics", "0")
+}
+
+/// Removes the folders rustdoc built the doctests in and left in `temp`. rustdoc removes each when
+/// its doctests end but ignores a failure, and on Windows the doctest program it has just run can
+/// still be held open for a moment after it exits (by the OS, or by the antivirus scanning a new
+/// program): the folder stays, and the check failed on it (`rustdoctestmrF9Bx`, a Windows job of
+/// CI run 50432744146, green when rerun). Once cargo has exited nothing holds it. One that still
+/// can't be removed stays, with a note why, and the check names it.
+fn remove_rustdocs(temp: &Path) {
+    let Ok(names) = leftovers(temp) else { return };
+    for name in names.iter().filter(|name| name.starts_with(RUSTDOC)) {
+        if let Err(e) = repo::remove(&temp.join(name)) {
+            eprintln!("note: rustdoc's {name} can't be removed: {e}");
+        }
+    }
 }
 
 /// Whether the tests left `temp` empty; the leftovers are printed when they didn't.
@@ -113,7 +134,7 @@ fn finish(temp: &Path) {
 
 #[cfg(test)]
 mod tests {
-    use super::{KEEP, SHOWN, leftovers, report};
+    use super::{KEEP, SHOWN, leftovers, remove_rustdocs, report};
 
     #[test]
     fn an_empty_folder_has_no_leftovers_and_each_file_or_folder_is_one_by_name() {
@@ -121,6 +142,17 @@ mod tests {
         assert_eq!(leftovers(dir.path()).unwrap(), Vec::<String>::new());
         std::fs::create_dir(dir.path().join("isoloom-cli-1-x")).unwrap();
         std::fs::write(dir.path().join("a-file"), "").unwrap();
+        assert_eq!(leftovers(dir.path()).unwrap(), ["a-file", "isoloom-cli-1-x"]);
+    }
+
+    #[test]
+    fn rustdocs_folders_are_removed_and_a_tests_leftovers_kept() {
+        let dir = tempfile::Builder::new().prefix("isoloom-xtask-leftovers-").tempdir().unwrap();
+        std::fs::create_dir_all(dir.path().join("rustdoctestmrF9Bx").join("rust_out")).unwrap();
+        std::fs::write(dir.path().join("rustdoctestmrF9Bx").join("rust_out").join("main.exe"), "").unwrap();
+        std::fs::create_dir(dir.path().join("isoloom-cli-1-x")).unwrap();
+        std::fs::write(dir.path().join("a-file"), "").unwrap();
+        remove_rustdocs(dir.path());
         assert_eq!(leftovers(dir.path()).unwrap(), ["a-file", "isoloom-cli-1-x"]);
     }
 
