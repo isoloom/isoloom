@@ -13,7 +13,7 @@ members = [
 exclude = ["fuzz"]
 
 [workspace.package]
-version = "5.1.1"
+version = "5.1.2"
 edition = "2024"
 rust-version = "1.89"
 repository = "https://github.com/isoloom/isoloom"
@@ -23,18 +23,18 @@ license = "Apache-2.0"
 publish = false
 
 [workspace.dependencies]
-isoloom-spec = { path = "crates/core/isoloom-spec", version = "5.1.1" }
-isoloom-catalogue = { path = "crates/core/isoloom-catalogue", version = "5.1.1" }
-isoloom-plan = { path = "crates/core/isoloom-plan", version = "5.1.1" }
-isoloom-render = { path = "crates/core/isoloom-render", version = "5.1.1" }
-isoloom-compose = { path = "crates/backends/isoloom-compose", version = "5.1.1" }
-isoloom-kubernetes = { path = "crates/backends/isoloom-kubernetes", version = "5.1.1" }
-isoloom-terraform = { path = "crates/backends/isoloom-terraform", version = "5.1.1" }
-isoloom-vagrant = { path = "crates/backends/isoloom-vagrant", version = "5.1.1" }
-isoloom-ansible = { path = "crates/backends/isoloom-ansible", version = "5.1.1" }
-isoloom-targets = { path = "crates/targets/isoloom-targets", version = "5.1.1" }
-isoloom-import = { path = "crates/tools/isoloom-import", version = "5.1.1" }
-isoloom-topology = { path = "crates/frontends/isoloom-topology", version = "5.1.1" }
+isoloom-spec = { path = "crates/core/isoloom-spec", version = "5.1.2" }
+isoloom-catalogue = { path = "crates/core/isoloom-catalogue", version = "5.1.2" }
+isoloom-plan = { path = "crates/core/isoloom-plan", version = "5.1.2" }
+isoloom-render = { path = "crates/core/isoloom-render", version = "5.1.2" }
+isoloom-compose = { path = "crates/backends/isoloom-compose", version = "5.1.2" }
+isoloom-kubernetes = { path = "crates/backends/isoloom-kubernetes", version = "5.1.2" }
+isoloom-terraform = { path = "crates/backends/isoloom-terraform", version = "5.1.2" }
+isoloom-vagrant = { path = "crates/backends/isoloom-vagrant", version = "5.1.2" }
+isoloom-ansible = { path = "crates/backends/isoloom-ansible", version = "5.1.2" }
+isoloom-targets = { path = "crates/targets/isoloom-targets", version = "5.1.2" }
+isoloom-import = { path = "crates/tools/isoloom-import", version = "5.1.2" }
+isoloom-topology = { path = "crates/frontends/isoloom-topology", version = "5.1.2" }
 xtask-quality = { path = "crates/tools/xtask-quality" }
 isoloom-test-support = { path = "crates/tools/isoloom-test-support" }
 serde = { version = "1", features = ["derive"] }
