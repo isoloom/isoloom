@@ -1182,6 +1182,7 @@ Vagrant.configure("2") do |config|
       v.cpus = 1
       v.memory = 1024
       v.linked_clone = true
+      v.ip_address_timeout = 900
       o.vm.network "private_network", bridge: HYPERV_SWITCH
     end
     m.trigger.before :"VagrantPlugins::HyperV::Action::Configure", type: :action do |t|
@@ -1891,6 +1892,7 @@ systemctl restart systemd-resolved
       v.cpus = 1
       v.memory = 1024
       v.linked_clone = true
+      v.ip_address_timeout = 900
       o.vm.network "private_network", bridge: HYPERV_SWITCH
     end
     m.trigger.before :"VagrantPlugins::HyperV::Action::Configure", type: :action do |t|
@@ -2424,6 +2426,7 @@ systemctl restart systemd-resolved
       v.cpus = 1
       v.memory = 512
       v.linked_clone = true
+      v.ip_address_timeout = 900
       # Alpine sets a hostname by restarting every interface: SSH to it drops on Hyper-V.
       o.vm.hostname = nil
       o.vm.network "private_network", bridge: HYPERV_SWITCH
