@@ -10,6 +10,16 @@ stable spec format.
 
 ## [Unreleased]
 
+## [5.1.2] — 2026-12-21
+
+### Fixed
+
+- **`cargo xtask test` no longer fails on Windows over rustdoc's own temporary folder.** rustdoc
+  builds the doctests in a `rustdoctest*` folder and removes it when they end, ignoring a failure;
+  on Windows the doctest it has just run can hold it open a moment longer, so the folder stayed and
+  the leftover check failed on it. That folder is removed once cargo has exited, before the check.
+  Only the test tooling changed: the `isoloom` binary and the generated files are as in 5.1.1.
+
 ## [5.1.1] — 2026-12-19
 
 ### Fixed
