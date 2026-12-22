@@ -10,6 +10,15 @@ stable spec format.
 
 ## [Unreleased]
 
+### Fixed
+
+- **On Hyper-V, a VM gets 15 minutes to report its address, as it does to answer.** Vagrant's
+  Hyper-V provider waits for the address first, on a limit of its own (`ip_address_timeout`, 120
+  seconds by default) that the generated Vagrantfile left alone. A sysprepped Windows box sets
+  itself up and restarts on its first boot, which can take longer: `vagrant up` failed with
+  "Hyper-V failed to determine your machine's IP address within the configured timeout" while the
+  machine was still getting ready.
+
 ## [5.1.2] — 2026-12-21
 
 ### Fixed

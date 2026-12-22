@@ -161,6 +161,9 @@ pub(crate) fn block(r: &mut Ruby, vm: &isoloom_plan::HostName, size: Size, hv: &
         r.assign("v.cpus", size.cpus);
         r.assign("v.memory", size.mem);
         r.assign("v.linked_clone", true);
+        // Vagrant waits for the address on its own there, 120 s by default, before it counts
+        // `boot_timeout`: a sysprepped Windows box sets itself up and restarts first (minutes).
+        r.assign("v.ip_address_timeout", super::BOOT_TIMEOUT);
         if hv.nested {
             super::nested::switch(r, super::provider::Provider::HyperV);
         }
