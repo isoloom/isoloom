@@ -337,6 +337,10 @@ pub(crate) fn port_groups<'a>(env: &Environment, nets: impl IntoIterator<Item = 
     nets.into_iter().filter_map(|n| env.networks.get_index_of(n)).map(|i| i + 1).collect()
 }
 
+/// How long, in seconds, a VM may take to come up: to answer Vagrant, and on Hyper-V to report its
+/// address before that.
+const BOOT_TIMEOUT: u32 = 900;
+
 /// The settings every VM shares.
 fn settings(r: &mut Ruby, env: &Environment) {
     r.call(
@@ -345,7 +349,7 @@ fn settings(r: &mut Ruby, env: &Environment) {
             .arg(Value::str("/vagrant"))
             .kw("disabled", true),
     );
-    r.assign("config.vm.boot_timeout", 900u32);
+    r.assign("config.vm.boot_timeout", BOOT_TIMEOUT);
     vagrantfile::ssh_proxy(r, "config");
     vagrantfile::libvirt_prefix(r, "config", &env.names().libvirt_prefix());
     if let Some(n) = env.instance {
