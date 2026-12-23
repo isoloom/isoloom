@@ -10,6 +10,8 @@ stable spec format.
 
 ## [Unreleased]
 
+## [5.1.3] — 2026-12-23
+
 ### Fixed
 
 - **On Hyper-V, a VM gets 15 minutes to report its address, as it does to answer.** Vagrant's
