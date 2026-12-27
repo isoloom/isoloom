@@ -126,8 +126,10 @@ Each target's files are checked by the official validators of their formats (`ca
 | `machines.*.os = alpine@3.7` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
 | `machines.*.os = alpine@3.19` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
 | `machines.*.os = alpine@3.24` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = alpine@3.25` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
 | `machines.*.os = kali@rolling` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ |
 | `machines.*.os = fedora@42` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
+| `machines.*.os = fedora@45` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
 | `machines.*.os = centos@7` | the OS alone, nothing installed | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | ✗ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
 | `machines.*.os = windows@10` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
 | `machines.*.os = windows@11` | the OS alone, nothing installed | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
@@ -697,6 +699,19 @@ Each target's files are checked by the official validators of their formats (`ca
 - `cloud-vm/linode`: cloud: machine `box`: no Linode image for `alpine-3.24` (Debian 11/12/13, Ubuntu 20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Kali)
 - `cloud-vm/oci`: cloud: machine `box`: no Oracle Cloud image for `alpine-3.24` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
 
+### `machines.*.os = alpine@3.25`
+
+- `vagrant/utm`: provider: machine `box`: `alpine-3.25` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `proxmox`: target: machine `box`: no Proxmox image for `alpine-3.25` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
+- `esxi`: target: machine `box`: no ESXi image for `alpine-3.25` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
+- `xcp-ng`: target: machine `box`: no XCP-ng image for `alpine-3.25` (Debian 12 and 13, from Debian's cloud images)
+- `cloud-vm/aws`: cloud: machine `box`: no AWS image for `alpine-3.25` (Debian 11/12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025, Kali)
+- `cloud-vm/azure`: cloud: machine `box`: no Azure image for `alpine-3.25` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2019/2022/2025)
+- `cloud-vm/gcp`: cloud: machine `box`: no Google Cloud image for `alpine-3.25` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/digitalocean`: cloud: machine `box`: no DigitalOcean image for `alpine-3.25` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/linode`: cloud: machine `box`: no Linode image for `alpine-3.25` (Debian 11/12/13, Ubuntu 20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Kali)
+- `cloud-vm/oci`: cloud: machine `box`: no Oracle Cloud image for `alpine-3.25` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
+
 ### `machines.*.os = kali@rolling`
 
 - `vagrant/utm`: provider: machine `box`: `kali` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
@@ -720,6 +735,19 @@ Each target's files are checked by the official validators of their formats (`ca
 - `cloud-vm/digitalocean`: cloud: machine `box`: no DigitalOcean image for `fedora-42` (Debian 12/13, Ubuntu 22.04/24.04)
 - `cloud-vm/linode`: cloud: machine `box`: no Linode image for `fedora-42` (Debian 11/12/13, Ubuntu 20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Kali)
 - `cloud-vm/oci`: cloud: machine `box`: no Oracle Cloud image for `fedora-42` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
+
+### `machines.*.os = fedora@45`
+
+- `vagrant/utm`: provider: machine `box`: `fedora-45` has no known UTM box (vagrant_utm boots UTM-format boxes only, `utm/*` for Debian 12 and Ubuntu 24.04); give one with `overrides.vagrant.machines.box.boxes.utm`
+- `proxmox`: target: machine `box`: no Proxmox image for `fedora-45` (Debian, Ubuntu, Rocky, AlmaLinux, CentOS 7, Kali, Windows from a template)
+- `esxi`: target: machine `box`: no ESXi image for `fedora-45` (Debian, Ubuntu, Rocky, AlmaLinux: an OVA with cloud-init and open-vm-tools; Windows: an OVA with cloudbase-init)
+- `xcp-ng`: target: machine `box`: no XCP-ng image for `fedora-45` (Debian 12 and 13, from Debian's cloud images)
+- `cloud-vm/aws`: cloud: machine `box`: no AWS image for `fedora-45` (Debian 11/12/13, Ubuntu 16.04/18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, CentOS 7, Windows Server 2016/2019/2022/2025, Kali)
+- `cloud-vm/azure`: cloud: machine `box`: no Azure image for `fedora-45` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, AlmaLinux 9, CentOS 7, Windows Server 2019/2022/2025)
+- `cloud-vm/gcp`: cloud: machine `box`: no Google Cloud image for `fedora-45` (Debian 12/13, Ubuntu 18.04/20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Windows Server 2016/2019/2022/2025)
+- `cloud-vm/digitalocean`: cloud: machine `box`: no DigitalOcean image for `fedora-45` (Debian 12/13, Ubuntu 22.04/24.04)
+- `cloud-vm/linode`: cloud: machine `box`: no Linode image for `fedora-45` (Debian 11/12/13, Ubuntu 20.04/22.04/24.04, Rocky 9, AlmaLinux 9, Kali)
+- `cloud-vm/oci`: cloud: machine `box`: no Oracle Cloud image for `fedora-45` (Ubuntu 22.04/24.04, Debian 12/13 on Ubuntu 24.04)
 
 ### `machines.*.os = centos@7`
 

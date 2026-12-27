@@ -231,6 +231,13 @@ pub const DISTROS: &[Distro] = &[
                 container: Some("alpine:3.24@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6"),
                 expects_tpm: false,
             },
+            Release {
+                version: "3.25",
+                name: "alpine-3.25",
+                codename: None,
+                container: Some("alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e"),
+                expects_tpm: false,
+            },
         ],
     },
     Distro {
@@ -251,13 +258,22 @@ pub const DISTROS: &[Distro] = &[
         kind: Kind::Linux,
         installer: Installer::Dnf,
         default: "42",
-        releases: &[Release {
-            version: "42",
-            name: "fedora-42",
-            codename: None,
-            container: Some("fedora:42@sha256:99e203b80b1c3d8f7e161ec10a68fd02b081ef83a3963553e513c82846b97814"),
-            expects_tpm: false,
-        }],
+        releases: &[
+            Release {
+                version: "42",
+                name: "fedora-42",
+                codename: None,
+                container: Some("fedora:42@sha256:99e203b80b1c3d8f7e161ec10a68fd02b081ef83a3963553e513c82846b97814"),
+                expects_tpm: false,
+            },
+            Release {
+                version: "45",
+                name: "fedora-45",
+                codename: None,
+                container: Some("fedora:45@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c"),
+                expects_tpm: false,
+            },
+        ],
     },
     Distro {
         name: "centos",

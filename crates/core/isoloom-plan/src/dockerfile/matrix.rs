@@ -205,10 +205,12 @@ const DISTROS: &[(&str, &[&str], &str)] = &[
     ("alpine", &["3.7"], "alpine@3.7"),
     ("alpine", &["3.19"], "alpine@3.19"),
     ("alpine", &["3.24", "latest"], "alpine@3.24"),
+    ("alpine", &["3.25"], "alpine@3.25"),
     ("rockylinux", &["9"], "rocky@9"),
     ("rockylinux/rockylinux", &["9"], "rocky@9"),
     ("almalinux", &["9"], "almalinux@9"),
     ("fedora", &["42"], "fedora@42"),
+    ("fedora", &["45"], "fedora@45"),
     ("centos", &["7", "centos7"], "centos@7"),
     ("kalilinux/kali-rolling", &["latest", "rolling"], "kali@rolling"),
 ];

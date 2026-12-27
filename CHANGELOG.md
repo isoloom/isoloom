@@ -26,6 +26,7 @@ stable spec format.
 
 ### Added
 
+- `alpine@3.25` and `fedora@45`, booted on Vagrant from Isoloom's own boxes (`isoloom/alpine-3.25`, `isoloom/fedora-45`, on boxes.isoloom.org), Hyper-V included; their containers are pinned like the other releases. The families' defaults stay `alpine@3.19` and `fedora@42`. An imported box or image named for them (`fedora42`, `alpine-3.25`) is read as that release.
 - **The controller installs a step's Ansible collections from GitHub when Ansible Galaxy is
   down.** Galaxy answered HTTP 503 for hours, and every VM environment's set-up failed at
   `ansible-galaxy install`. After its five tries, each collection in the step's requirements now

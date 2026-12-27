@@ -171,12 +171,14 @@ fn builtin_vagrant(os: &str) -> Option<VagrantBox> {
         // End of life (2024): for labs about older systems.
         "centos-7" => h(b("bento/centos-7", None, Some("generic/centos7")), "generic/centos7", ROBOXES),
         "fedora-42" => no_hyperv(b("bento/fedora-42", None, None)),
+        "fedora-45" => own("isoloom/fedora-45", None),
         // End of life (2019): for labs built on it (OWASP SKF's). Roboxes' box, every provider.
         "alpine-3.7" => b("generic/alpine37", None, None),
         // The box Isoloom's own controller boots (roboxes, with libvirt and Hyper-V builds).
         "alpine-3.19" => b("generic/alpine319", None, None),
         // A supported Alpine: Isoloom's own box, which its controller boots too.
         "alpine-3.24" => own("isoloom/alpine-3.24", None),
+        "alpine-3.25" => own("isoloom/alpine-3.25", None),
         // Kali: Isoloom's own box (`kali-linux-headless`); Kali's own on Parallels.
         "kali" => own("isoloom/kali", Some("kalilinux/rolling")),
         _ => return None,
@@ -264,7 +266,16 @@ mod tests {
         let pinned = |n: &str, v: &str| Some((n.to_owned(), Some(v.to_owned())));
         assert_eq!(other("ubuntu-24.04"), pinned("gusztavvargadr/ubuntu-server-2404-lts", "2607.0.0"));
         assert_eq!(other("windows-server-2019"), pinned("StefanScherer/windows_2019", "2020.02.12"));
-        for os in ["debian-12", "debian-13", "alpine-3.24", "kali", "windows-11", "windows-server-2022"] {
+        for os in [
+            "debian-12",
+            "debian-13",
+            "alpine-3.24",
+            "alpine-3.25",
+            "kali",
+            "fedora-45",
+            "windows-11",
+            "windows-server-2022",
+        ] {
             assert_eq!(builtin_vagrant(os).map(|b| b.hyperv), Some(HyperVBox::Main), "{os}");
         }
         for os in ["ubuntu-14.04", "fedora-42"] {
