@@ -104,12 +104,12 @@ fn the_controller_is_small_by_default_and_sized_by_the_spec() -> Outcome {
     let ctl = define(&vf, "isoloom-controller");
     assert_eq!(
         ctl.statements("m.vm.box = "),
-        ["m.vm.box = RbConfig::CONFIG[\"host_cpu\"] =~ /arm|aarch64/ ? \"bento/debian-12\" : \"generic/alpine319\""]
+        ["m.vm.box = RbConfig::CONFIG[\"host_cpu\"] =~ /arm|aarch64/ ? \"isoloom/debian-12\" : \"isoloom/alpine-3.24\""]
     );
     let libvirt = ctl.block("m.vm.provider \"libvirt\"");
     assert_eq!(
         libvirt.statements("o.vm.box = "),
-        ["o.vm.box = \"generic/alpine319\""],
+        ["o.vm.box = \"isoloom/alpine-3.24\""],
         "libvirt has Alpine on both architectures"
     );
     assert!(count(ctl, "v.memory = 768") > 0, "{ctl:?}");

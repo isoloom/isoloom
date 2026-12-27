@@ -76,6 +76,7 @@ const CONVERGE: &[&str] = &[
     "setup",
     "no internet",
     "ready",
+    "package lists",
     "checks script",
     "checks",
     "router",

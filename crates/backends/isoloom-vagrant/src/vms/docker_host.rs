@@ -256,7 +256,11 @@ machines:
     fn one_debian_vm_sized_for_the_containers_runs_the_compose_file() {
         let v = vagrantfile(SPEC);
         assert!(v.contains("config.vm.define \"docker-host\" do |m|"), "{v}");
-        assert!(v.contains("m.vm.box = \"bento/debian-12\""), "{v}");
+        assert!(v.contains("m.vm.box = \"isoloom/debian-12\""), "{v}");
+        assert!(
+            v.contains("m.vm.box_url = \"https://boxes.isoloom.org/isoloom/debian-12/metadata.json\""),
+            "{v}"
+        );
         // On none of the environment's networks: they are Docker's.
         assert!(!v.contains("m.vm.network \"private_network\""), "{v}");
         // Two containers: 2 CPUs, Docker's gigabyte and theirs (at least 2 GB).

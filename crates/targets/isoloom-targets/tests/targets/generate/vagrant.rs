@@ -191,17 +191,10 @@ fn vagrant_runs_on_hyperv_with_a_switch_per_network_and_addresses_set_in_the_gue
     assert_eq!(v.matches("HYPERV_SWITCH = ENV.fetch(\"ISOLOOM_HYPERV_SWITCH\", \"Default Switch\")").count(), 1);
     let vf = isoloom_test_support::ruby_blocks(&v);
     let web_vm = define(&vf, "web");
-    // bento has no Hyper-V build: the roboxes box, pinned; the VM named after the environment.
+    // Isoloom's own Debian box has a Hyper-V build: no box of its own there; the VM named after
+    // the environment.
     let hyperv = provider(web_vm, "hyperv");
-    assert_eq!(
-        hyperv.statements[..3],
-        [
-            "o.vm.box = \"generic/debian12\"",
-            "o.vm.box_version = \"4.3.12\"",
-            "v.vmname = \"segmented-#{ISOLOOM_KEY}-web\""
-        ],
-        "{hyperv:?}"
-    );
+    assert_eq!(hyperv.statements[..1], ["v.vmname = \"segmented-#{ISOLOOM_KEY}-web\""], "{hyperv:?}");
     assert!(
         hyperv
             .statements
@@ -255,9 +248,10 @@ fn vagrant_on_hyperv_takes_windows_and_privileged_machines() -> Outcome {
     let web01 = define(&win, "web01");
     let hyperv = provider(web01, "hyperv");
     assert_eq!(
-        hyperv.statements[..3],
+        hyperv.statements[..4],
         [
             "o.vm.box = \"StefanScherer/windows_2019\"",
+            "o.vm.box_url = nil",
             "o.vm.box_version = \">= 0\"",
             "v.vmname = \"windows-hello-#{ISOLOOM_KEY}-web01\""
         ],
@@ -299,7 +293,7 @@ fn vagrant_on_hyperv_takes_windows_and_privileged_machines() -> Outcome {
 
 #[test]
 fn an_os_without_a_hyperv_box_is_refused_on_hyperv_until_the_spec_gives_one() -> Outcome {
-    let yaml = "version: 1\nname: t\nnetworks:\n  lab: { cidr: 10.9.0.0/24 }\nmachines:\n  box:\n    os: debian@13\n    networks: { lab: 10 }\n    app: { steps: [{ run: setup.sh }] }\n";
+    let yaml = "version: 1\nname: t\nnetworks:\n  lab: { cidr: 10.9.0.0/24 }\nmachines:\n  box:\n    os: fedora@42\n    networks: { lab: 10 }\n    app: { steps: [{ run: setup.sh }] }\n";
     let spec = lab(yaml)?;
     // Still generated for every other provider; the Hyper-V block says what is missing.
     let v = generated(&spec, Target::Vagrant, ".isoloom/vagrant/Vagrantfile")?;
@@ -315,14 +309,14 @@ fn an_os_without_a_hyperv_box_is_refused_on_hyperv_until_the_spec_gives_one() ->
     assert!(why.contains("machine `box`") && why.contains("boxes.hyperv"), "{why}");
     // The spec's own box: its latest version with a Hyper-V build.
     let own = lab(&format!(
-        "{yaml}overrides: {{ vagrant: {{ machines: {{ box: {{ boxes: {{ hyperv: my/debian13 }} }} }} }} }}\n"
+        "{yaml}overrides: {{ vagrant: {{ machines: {{ box: {{ boxes: {{ hyperv: my/fedora42 }} }} }} }} }}\n"
     ))?;
     assert_eq!(isoloom_targets::refusal_on(&own, Target::Vagrant, Some("hyperv")).unwrap(), None);
     let given = vagrantfile(&own)?;
     let given_hyperv = provider(define(&given, "box"), "hyperv");
     assert_eq!(
-        given_hyperv.statements[..2],
-        ["o.vm.box = \"my/debian13\"", "o.vm.box_version = \">= 0\""],
+        given_hyperv.statements[..3],
+        ["o.vm.box = \"my/fedora42\"", "o.vm.box_url = nil", "o.vm.box_version = \">= 0\""],
         "{given_hyperv:?}"
     );
     Ok(())

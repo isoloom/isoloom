@@ -66,8 +66,8 @@ fn play(step: &Provision, limit: &str) -> String {
     let in_project = |p: &str| quote(&format!("{PROJECT_DIR}/{p}"));
     let extra: String = step.inventory.iter().map(|i| format!(" -i {}", in_project(i))).collect::<Vec<_>>().concat();
     let requirements = match &step.requirements {
-        Some(r) => format!("retry_download ansible-galaxy install -r {}\n", in_project(r)),
-        None => "[ ! -f requirements.yml ] || retry_download ansible-galaxy install -r requirements.yml\n".into(),
+        Some(r) => format!("install_requirements {}\n", in_project(r)),
+        None => "[ ! -f requirements.yml ] || install_requirements requirements.yml\n".into(),
     };
     format!(
         "cd {}\n{requirements}run_play ansible-playbook -i {CONTROLLER_INVENTORY}{extra}{}{limit} {}\n",
@@ -123,6 +123,15 @@ const TRANSIENT: &[&str] = &[
 /// The script's shell helpers (POSIX sh, safe under `set -e`):
 /// - `retry_download`: role downloads (Galaxy, from GitHub) fail now and then on the network;
 ///   tried 5 times, with a growing pause (`ISOLOOM_RETRY_PAUSE` seconds, 15 by default).
+/// - `install_requirements <file>`: a step's roles and collections from Ansible Galaxy
+///   (`retry_download ansible-galaxy install`); when Galaxy still fails (it goes down: HTTP 503
+///   for hours), `galaxy_from_github` instead.
+/// - `galaxy_from_github <file>`: the file's roles (`ansible-galaxy role install`: a role from a
+///   Git URL needs no Galaxy) and its collections from their own GitHub repositories, as Galaxy
+///   would have them: `ansible-collections/<namespace>.<name>` at the tag of the version pinned
+///   (else of its latest release; its default branch when it has none), built with `ansible-galaxy collection build` and installed
+///   without dependencies (each one the plays use is in the file). The file is read by Ansible's
+///   own Python, which has `PyYAML`.
 /// - `play_hosts <log>`: the hosts of a run's PLAY RECAP that failed, one line each, sorted:
 ///   `unreachable <host>`; `cut <host>` when every task that failed there was cut by the
 ///   connection (its `fatal:` line matches [`TRANSIENT`]); `real <host>` otherwise. A failure
@@ -148,6 +157,49 @@ const HELPER_FUNCTIONS: &str = r#"retry_download() {
     sleep $((_isoloom_n * _isoloom_pause))
     _isoloom_n=$((_isoloom_n + 1))
   done
+}
+install_requirements() {
+  retry_download ansible-galaxy install -r "$1" && return 0
+  echo "isoloom: Ansible Galaxy failed: installing $1 from GitHub instead"
+  galaxy_from_github "$1"
+}
+_isoloom_fetch() {
+  curl -fsSL --retry 2 "$1" | tar -xz -C "$2"
+}
+galaxy_from_github() {
+  _isoloom_list=$(mktemp)
+  "$(dirname "$(command -v ansible-galaxy)")/python3" -c '
+import sys, yaml
+doc = yaml.safe_load(open(sys.argv[1])) or {}
+if isinstance(doc, list):
+    doc = {"roles": doc}
+if doc.get("roles"):
+    print("roles")
+for c in doc.get("collections") or []:
+    c = {"name": c} if isinstance(c, str) else c
+    v = str(c.get("version") or "")
+    print("collection", c["name"], v if v[:1].isdigit() else "")
+' "$1" > "$_isoloom_list" || return 1
+  while read -r _isoloom_what _isoloom_name _isoloom_version; do
+    if [ "$_isoloom_what" = roles ]; then
+      retry_download ansible-galaxy role install -r "$1" || return 1
+      continue
+    fi
+    _isoloom_repo="https://github.com/ansible-collections/$_isoloom_name"
+    if [ -z "$_isoloom_version" ]; then
+      _isoloom_latest=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$_isoloom_repo/releases/latest") || _isoloom_latest=
+      case "$_isoloom_latest" in */releases/tag/*) _isoloom_version=${_isoloom_latest##*/} ;; esac
+    fi
+    _isoloom_src=$(mktemp -d)
+    _isoloom_ref=HEAD
+    [ -z "$_isoloom_version" ] || _isoloom_ref="refs/tags/$_isoloom_version"
+    echo "isoloom: $_isoloom_name ${_isoloom_version:-(default branch)} from github.com/ansible-collections/$_isoloom_name"
+    retry_download _isoloom_fetch "$_isoloom_repo/archive/$_isoloom_ref.tar.gz" "$_isoloom_src" || return 1
+    ansible-galaxy collection build "$_isoloom_src"/* --output-path "$_isoloom_src" >/dev/null || return 1
+    ansible-galaxy collection install --no-deps "$_isoloom_src"/*.tar.gz || return 1
+    rm -rf "$_isoloom_src"
+  done < "$_isoloom_list"
+  rm -f "$_isoloom_list"
 }
 play_hosts() {
   awk -v transient="$_isoloom_transient" '

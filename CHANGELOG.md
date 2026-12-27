@@ -10,6 +10,42 @@ stable spec format.
 
 ## [Unreleased]
 
+### Changed
+
+- **Debian 12 and 13, Alpine 3.24, Kali and Isoloom's own VMs boot Isoloom's own boxes.**
+  Vagrant Cloud (HCP Vagrant), which served every built-in box, stops serving boxes on
+  31 December 2026, after which a box not already on the computer can't be fetched. These OSes
+  now boot `isoloom/<os>`, built from each distribution's signed installation media
+  ([isoloom-boxes](https://github.com/isoloom/isoloom-boxes)) and read from Isoloom's registry,
+  `https://boxes.isoloom.org` (`box_url`), with one build for VirtualBox, libvirt, VMware and
+  Hyper-V. So do the router, the `shell` tool, the containers' host and the controller, now
+  `isoloom/alpine-3.24` instead of `generic/alpine319`; libvirt and Hyper-V no longer swap in
+  the roboxes `generic/debian12`. A provider that boots a box of its own (QEMU, UTM, Parallels,
+  the other OSes' libvirt and Hyper-V boxes) still reads it from Vagrant Cloud. The other OSes
+  and the Windows boxes are unchanged.
+
+### Added
+
+- **The controller installs a step's Ansible collections from GitHub when Ansible Galaxy is
+  down.** Galaxy answered HTTP 503 for hours, and every VM environment's set-up failed at
+  `ansible-galaxy install`. After its five tries, each collection in the step's requirements now
+  comes from its own repository, `github.com/ansible-collections/<namespace>.<name>`: the tag of
+  the version pinned, else of its latest release, built and installed as Galaxy would have it.
+  Roles from a Git URL are installed as before; a role only Galaxy has still needs it.
+- **A Debian VM whose box has no package lists gets them before its set-up.** Isoloom's own
+  boxes are cleaned before they are packed, as a container image is, so a playbook installing a
+  package without `update_cache` found nothing ("No package matching 'jq' is available"). Each
+  Debian-family VM runs `apt-get update` once when it has no list; one that can't reach its
+  mirrors says so and goes on.
+
+### Fixed
+
+- **On libvirt, two VMs fetching the same box no longer stop the VMs that start after them.** A
+  missing box is fetched inside a VM's `vagrant up`; when two VMs fetch it at once, the second
+  one's fetch fails ("already exists") and Vagrant goes on with the first one's box, but the start
+  order took that inner failure for the VM's own, and the VMs waiting for it (the controller)
+  weren't started. Only the VM's own `up` counts now.
+
 ## [5.1.3] — 2026-12-23
 
 ### Fixed

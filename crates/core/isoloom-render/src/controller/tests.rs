@@ -327,7 +327,7 @@ fn the_script_runs_each_playbook_through_run_play_with_retry_files_on() {
     );
     assert_eq!(
         plays,
-        "cd '/opt/isoloom/ansible'\n[ ! -f requirements.yml ] || retry_download ansible-galaxy install -r requirements.yml\nrun_play ansible-playbook -i /etc/isoloom/inventory.ini -e '{\"greeting\":\"hi there\"}' --limit 'web' 'site.yml'\n"
+        "cd '/opt/isoloom/ansible'\n[ ! -f requirements.yml ] || install_requirements requirements.yml\nrun_play ansible-playbook -i /etc/isoloom/inventory.ini -e '{\"greeting\":\"hi there\"}' --limit 'web' 'site.yml'\n"
     );
 }
 
@@ -340,7 +340,7 @@ fn every_machine_its_roles_and_its_inventories_unless_limited() {
     let spec = isoloom_plan::Lab::new(source).spec();
     let s = provision_script(&spec, &[]);
     assert!(
-        s.ends_with("cd '/opt/isoloom/.'\nretry_download ansible-galaxy install -r '/opt/isoloom/roles/requirements.yml'\nrun_play ansible-playbook -i /etc/isoloom/inventory.ini -i '/opt/isoloom/extra.ini' -i '/opt/isoloom/more.ini' 'site.yml'\n"),
+        s.ends_with("cd '/opt/isoloom/.'\ninstall_requirements '/opt/isoloom/roles/requirements.yml'\nrun_play ansible-playbook -i /etc/isoloom/inventory.ini -i '/opt/isoloom/extra.ini' -i '/opt/isoloom/more.ini' 'site.yml'\n"),
         "{s}"
     );
     assert!(
@@ -348,5 +348,72 @@ fn every_machine_its_roles_and_its_inventories_unless_limited() {
             "\nrun_play ansible-playbook -i /etc/isoloom/inventory.ini -i '/opt/isoloom/extra.ini' -i '/opt/isoloom/more.ini' --limit 'a,b' 'site.yml'\n"
         ),
         "limited to the machines given"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn galaxy_down_the_collections_come_from_their_github_tags() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    let (bin, repo, log) = (dir.path().join("bin"), dir.path().join("fixture/repo-1"), dir.path().join("log"));
+    std::fs::create_dir_all(&bin).unwrap();
+    std::fs::create_dir_all(&repo).unwrap();
+    std::fs::write(repo.join("galaxy.yml"), "namespace: ansible\n").unwrap();
+    let stub = |name: &str, body: &str| {
+        let p = bin.join(name);
+        std::fs::write(&p, format!("#!/bin/sh\n{body}\n")).unwrap();
+        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+    };
+    // Galaxy is down: `install` fails; a collection builds into the folder it is given.
+    stub(
+        "ansible-galaxy",
+        r#"echo "ansible-galaxy $*" >> "$LOG"
+case "$1 $2" in
+  "install -r") exit 1 ;;
+  "collection build") touch "$5/built.tar.gz" ;;
+esac
+exit 0"#,
+    );
+    // Ansible's Python reads the requirements: one collection pinned, one not (its latest
+    // release then), one not, of a repository without releases (its default branch).
+    stub(
+        "python3",
+        "printf 'collection ansible.windows 2.5.0\\ncollection ansible.posix \\ncollection my.own \\n'",
+    );
+    stub(
+        "curl",
+        r#"echo "curl $*" >> "$LOG"
+case "$*" in
+  *ansible.posix/releases/latest*) echo https://github.com/ansible-collections/ansible.posix/releases/tag/2.2.2 ;;
+  *releases/latest*) echo https://github.com/ansible-collections/my.own/releases ;;
+  *) tar -czf - -C "$FIXTURE" . ;;
+esac"#,
+    );
+    let script = format!("set -e\n{}install_requirements requirements.yml\n", helpers());
+    let out = std::process::Command::new("sh")
+        .arg("-c")
+        .arg(&script)
+        .env("PATH", format!("{}:{}", bin.display(), std::env::var("PATH").unwrap_or_default()))
+        .env("ISOLOOM_RETRY_PAUSE", "0")
+        .env("LOG", &log)
+        .env("FIXTURE", dir.path().join("fixture"))
+        .output()
+        .unwrap();
+    let said = String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(0), "{said}");
+    let log = std::fs::read_to_string(&log).unwrap();
+    assert_eq!(log.matches("ansible-galaxy install -r requirements.yml").count(), 5, "{log}");
+    for wanted in [
+        "curl -fsSL --retry 2 https://github.com/ansible-collections/ansible.windows/archive/refs/tags/2.5.0.tar.gz",
+        "curl -fsSL --retry 2 https://github.com/ansible-collections/ansible.posix/archive/refs/tags/2.2.2.tar.gz",
+        "curl -fsSL --retry 2 https://github.com/ansible-collections/my.own/archive/HEAD.tar.gz",
+    ] {
+        assert!(log.contains(wanted), "{wanted}\n{log}");
+    }
+    assert_eq!(log.matches("ansible-galaxy collection install --no-deps").count(), 3, "{log}");
+    assert!(
+        said.contains("Ansible Galaxy failed: installing requirements.yml from GitHub instead"),
+        "{said}"
     );
 }

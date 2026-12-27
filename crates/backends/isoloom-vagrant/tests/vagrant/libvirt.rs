@@ -3,18 +3,32 @@
 
 use crate::testing::{Outcome, field, keywords, libvirt_networks, vagrantfile};
 
-/// Vagrant 2.4 picks one build of a multi-architecture box by `box_architecture` (an older one
-/// takes any: a ppc64le Debian on an amd64 host). libvirt's roboxes boxes are such boxes: a
-/// machine's gets its own architecture, Isoloom's own VMs the host's.
+// Isoloom's own boxes (`isoloom/*`) carry a libvirt build for each architecture: libvirt boots
+// the main box, read from Isoloom's registry, with no box of its own (whose metadata would be
+// looked up on Vagrant Cloud, which stops serving boxes). The controller boots its Alpine there
+// on an arm64 host too (elsewhere Debian's), read from the registry as well.
 #[test]
-fn libvirts_own_boxes_are_pinned_to_an_architecture() -> Outcome {
+fn libvirt_boots_isoloom_s_own_boxes_as_they_are() -> Outcome {
     let file = vagrantfile("ansible-pair")?;
     let r = isoloom_test_support::ruby_blocks(&file);
-    for (vm, arch) in [("web", "\"amd64\""), ("cache", "\"amd64\""), ("isoloom-controller", ":auto")] {
+    for vm in ["web", "cache", "isoloom-controller"] {
         let define = r.block(&format!("config.vm.define \"{vm}\""));
-        let libvirt = define.block("m.vm.provider \"libvirt\" do |v, o|");
-        assert_eq!(libvirt.statements("o.vm.box_architecture"), [format!("o.vm.box_architecture = {arch}")], "{vm}");
+        assert!(define.statements("m.vm.box_url")[0].contains("https://boxes.isoloom.org/isoloom/"), "{vm}");
     }
+    for vm in ["web", "cache"] {
+        let libvirt = r.block(&format!("config.vm.define \"{vm}\"")).block("m.vm.provider \"libvirt\" do |v|");
+        assert!(libvirt.statements("o.vm.box").is_empty(), "{vm}");
+    }
+    let controller = r.block("config.vm.define \"isoloom-controller\"").block("m.vm.provider \"libvirt\" do |v, o|");
+    assert_eq!(
+        controller.statements("o.vm.box"),
+        [
+            "o.vm.box = \"isoloom/alpine-3.24\"",
+            "o.vm.box_url = \"https://boxes.isoloom.org/isoloom/alpine-3.24/metadata.json\"",
+            "o.vm.box_version = \">= 0\"",
+            "o.vm.box_architecture = :auto"
+        ]
+    );
     Ok(())
 }
 

@@ -120,6 +120,38 @@ module IsoloomBoot
       @changed.broadcast
     end
   end
+
+  @running = {}
+
+  # Runs `machine`'s `up` (the block): first waits for the machines it starts after when machines
+  # come up `at_once`, then records how it ended, even when it failed. An `up` run inside it, on
+  # its thread, runs as it is: Vagrant fetches a missing box through an action of its own that
+  # passes here too, and when two machines fetch the same box at once, the second one's fails
+  # ("already exists") and Vagrant goes on with the box the first one added. Only the outermost
+  # `up` says whether the machine came up.
+  def self.up(machine, at_once, ui = nil)
+    nested = @lock.synchronize do
+      next true if @running[machine]
+      @running[machine] = true
+      false
+    end
+    return yield if nested
+    ok = false
+    begin
+      others = at_once ? waited(machine) : []
+      unless others.empty?
+        ui&.info("Waiting for #{others.join(", ")} to be up first")
+        wait(machine, others)
+        ui&.info("#{others.join(", ")} up: starting")
+      end
+      result = yield
+      ok = true
+      result
+    ensure
+      @lock.synchronize { @running.delete(machine) }
+      ended(machine, ok)
+    end
+  end
 end
 
 ENV["VAGRANT_NO_PARALLEL"] = "1" unless IsoloomBoot.provider == "libvirt"
@@ -134,22 +166,7 @@ if defined?(Vagrant) && Vagrant.respond_to?(:plugin)
       end
 
       def call(env)
-        machine = env[:machine].name.to_s
-        ok = false
-        begin
-          unless ENV["VAGRANT_NO_PARALLEL"]
-            others = IsoloomBoot.waited(machine)
-            unless others.empty?
-              env[:ui].info("Waiting for #{others.join(", ")} to be up first")
-              IsoloomBoot.wait(machine, others)
-              env[:ui].info("#{others.join(", ")} up: starting")
-            end
-          end
-          @app.call(env)
-          ok = true
-        ensure
-          IsoloomBoot.ended(machine, ok)
-        end
+        IsoloomBoot.up(env[:machine].name.to_s, !ENV["VAGRANT_NO_PARALLEL"], env[:ui]) { @app.call(env) }
       end
     end
 
@@ -1069,7 +1086,8 @@ Vagrant.configure("2") do |config|
   end
 
   config.vm.define "database" do |m|
-    m.vm.box = "bento/debian-12"
+    m.vm.box = "isoloom/debian-12"
+    m.vm.box_url = "https://boxes.isoloom.org/isoloom/debian-12/metadata.json"
     m.vm.hostname = "database"
     m.vm.network "private_network", ip: "10.20.0.32", netmask: "255.255.255.0", virtualbox__intnet: "isoloom-invoice-portal-api-#{ISOLOOM_KEY}-lab", libvirt__network_name: "isoloom-invoice-portal-api-#{ISOLOOM_KEY}-lab", vmware_fusion__auto_config: false, vmware_workstation__auto_config: false, libvirt__forward_mode: "veryisolated", libvirt__dhcp_enabled: false
     m.vm.provider "virtualbox" do |v, o|
@@ -1127,6 +1145,9 @@ Vagrant.configure("2") do |config|
       end
     end
     m.vm.provider "parallels" do |v, o|
+      o.vm.box = "bento/debian-12"
+      o.vm.box_version = ">= 0"
+      o.vm.box_url = nil
       v.name = "invoice-portal-api-#{ISOLOOM_KEY} - database"
       v.linked_clone = true
       v.cpus = 1
@@ -1134,6 +1155,7 @@ Vagrant.configure("2") do |config|
     end
     m.vm.provider "qemu" do |v, o|
       o.vm.box = "cloud-image/debian-12"
+      o.vm.box_url = nil
       o.vm.box_version = ">= 0"
       o.vm.box_architecture = "amd64"
       v.arch = "x86_64"
@@ -1168,10 +1190,7 @@ Vagrant.configure("2") do |config|
       v.guest_numvcpus = 1
       v.guest_memsize = 1024
     end
-    m.vm.provider "libvirt" do |v, o|
-      o.vm.box = "generic/debian12"
-      o.vm.box_version = ">= 0"
-      o.vm.box_architecture = "amd64"
+    m.vm.provider "libvirt" do |v|
       v.cpus = 1
       v.memory = 1024
       v.machine_arch = "x86_64"
@@ -1181,8 +1200,6 @@ Vagrant.configure("2") do |config|
       v.channel type: "unix", target_name: "org.qemu.guest_agent.0", target_type: "virtio"
     end
     m.vm.provider "hyperv" do |v, o|
-      o.vm.box = "generic/debian12"
-      o.vm.box_version = "4.3.12"
       v.vmname = "invoice-portal-api-#{ISOLOOM_KEY}-database"
       v.cpus = 1
       v.memory = 1024
@@ -1261,6 +1278,7 @@ Vagrant.configure("2") do |config|
     end
     m.vm.provider "utm" do |v, o|
       o.vm.box = "utm/bookworm"
+      o.vm.box_url = nil
       o.vm.box_version = ">= 0"
       o.vm.box_architecture = :auto
       v.name = "invoice-portal-api-#{ISOLOOM_KEY} - database"
@@ -1359,6 +1377,12 @@ mkdir -p /etc/systemd/resolved.conf.d
 printf '[Resolve]\\nDNSSEC=no\\n' >/etc/systemd/resolved.conf.d/90-isoloom-dnssec.conf
 systemctl restart systemd-resolved
 "
+    m.vm.provision "package lists", type: "shell", inline: "set -u
+command -v apt-get >/dev/null || exit 0
+ls /var/lib/apt/lists/ 2>/dev/null | grep -q '_Packages' && exit 0
+apt-get update -qq -o Acquire::Retries=3 || echo 'isoloom: the package lists could not be downloaded; apt has no package list' >&2
+exit 0
+"
     m.vm.provision "isoloom_project", name: "project"
     m.vm.provision "shell", name: "hosts", inline: "printf '%s\\n' '10.20.0.32 database' '10.20.0.31 web' | while IFS= read -r l; do grep -qxF \"$l\" /etc/hosts || printf '%s\\n' \"$l\" >> /etc/hosts; done"
     m.vm.provision "shell", name: "volumes", inline: "mkdir -p '/var/lib/ctf'"
@@ -1437,7 +1461,8 @@ systemctl restart systemd-resolved
   end
 
   config.vm.define "web" do |m|
-    m.vm.box = "bento/debian-12"
+    m.vm.box = "isoloom/debian-12"
+    m.vm.box_url = "https://boxes.isoloom.org/isoloom/debian-12/metadata.json"
     m.vm.hostname = "web"
     m.vm.network "private_network", ip: "10.20.0.31", netmask: "255.255.255.0", virtualbox__intnet: "isoloom-invoice-portal-api-#{ISOLOOM_KEY}-lab", libvirt__network_name: "isoloom-invoice-portal-api-#{ISOLOOM_KEY}-lab", vmware_fusion__auto_config: false, vmware_workstation__auto_config: false, libvirt__forward_mode: "veryisolated", libvirt__dhcp_enabled: false
     m.vm.network "forwarded_port", guest: 80, host: ISOLOOM_HOSTPORTS.fetch("web/portal", 8080), host_ip: "127.0.0.1"
@@ -1496,6 +1521,9 @@ systemctl restart systemd-resolved
       end
     end
     m.vm.provider "parallels" do |v, o|
+      o.vm.box = "bento/debian-12"
+      o.vm.box_version = ">= 0"
+      o.vm.box_url = nil
       v.name = "invoice-portal-api-#{ISOLOOM_KEY} - web"
       v.linked_clone = true
       v.cpus = 1
@@ -1503,6 +1531,7 @@ systemctl restart systemd-resolved
     end
     m.vm.provider "qemu" do |v, o|
       o.vm.box = "cloud-image/debian-12"
+      o.vm.box_url = nil
       o.vm.box_version = ">= 0"
       o.vm.box_architecture = "amd64"
       v.arch = "x86_64"
@@ -1537,10 +1566,7 @@ systemctl restart systemd-resolved
       v.guest_numvcpus = 1
       v.guest_memsize = 1024
     end
-    m.vm.provider "libvirt" do |v, o|
-      o.vm.box = "generic/debian12"
-      o.vm.box_version = ">= 0"
-      o.vm.box_architecture = "amd64"
+    m.vm.provider "libvirt" do |v|
       v.cpus = 1
       v.memory = 1024
       v.machine_arch = "x86_64"
@@ -1550,8 +1576,6 @@ systemctl restart systemd-resolved
       v.channel type: "unix", target_name: "org.qemu.guest_agent.0", target_type: "virtio"
     end
     m.vm.provider "hyperv" do |v, o|
-      o.vm.box = "generic/debian12"
-      o.vm.box_version = "4.3.12"
       v.vmname = "invoice-portal-api-#{ISOLOOM_KEY}-web"
       v.cpus = 1
       v.memory = 1024
@@ -1631,6 +1655,7 @@ systemctl restart systemd-resolved
     end
     m.vm.provider "utm" do |v, o|
       o.vm.box = "utm/bookworm"
+      o.vm.box_url = nil
       o.vm.box_version = ">= 0"
       o.vm.box_architecture = :auto
       v.name = "invoice-portal-api-#{ISOLOOM_KEY} - web"
@@ -1729,6 +1754,12 @@ mkdir -p /etc/systemd/resolved.conf.d
 printf '[Resolve]\\nDNSSEC=no\\n' >/etc/systemd/resolved.conf.d/90-isoloom-dnssec.conf
 systemctl restart systemd-resolved
 "
+    m.vm.provision "package lists", type: "shell", inline: "set -u
+command -v apt-get >/dev/null || exit 0
+ls /var/lib/apt/lists/ 2>/dev/null | grep -q '_Packages' && exit 0
+apt-get update -qq -o Acquire::Retries=3 || echo 'isoloom: the package lists could not be downloaded; apt has no package list' >&2
+exit 0
+"
     m.vm.provision "isoloom_project", name: "project"
     m.vm.provision "shell", name: "hosts", inline: "printf '%s\\n' '10.20.0.32 database' '10.20.0.31 web' | while IFS= read -r l; do grep -qxF \"$l\" /etc/hosts || printf '%s\\n' \"$l\" >> /etc/hosts; done"
     m.vm.provision "shell", name: "wait for database", inline: "i=0; until (bash -c '</dev/tcp/database/3207' 2>/dev/null || nc -z -w 2 database 3207 2>/dev/null); do i=$((i+2)); if [ $i -ge 900 ]; then echo \"database didn't answer within 900s\" >&2; exit 1; fi; sleep 2; done; echo \"database answers\""
@@ -1748,7 +1779,8 @@ systemctl restart systemd-resolved
   end
 
   config.vm.define "isoloom-controller" do |m|
-    m.vm.box = RbConfig::CONFIG["host_cpu"] =~ /arm|aarch64/ ? "bento/debian-12" : "generic/alpine319"
+    m.vm.box = RbConfig::CONFIG["host_cpu"] =~ /arm|aarch64/ ? "isoloom/debian-12" : "isoloom/alpine-3.24"
+    m.vm.box_url = RbConfig::CONFIG["host_cpu"] =~ /arm|aarch64/ ? "https://boxes.isoloom.org/isoloom/debian-12/metadata.json" : "https://boxes.isoloom.org/isoloom/alpine-3.24/metadata.json"
     m.vm.hostname = "isoloom-controller"
     m.vm.network "private_network", ip: "10.20.0.253", netmask: "255.255.255.0", virtualbox__intnet: "isoloom-invoice-portal-api-#{ISOLOOM_KEY}-lab", libvirt__network_name: "isoloom-invoice-portal-api-#{ISOLOOM_KEY}-lab", vmware_fusion__auto_config: false, vmware_workstation__auto_config: false, libvirt__forward_mode: "veryisolated", libvirt__dhcp_enabled: false
     m.vm.provider "virtualbox" do |v, o|
@@ -1799,6 +1831,9 @@ systemctl restart systemd-resolved
       end
     end
     m.vm.provider "parallels" do |v, o|
+      o.vm.box = "bento/debian-12"
+      o.vm.box_version = ">= 0"
+      o.vm.box_url = nil
       v.name = "invoice-portal-api-#{ISOLOOM_KEY} - isoloom-controller"
       v.linked_clone = true
       v.cpus = 1
@@ -1806,6 +1841,7 @@ systemctl restart systemd-resolved
     end
     m.vm.provider "qemu" do |v, o|
       o.vm.box = "cloud-image/debian-12"
+      o.vm.box_url = nil
       o.vm.box_version = ">= 0"
       v.smp = "cpus=1"
       v.memory = "512M"
@@ -1822,7 +1858,8 @@ systemctl restart systemd-resolved
       t.ruby { |env, machine| IsoloomQemu.release("lab", QEMU_HUBS["lab"].keys, env, machine.name) }
     end
     m.vm.provider "vmware_esxi" do |v, o|
-      o.vm.box = "bento/debian-12"
+      o.vm.box = "isoloom/debian-12"
+      o.vm.box_url = "https://boxes.isoloom.org/isoloom/debian-12/metadata.json"
       v.esxi_hostname = ENV.fetch("ESXI_HOSTNAME", "")
       v.esxi_hostport = ENV.fetch("ESXI_HOSTPORT", "22").to_i
       v.esxi_username = ENV.fetch("ESXI_USERNAME", "root")
@@ -1834,7 +1871,8 @@ systemctl restart systemd-resolved
       v.guest_memsize = 512
     end
     m.vm.provider "libvirt" do |v, o|
-      o.vm.box = "generic/alpine319"
+      o.vm.box = "isoloom/alpine-3.24"
+      o.vm.box_url = "https://boxes.isoloom.org/isoloom/alpine-3.24/metadata.json"
       o.vm.box_version = ">= 0"
       o.vm.box_architecture = :auto
       v.cpus = 1
@@ -1921,6 +1959,7 @@ systemctl restart systemd-resolved
     end
     m.vm.provider "utm" do |v, o|
       o.vm.box = "utm/bookworm"
+      o.vm.box_url = nil
       o.vm.box_version = ">= 0"
       o.vm.box_architecture = :auto
       v.name = "invoice-portal-api-#{ISOLOOM_KEY} - isoloom-controller"

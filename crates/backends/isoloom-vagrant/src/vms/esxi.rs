@@ -15,6 +15,7 @@ pub(super) fn block(r: &mut Ruby, g: &Guest) {
 fn settings(r: &mut Ruby, g: &Guest) {
     if let Some(b) = g.esxi_box {
         r.assign("o.vm.box", Value::str(b));
+        crate::boxes::override_url(r, "o", b);
     }
     let nets = Value::array(g.port_groups.iter().map(|&i| Value::raw(i.to_string())));
     vagrantfile::esxi_host(r);

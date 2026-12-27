@@ -7,6 +7,8 @@ mod choice;
 use isoloom_plan::Vm;
 use isoloom_spec::images::is_windows;
 
+use crate::ruby::Value;
+
 pub(crate) use choice::{ARM_HOST, MainBox};
 
 /// A Vagrant box: its name, a pinned version when known-good, and the libvirt, QEMU, Hyper-V and
@@ -26,6 +28,9 @@ pub(crate) struct VagrantBox {
     /// The box the UTM provider boots: a UTM-format box (`vagrant_utm` boots no other format).
     /// `None`: none known for this OS, give one with `overrides.vagrant.machines.<m>.boxes.utm`.
     pub(crate) utm: Option<String>,
+    /// The box the Parallels provider boots, when the main one has no Parallels build (Isoloom's
+    /// registry has none).
+    pub(crate) parallels: Option<String>,
 }
 
 /// The box Vagrant's Hyper-V provider boots for a machine.
@@ -45,14 +50,33 @@ pub(crate) enum HyperVBox {
     Missing,
 }
 
-/// Debian 12 on Hyper-V (bento's boxes no longer have Hyper-V builds; the roboxes `generic/*`
-/// boxes do, their last version 4.3.12): Isoloom's own Debian VMs (router, tool shell) use it
-/// there too.
-pub(crate) const HYPERV_DEBIAN_12: (&str, &str) = ("generic/debian12", ROBOXES);
+/// Isoloom's own box registry ([isoloom-boxes](https://github.com/isoloom/isoloom-boxes)): boxes
+/// built from each distribution's signed media, every `isoloom/<os>` box's metadata at
+/// `<registry>/isoloom/<os>/metadata.json`. Vagrant Cloud (HCP Vagrant), where the other boxes
+/// are, stops serving boxes on 31 December 2026.
+pub(crate) const REGISTRY: &str = "https://boxes.isoloom.org";
+
+/// Where Vagrant reads box `name`'s metadata: Isoloom's registry for an `isoloom/` box; `None`
+/// for any other (Vagrant looks it up on its box server).
+#[must_use]
+pub(crate) fn url(name: &str) -> Option<String> {
+    name.starts_with("isoloom/").then(|| format!("{REGISTRY}/{name}/metadata.json"))
+}
+
+/// `<var>.vm.box_url` for box `name`, in a provider's override, whose box isn't the main one: its
+/// registry URL, else `nil`, so the main box's URL isn't read for it.
+pub(crate) fn override_url(r: &mut crate::ruby::Ruby, var: &str, name: &str) {
+    let url = url(name).map_or_else(|| Value::raw("nil"), |u| Value::str(&u));
+    r.assign(&format!("{var}.vm.box_url"), url);
+}
 
 /// Debian 12's box, the built-in one, which Isoloom's own Debian VMs (router, tool shell, the
-/// containers' host) boot too.
-pub(crate) const DEBIAN_12: &str = "bento/debian-12";
+/// containers' host) boot too: Isoloom's own, with a build for every provider but Parallels and
+/// UTM.
+pub(crate) const DEBIAN_12: &str = "isoloom/debian-12";
+
+/// Debian 12 on Parallels, which Isoloom's registry has no build for.
+pub(crate) const PARALLELS_DEBIAN_12: &str = "bento/debian-12";
 
 /// The last version of the roboxes `generic/*` boxes, which have Hyper-V builds.
 const ROBOXES: &str = "4.3.12";
@@ -71,7 +95,16 @@ fn boxed(name: &str, version: Option<&str>, libvirt: Option<&str>) -> VagrantBox
         qemu: None,
         hyperv: HyperVBox::Main,
         utm: None,
+        parallels: None,
     }
+}
+
+/// Isoloom's own box `name` (`isoloom/<os>`): every provider's build in one box, Hyper-V's
+/// included; on Parallels, `parallels` where there is one.
+fn own(name: &str, parallels: Option<&str>) -> VagrantBox {
+    let mut b = boxed(name, None, None);
+    b.parallels = parallels.map(Into::into);
+    b
 }
 
 /// Debian 12 for UTM: `vagrant_utm`'s own box (arm64, built from Debian's cloud image). Isoloom's
@@ -108,14 +141,7 @@ fn no_hyperv(mut b: VagrantBox) -> VagrantBox {
 
 /// Debian 12's built-in boxes: an environment machine's on `debian@12`, and the containers' host's.
 pub(crate) fn debian_12() -> VagrantBox {
-    with_utm(
-        with_hyperv(
-            with_qemu(boxed(DEBIAN_12, None, Some("generic/debian12")), QEMU_DEBIAN_12),
-            HYPERV_DEBIAN_12.0,
-            HYPERV_DEBIAN_12.1,
-        ),
-        UTM_DEBIAN_12,
-    )
+    with_utm(with_qemu(own(DEBIAN_12, Some(PARALLELS_DEBIAN_12)), QEMU_DEBIAN_12), UTM_DEBIAN_12)
 }
 
 /// The built-in Vagrant boxes, by OS name.
@@ -127,7 +153,7 @@ fn builtin_vagrant(os: &str) -> Option<VagrantBox> {
     Some(match os {
         "debian-11" => h(b("bento/debian-11", None, Some("generic/debian11")), "generic/debian11", ROBOXES),
         "debian-12" => debian_12(),
-        "debian-13" => no_hyperv(b("bento/debian-13", None, None)),
+        "debian-13" => own("isoloom/debian-13", Some("bento/debian-13")),
         // End of life: for labs about older systems. No cloud or Proxmox image is mapped for
         // these, so those targets decline them.
         "ubuntu-14.04" => no_hyperv(b("ubuntu/trusty64", None, None)),
@@ -149,11 +175,10 @@ fn builtin_vagrant(os: &str) -> Option<VagrantBox> {
         "alpine-3.7" => b("generic/alpine37", None, None),
         // The box Isoloom's own controller boots (roboxes, with libvirt and Hyper-V builds).
         "alpine-3.19" => b("generic/alpine319", None, None),
-        // A supported Alpine: the official cloud image as a box (VirtualBox, libvirt and QEMU
-        // builds, none for Hyper-V).
-        "alpine-3.24" => no_hyperv(b("cloud-image/alpine-3.24", None, None)),
-        // Kali's own box has a Hyper-V build.
-        "kali" => b("kalilinux/rolling", None, None),
+        // A supported Alpine: Isoloom's own box, which its controller boots too.
+        "alpine-3.24" => own("isoloom/alpine-3.24", None),
+        // Kali: Isoloom's own box (`kali-linux-headless`); Kali's own on Parallels.
+        "kali" => own("isoloom/kali", Some("kalilinux/rolling")),
         _ => return None,
     })
 }
@@ -206,6 +231,7 @@ pub(crate) fn vagrant(vm: Vm) -> Option<VagrantBox> {
             qemu: image.and_then(|i| i.qemu.clone()),
             hyperv: HyperVBox::Main,
             utm: None,
+            parallels: None,
         },
         None => builtin_vagrant(vm.os)?,
     };
@@ -236,13 +262,12 @@ mod tests {
             _ => None,
         };
         let pinned = |n: &str, v: &str| Some((n.to_owned(), Some(v.to_owned())));
-        assert_eq!(other("debian-12"), pinned("generic/debian12", "4.3.12"));
         assert_eq!(other("ubuntu-24.04"), pinned("gusztavvargadr/ubuntu-server-2404-lts", "2607.0.0"));
         assert_eq!(other("windows-server-2019"), pinned("StefanScherer/windows_2019", "2020.02.12"));
-        for os in ["kali", "windows-11", "windows-server-2022"] {
+        for os in ["debian-12", "debian-13", "alpine-3.24", "kali", "windows-11", "windows-server-2022"] {
             assert_eq!(builtin_vagrant(os).map(|b| b.hyperv), Some(HyperVBox::Main), "{os}");
         }
-        for os in ["debian-13", "ubuntu-14.04", "fedora-42"] {
+        for os in ["ubuntu-14.04", "fedora-42"] {
             assert_eq!(builtin_vagrant(os).map(|b| b.hyperv), Some(HyperVBox::Missing), "{os}");
         }
     }
@@ -266,7 +291,7 @@ mod tests {
             "version: 1\nname: t\nnetworks: { lan: { cidr: 10.9.0.0/24 } }\nmachines:\n  web: { os: debian@13, networks: { lan: 10 } }\noverrides: { vagrant: { machines: { web: { boxes: { hyperv: my/debian13 } } } } }\n",
         );
         let b = vagrant(env.vm("web").unwrap()).unwrap();
-        assert_eq!(b.name, "bento/debian-13");
+        assert_eq!(b.name, "isoloom/debian-13");
         let mine = HyperVBox::Other {
             name: "my/debian13".into(),
             version: None,

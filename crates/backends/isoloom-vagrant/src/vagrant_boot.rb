@@ -81,6 +81,38 @@ module IsoloomBoot
       @changed.broadcast
     end
   end
+
+  @running = {}
+
+  # Runs `machine`'s `up` (the block): first waits for the machines it starts after when machines
+  # come up `at_once`, then records how it ended, even when it failed. An `up` run inside it, on
+  # its thread, runs as it is: Vagrant fetches a missing box through an action of its own that
+  # passes here too, and when two machines fetch the same box at once, the second one's fails
+  # ("already exists") and Vagrant goes on with the box the first one added. Only the outermost
+  # `up` says whether the machine came up.
+  def self.up(machine, at_once, ui = nil)
+    nested = @lock.synchronize do
+      next true if @running[machine]
+      @running[machine] = true
+      false
+    end
+    return yield if nested
+    ok = false
+    begin
+      others = at_once ? waited(machine) : []
+      unless others.empty?
+        ui&.info("Waiting for #{others.join(", ")} to be up first")
+        wait(machine, others)
+        ui&.info("#{others.join(", ")} up: starting")
+      end
+      result = yield
+      ok = true
+      result
+    ensure
+      @lock.synchronize { @running.delete(machine) }
+      ended(machine, ok)
+    end
+  end
 end
 
 ENV["VAGRANT_NO_PARALLEL"] = "1" unless IsoloomBoot.provider == "libvirt"
@@ -95,22 +127,7 @@ if defined?(Vagrant) && Vagrant.respond_to?(:plugin)
       end
 
       def call(env)
-        machine = env[:machine].name.to_s
-        ok = false
-        begin
-          unless ENV["VAGRANT_NO_PARALLEL"]
-            others = IsoloomBoot.waited(machine)
-            unless others.empty?
-              env[:ui].info("Waiting for #{others.join(", ")} to be up first")
-              IsoloomBoot.wait(machine, others)
-              env[:ui].info("#{others.join(", ")} up: starting")
-            end
-          end
-          @app.call(env)
-          ok = true
-        ensure
-          IsoloomBoot.ended(machine, ok)
-        end
+        IsoloomBoot.up(env[:machine].name.to_s, !ENV["VAGRANT_NO_PARALLEL"], env[:ui]) { @app.call(env) }
       end
     end
 

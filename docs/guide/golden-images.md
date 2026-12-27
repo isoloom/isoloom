@@ -1,6 +1,7 @@
 # Use your own (golden) images
 
-By default each OS boots from a public image: a Vagrant box from Vagrant Cloud, a cloud image the
+By default each OS boots from a public image: a Vagrant box from Isoloom's registry
+(`boxes.isoloom.org`) or Vagrant Cloud, a cloud image the
 Proxmox server downloads, each cloud's official image. Many organizations require their own
 hardened, scanned images instead. The image table replaces the built-in ones, per OS and per
 target, without touching the spec.

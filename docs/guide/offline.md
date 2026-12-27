@@ -27,7 +27,7 @@ Where the internet is blocked, point each at an internal source:
 |---|---|---|
 | Container images | Docker Hub and other registries | `constraints.registries` to a mirror ([corporate network](corporate-network.md)), or pre-load the images |
 | OS packages in VMs and builds | Debian, Ubuntu archives, PyPI, npm | `constraints.mirrors` |
-| Vagrant boxes | Vagrant Cloud | your box server or files ([golden images](golden-images.md): `box_server_url`, `box_url`) |
+| Vagrant boxes | Isoloom's registry (`boxes.isoloom.org`) and Vagrant Cloud | your box server or files ([golden images](golden-images.md): `box_server_url`, `box_url`) |
 | Cloud and Proxmox OS images | the clouds' catalogues, the distributions' image sites | your images in the image table |
 | Terraform providers | the Terraform Registry | a provider mirror: `provider_installation { network_mirror { ... } }` or `filesystem_mirror` in your Terraform CLI configuration |
 | Ansible collections (VM targets) | Ansible Galaxy, pinned by `sha256` | a Galaxy mirror the controller can reach |

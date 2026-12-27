@@ -13,6 +13,7 @@ pub(super) fn block(r: &mut Ruby, g: &Guest) {
     r.block(providers::provider(Provider::Libvirt), params, |r| {
         if let Some(b) = g.libvirt_box {
             r.assign("o.vm.box", Value::str(b));
+            crate::boxes::override_url(r, "o", b);
             // A box of its own: the main box's version pin isn't one of its versions (as for QEMU).
             r.assign("o.vm.box_version", Value::str(">= 0"));
             // A roboxes box, with a build for each architecture and each one's metadata: the
