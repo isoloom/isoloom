@@ -51,6 +51,9 @@
         "alpine@3.24": {
           "type": "string"
         },
+        "alpine@3.25": {
+          "type": "string"
+        },
         "alpine@3.7": {
           "type": "string"
         },
@@ -76,6 +79,9 @@
           "type": "string"
         },
         "fedora@42": {
+          "type": "string"
+        },
+        "fedora@45": {
           "type": "string"
         },
         "kali": {
@@ -339,10 +345,12 @@
         "alpine@3.7",
         "alpine@3.19",
         "alpine@3.24",
+        "alpine@3.25",
         "kali",
         "kali@rolling",
         "fedora",
         "fedora@42",
+        "fedora@45",
         "centos",
         "centos@7",
         "windows",

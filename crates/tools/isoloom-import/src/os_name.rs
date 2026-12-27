@@ -50,8 +50,16 @@ const FAMILIES: &[Family] = &[
     ),
     (&["rocky"], &[], "rocky@9"),
     (&["alma"], &[], "alma@9"),
-    (&["alpine"], &[(&["3.19", "319"], "alpine@3.19"), (&["3.24", "324"], "alpine@3.24")], "alpine"),
-    (&["fedora"], &[], "fedora"),
+    (
+        &["alpine"],
+        &[
+            (&["3.19", "319"], "alpine@3.19"),
+            (&["3.24", "324"], "alpine@3.24"),
+            (&["3.25", "325"], "alpine@3.25"),
+        ],
+        "alpine",
+    ),
+    (&["fedora"], &[(&["42"], "fedora@42"), (&["45"], "fedora@45")], "fedora"),
     (&["centos"], &[], "centos"),
 ];
 
@@ -98,7 +106,10 @@ mod tests {
             ("generic/rocky9", "rocky@9"),
             ("almalinux/9", "alma@9"),
             ("generic/alpine319", "alpine@3.19"),
-            ("generic/fedora42", "fedora"),
+            ("generic/fedora42", "fedora@42"),
+            ("fedora/45-cloud-base", "fedora@45"),
+            ("bento/fedora-latest", "fedora"),
+            ("alpine-3.25", "alpine@3.25"),
             ("kalilinux/rolling", "kali"),
             ("someone/thing", "debian@12"),
             // Cloud images, as Terraform names them.
