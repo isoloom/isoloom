@@ -66,6 +66,9 @@ pub(crate) struct Guest<'a> {
     pub(crate) port_groups: Vec<usize>,
     /// The box libvirt uses instead of the main one, if any.
     pub(crate) libvirt_box: Option<&'a str>,
+    /// The box Parallels uses instead of the main one, if any (Isoloom's registry has no
+    /// Parallels builds).
+    pub(crate) parallels_box: Option<&'a str>,
     /// How it boots, when not the way its box does (libvirt and QEMU).
     pub(crate) boot: Option<&'a Boot>,
     /// How QEMU runs it.
@@ -154,6 +157,12 @@ fn desktop(r: &mut Ruby, p: Provider, g: &Guest, more: impl FnOnce(&mut Ruby)) {
     r.block(provider(p), "v, o", |r| {
         if p == Provider::VirtualBox {
             primary_disk(r, g.size);
+        }
+        if let Some(b) = g.parallels_box.filter(|_| p == Provider::Parallels) {
+            // A box of its own: the main box's version pin isn't one of its versions.
+            r.assign("o.vm.box", Value::str(b));
+            r.assign("o.vm.box_version", Value::str(">= 0"));
+            crate::boxes::override_url(r, "o", b);
         }
         r.assign("v.name", crate::vagrantfile::host_name(&g.label));
         r.assign("v.linked_clone", true);

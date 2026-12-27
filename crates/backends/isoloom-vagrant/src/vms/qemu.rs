@@ -202,6 +202,7 @@ fn settings(r: &mut Ruby, size: Size, q: &Qemu) {
     if let Some(b) = q.boxed {
         // A box of its own: the main box's version pin isn't one of its versions.
         r.assign("o.vm.box", Value::str(b));
+        crate::boxes::override_url(r, "o", b);
         r.assign("o.vm.box_version", Value::str(">= 0"));
     }
     if let Some(a) = q.arch {

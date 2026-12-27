@@ -62,6 +62,7 @@ pub(crate) fn block(r: &mut Ruby, label: &HostName, vm: &HostName, size: Size, u
             Some(b) => {
                 // A UTM box: the main box's version pin and build aren't its own.
                 r.assign("o.vm.box", Value::str(b));
+                crate::boxes::override_url(r, "o", b);
                 r.assign("o.vm.box_version", Value::str(">= 0"));
                 r.assign("o.vm.box_architecture", Value::sym("auto"));
             }

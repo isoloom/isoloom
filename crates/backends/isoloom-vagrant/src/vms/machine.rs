@@ -64,6 +64,7 @@ pub(crate) fn vm(r: &mut Ruby, ctx: &Ctx, name: &str) -> Option<GeneratedFile> {
             let addresses: Vec<(std::net::Ipv4Addr, u8)> = mp.addresses.iter().map(|(net, ip)| (*ip, env.block(net).prefix())).collect();
             super::addresses::provisioner(r, &addresses);
             super::resolver::provisioner(r);
+            super::package_lists::provisioner(r);
         }
         let shares: Vec<Share> = mp.host_folders.iter().map(Share::of).collect();
         crate::host_folders::render(r, "m", &shares);
@@ -230,6 +231,7 @@ fn guest<'a>(env: &'a Environment, Vm { name, plan: mp, os: vm_os }: Vm<'a>, ima
         networks: mp.addresses.len(),
         port_groups: super::port_groups(env, mp.addresses.keys().map(String::as_str)),
         libvirt_box: image.libvirt.as_deref(),
+        parallels_box: image.parallels.as_deref(),
         boot: mp.boot.as_ref(),
         qemu: Qemu {
             boxed: image.qemu.as_deref(),
@@ -264,9 +266,16 @@ mod tests {
             qemu: None,
             hyperv: HyperVBox::Main,
             utm: None,
+            parallels: None,
         };
         let mut r = Ruby::new();
         boxed(&mut r, &image, Arch::Amd64, true);
-        assert_eq!(r.finish(), "m.vm.box = ENV.fetch(\"ISOLOOM_ACCESS_BOX\", \"corp/deb\\#{`id`}\\\"\")\n");
+        let fetched = "ENV.fetch(\"ISOLOOM_ACCESS_BOX\", \"corp/deb\\#{`id`}\\\"\")";
+        assert_eq!(
+            r.finish(),
+            format!(
+                "m.vm.box = {fetched}\nm.vm.box_url = (isoloom_box = {fetched}).start_with?(\"isoloom/\") ? \"https://boxes.isoloom.org/#{{isoloom_box}}/metadata.json\" : nil\n"
+            )
+        );
     }
 }

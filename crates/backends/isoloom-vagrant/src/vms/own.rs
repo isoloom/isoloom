@@ -28,12 +28,13 @@ use super::{CONTROLLER, Ctx, TOOL_SHELL, checks};
 use crate::boxes::{HyperVBox, MainBox};
 use crate::ruby::{Ruby, Start, Value};
 
-/// The Debian box of Isoloom's own VMs; libvirt can't run it, and uses [`HELPER_LIBVIRT_BOX`].
+/// The Debian box of Isoloom's own VMs: Isoloom's own ([`crate::boxes::REGISTRY`]), every
+/// provider's build in it but Parallels' ([`crate::boxes::PARALLELS_DEBIAN_12`]).
 pub(super) const HELPER_BOX: &str = crate::boxes::DEBIAN_12;
 
-/// The controller's box by default: Alpine, about 100 MB (Python, ansible-core and pywinrm run
-/// fine on it), for VirtualBox, libvirt, VMware and Parallels alike.
-const CONTROLLER_BOX: &str = "generic/alpine319";
+/// The controller's box by default: Isoloom's own Alpine 3.24 (Python, ansible-core and pywinrm
+/// run fine on it), for VirtualBox, libvirt, VMware and Hyper-V alike.
+const CONTROLLER_BOX: &str = "isoloom/alpine-3.24";
 
 /// The controller's box and its version: `controller.image.vagrant`, else [`CONTROLLER_BOX`].
 fn controller_box(spec: &Spec) -> (&str, Option<&str>) {
@@ -43,8 +44,6 @@ fn controller_box(spec: &Spec) -> (&str, Option<&str>) {
         None => (CONTROLLER_BOX, None),
     }
 }
-/// The libvirt box of Isoloom's own Debian VMs (router, controller, tool shell).
-const HELPER_LIBVIRT_BOX: &str = "generic/debian12";
 
 /// The provisioners of planned steps on one of Isoloom's own (Linux) VMs.
 fn steps_of(r: &mut Ruby, env: &Environment, vm: &str, steps: &[Step]) {
@@ -79,7 +78,8 @@ pub(super) fn helper<'a>(env: &'a Environment, define: &str, size: Size, at: Vec
         size,
         networks: at.len(),
         port_groups: super::port_groups(env, at.iter().map(|(net, _)| *net)),
-        libvirt_box: Some(HELPER_LIBVIRT_BOX),
+        libvirt_box: None,
+        parallels_box: Some(crate::boxes::PARALLELS_DEBIAN_12),
         boot: None,
         qemu: Qemu::helper(link),
         hyperv: HyperV::helper(env, at.iter().copied()),
@@ -191,8 +191,8 @@ fn controller_guest<'a>(env: &'a Environment, link: &'a Link) -> (Guest<'a>, Mai
     let (bx, version) = controller_box(env.spec());
     let size = Size::controller(env.controller.as_ref());
     let mut guest = helper(env, CONTROLLER, size, addresses(env, |c| Some(c.controller())), link);
-    // The default box (Alpine) has arm64 only for libvirt and QEMU: an arm64 host on the other
-    // providers gets Debian's instead.
+    // The default box (Alpine) has no arm64 build for VirtualBox and Parallels: an arm64 host
+    // gets Debian's instead (`on_arm`), but on libvirt, which has Alpine's on both.
     guest.libvirt_box = (bx == CONTROLLER_BOX).then_some(CONTROLLER_BOX);
     // Its box (Alpine's, or the spec's own) boots on Hyper-V as it is; Alpine's keeps its hostname.
     guest.hyperv.boxed = HyperVBox::Main;

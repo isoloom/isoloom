@@ -97,10 +97,7 @@ impl<'a> HyperV<'a> {
     pub(crate) fn helper(env: &'a Environment, at: impl IntoIterator<Item = (&'a str, Ipv4Addr)>) -> Self {
         HyperV {
             names: env.names(),
-            boxed: HyperVBox::Other {
-                name: boxes::HYPERV_DEBIAN_12.0.into(),
-                version: Some(boxes::HYPERV_DEBIAN_12.1.into()),
-            },
+            boxed: HyperVBox::Main,
             nics: at.into_iter().map(|(net, ip)| Nic::on(env, net, ip)).collect(),
             windows: false,
             nested: false,
@@ -151,6 +148,7 @@ pub(crate) fn block(r: &mut Ruby, vm: &isoloom_plan::HostName, size: Size, hv: &
             HyperVBox::Other { name, version } => {
                 // Another box (or version) than the main one: the main one's pin isn't its.
                 r.assign("o.vm.box", Value::str(name));
+                crate::boxes::override_url(r, "o", name);
                 r.assign("o.vm.box_version", Value::str(version.as_deref().unwrap_or(">= 0")));
             }
             HyperVBox::Missing => {

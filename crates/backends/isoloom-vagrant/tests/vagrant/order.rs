@@ -17,9 +17,10 @@ ENV.delete("VAGRANT_NO_PARALLEL")
 
 /// Once the Vagrantfile is loaded: whether the machines come up at once and the ones the
 /// command brings up. With `ISOLOOM_RUN`, runs each of them on its own thread as Vagrant's
-/// parallel batch does (the last one first), each waiting as the Vagrantfile's
-/// `IsoloomBoot::Wait` does, the one named by `ISOLOOM_FAIL` failing, and prints what happened,
-/// in order.
+/// parallel batch does (the last one first), each through `IsoloomBoot.up` as the Vagrantfile's
+/// `IsoloomBoot::Wait` runs it, the one named by `ISOLOOM_FAIL` failing, the one named by
+/// `ISOLOOM_NESTED_FAIL` fetching its box through an `up` of its own that fails and is rescued
+/// (as Vagrant rescues a box another machine added first), and prints what happened, in order.
 const AFTER_RB: &str = r#"
 puts "at once: #{!ENV.key?("VAGRANT_NO_PARALLEL")}"
 puts "batch: #{IsoloomBoot.batch.join(" ")}"
@@ -27,20 +28,24 @@ exit unless ENV["ISOLOOM_RUN"]
 log = Queue.new
 threads = IsoloomBoot.batch.reverse.map do |machine|
   Thread.new do
-    ok = false
     begin
-      IsoloomBoot.wait(machine, IsoloomBoot.waited(machine))
-      log << "start #{machine}"
-      sleep 0.02
-      raise "it failed" if machine == ENV["ISOLOOM_FAIL"]
-      ok = true
-      log << "up #{machine}"
+      IsoloomBoot.up(machine, true) do
+        log << "start #{machine}"
+        if machine == ENV["ISOLOOM_NESTED_FAIL"]
+          begin
+            IsoloomBoot.up(machine, true) { sleep 0.02; raise ArgumentError, "the box already exists" }
+          rescue ArgumentError
+            log << "box fetched by another #{machine}"
+          end
+        end
+        sleep 0.02
+        raise "it failed" if machine == ENV["ISOLOOM_FAIL"]
+        log << "up #{machine}"
+      end
     rescue IsoloomBoot::Failed => e
       log << "stopped #{machine}: #{e.message}"
     rescue RuntimeError
       log << "failed #{machine}"
-    ensure
-      IsoloomBoot.ended(machine, ok)
     end
   end
 end
@@ -174,5 +179,27 @@ fn a_failed_machine_stops_the_ones_waiting_for_it() -> Outcome {
     at(&out, "failed cache")?;
     at(&out, "stopped web: web starts after cache, whose `vagrant up` failed: web wasn't started")?;
     at(&out, "up isoloom-router")?;
+    Ok(())
+}
+
+/// A machine whose box another machine is fetching at the same moment: Vagrant's own fetch fails
+/// inside its `up` ("already exists") and is rescued, the machine coming up on the other's box.
+/// The machines waiting for it start once it is up, instead of taking that inner failure for its.
+#[test]
+#[ignore = "needs ruby: runs the Vagrantfile's Ruby here, as Vagrant's own Ruby would; `cargo xtask test` runs it"]
+fn a_box_another_machine_fetched_first_doesnt_stop_the_ones_waiting() -> Outcome {
+    needs(&["ruby"])?;
+    let scratch = tempfile::Builder::new().prefix("isoloom-order-").tempdir()?;
+    let out = run(
+        "segmented",
+        scratch.path(),
+        &["up", "--provider", "libvirt"],
+        &[("ISOLOOM_RUN", "1"), ("ISOLOOM_NESTED_FAIL", "cache")],
+    )?;
+    let fetched = at(&out, "box fetched by another cache")?;
+    let cache = at(&out, "up cache")?;
+    let web = at(&out, "start web")?;
+    assert!(fetched < cache && cache < web, "{out:#?}");
+    assert!(!out.iter().any(|l| l.starts_with("stopped")), "{out:#?}");
     Ok(())
 }
